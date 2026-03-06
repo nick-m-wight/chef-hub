@@ -46,7 +46,7 @@ export function SignUpForm() {
       setError(null);
       const supabase = createClient();
 
-      // Sign up the user
+      // Sign up the user - the database trigger will create profile automatically
       const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
@@ -63,35 +63,15 @@ export function SignUpForm() {
       if (signUpError) throw signUpError;
 
       if (authData.user) {
-        // Create profile
-        const { error: profileError } = await supabase.from("profiles").insert({
-          id: authData.user.id,
-          username: data.username,
-          display_name: data.displayName,
-          role: data.role,
-        });
-
-        if (profileError) throw profileError;
-
-        // If chef, create chef profile
-        if (data.role === "chef") {
-          const slug = data.username; // Simple slug generation
-          const { error: chefError } = await supabase.from("chefs").insert({
-            id: authData.user.id,
-            slug,
-            is_approved: false,
-          });
-
-          if (chefError) throw chefError;
-        }
-
         setSuccess(true);
       }
     } catch (err: Error | unknown) {
+      console.error("Sign up error:", err);
       if (err instanceof Error) {
+        // Show the actual error in development
         setError(err.message);
       } else {
-        setError("An error occurred during sign up");
+        setError("An unexpected error occurred. Please try again.");
       }
     }
   };

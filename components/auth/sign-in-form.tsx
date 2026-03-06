@@ -59,10 +59,20 @@ export function SignInForm() {
         router.refresh();
       }
     } catch (err: Error | unknown) {
+      console.error("Sign in error:", err);
       if (err instanceof Error) {
-        setError(err.message);
+        // Make error messages more user-friendly
+        let errorMessage = err.message;
+        if (errorMessage.includes("Invalid login credentials")) {
+          errorMessage = "Invalid email or password";
+        } else if (errorMessage.includes("Email not confirmed")) {
+          errorMessage = "Please confirm your email before signing in";
+        } else if (errorMessage.includes("rate limit")) {
+          errorMessage = "Too many sign-in attempts. Please wait 5-10 minutes and try again.";
+        }
+        setError(errorMessage);
       } else {
-        setError("An error occurred during sign in");
+        setError("An unexpected error occurred. Please try again.");
       }
     }
   };

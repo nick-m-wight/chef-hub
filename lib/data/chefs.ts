@@ -8,7 +8,7 @@ export const getChefBySlug = cache(async (slug: string) => {
     .from("chefs")
     .select(`
       *,
-      profile:profiles(*)
+      profile:profiles!chefs_id_fkey(*)
     `)
     .eq("slug", slug)
     .eq("is_approved", true)

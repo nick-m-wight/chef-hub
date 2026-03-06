@@ -24,7 +24,7 @@ export async function Header() {
             Watch
           </Link>
           <Link
-            href="/chefs"
+            href="/watch?tab=chefs"
             className="text-sm font-medium hover:text-signal transition-colors"
           >
             Chefs
