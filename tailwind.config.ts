@@ -1,0 +1,40 @@
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: [
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        bg: '#09090F',      // page background
+        deep: '#111118',    // section backgrounds
+        panel: '#16161F',   // cards, panels
+        raised: '#1C1C28',  // elevated elements
+        slate: '#242434',   // hover states
+        signal: '#5B8FEF',  // primary accent (CTAs, active states)
+        sky: '#A8C8FF',     // secondary blue
+        ice: '#E8EFFF',     // primary text
+        mid: '#72748A',     // secondary text
+        muted: '#3A3A50',   // disabled/placeholder
+        red: '#FF3355',     // live indicators, errors
+        amber: '#FF8C42',   // tips, warm accents
+        green: '#3DDB84',   // booking, success
+        gold: '#FFD566',    // reserved tier
+      },
+      fontFamily: {
+        serif: ['var(--font-cormorant)', 'serif'],
+        sans: ['var(--font-syne)', 'sans-serif'],
+        mono: ['var(--font-dm-mono)', 'monospace'],
+      },
+      animation: {
+        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
