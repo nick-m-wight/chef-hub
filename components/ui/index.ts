@@ -5,3 +5,5 @@ export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 export { Carousel } from "./carousel";
 export { Input } from "./input";
 export { LiveIndicator } from "./live-indicator";
+export { PaymentModal } from "./payment-modal";
+export type { PaymentModalMode } from "./payment-modal";

@@ -1,5 +1,6 @@
 'use client'
 
+import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -21,7 +22,17 @@ interface StudioSidebarProps {
   chef: { name: string; avatar: string | null }
 }
 
-const navSections = [
+type NavItem = {
+  label: string
+  href: string
+  icon: React.ComponentType<{ className?: string }>
+  exact?: boolean
+  showLiveDot?: boolean
+}
+
+type NavSection = { label: string; items: NavItem[] }
+
+const navSections: NavSection[] = [
   {
     label: 'Content',
     items: [

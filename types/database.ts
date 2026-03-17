@@ -33,6 +33,7 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
         }>
+        Relationships: []
       }
       chefs: {
         Row: {
@@ -93,6 +94,7 @@ export type Database = {
           total_reviews: number
           follower_count: number
         }>
+        Relationships: []
       }
       videos: {
         Row: {
@@ -143,6 +145,7 @@ export type Database = {
           price_cents: number | null
           published_at: string | null
         }>
+        Relationships: []
       }
       recipes: {
         Row: {
@@ -199,6 +202,7 @@ export type Database = {
           caloric_reviewed: boolean
           published_at: string | null
         }>
+        Relationships: []
       }
       classes: {
         Row: {
@@ -243,6 +247,7 @@ export type Database = {
           tags: string[] | null
           published_at: string | null
         }>
+        Relationships: []
       }
       class_tickets: {
         Row: {
@@ -270,6 +275,7 @@ export type Database = {
           quantity: number | null
           sold_count: number
         }>
+        Relationships: []
       }
       merch: {
         Row: {
@@ -314,6 +320,7 @@ export type Database = {
           variants: Json | null
           published_at: string | null
         }>
+        Relationships: []
       }
       platform_subscriptions: {
         Row: {
@@ -341,6 +348,7 @@ export type Database = {
           price_cents: number
           current_period_end: string | null
         }>
+        Relationships: []
       }
       channel_subscriptions: {
         Row: {
@@ -368,6 +376,7 @@ export type Database = {
           price_cents: number
           current_period_end: string | null
         }>
+        Relationships: []
       }
       content_unlocks: {
         Row: {
@@ -387,6 +396,7 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<{ amount_cents: number }>
+        Relationships: []
       }
       tips: {
         Row: {
@@ -410,6 +420,7 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<{ message: string | null }>
+        Relationships: []
       }
       bookings: {
         Row: {
@@ -454,6 +465,7 @@ export type Database = {
           menu_notes: string | null
           noonlight_session_id: string | null
         }>
+        Relationships: []
       }
       popups: {
         Row: {
@@ -500,6 +512,7 @@ export type Database = {
           stripe_price_id: string | null
           is_featured: boolean
         }>
+        Relationships: []
       }
       popup_tickets: {
         Row: {
@@ -523,6 +536,7 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<{ quantity: number; wine_pairing: boolean; amount_cents: number }>
+        Relationships: []
       }
       kit_orders: {
         Row: {
@@ -554,11 +568,13 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<{ external_order_id: string | null; status: string }>
+        Relationships: []
       }
       follows: {
         Row: { viewer_id: string; chef_id: string; created_at: string }
         Insert: { viewer_id: string; chef_id: string; created_at?: string }
         Update: Record<string, never>
+        Relationships: []
       }
       reviews: {
         Row: {
@@ -580,6 +596,7 @@ export type Database = {
           created_at?: string
         }
         Update: Partial<{ rating: number; body: string | null }>
+        Relationships: []
       }
       scale_registrations: {
         Row: {
@@ -597,6 +614,7 @@ export type Database = {
           registered_at?: string
         }
         Update: Record<string, never>
+        Relationships: []
       }
       weigh_ins: {
         Row: {
@@ -639,6 +657,7 @@ export type Database = {
           flag_reason: string | null
           counted: boolean
         }>
+        Relationships: []
       }
       transformation_tallies: {
         Row: {
@@ -667,19 +686,19 @@ export type Database = {
           rank: number | null
           updated_at: string
         }>
+        Relationships: []
       }
       transformation_clock: {
         Row: { id: string; total_lbs_lost: number; last_updated: string }
         Insert: { id?: string; total_lbs_lost?: number; last_updated?: string }
         Update: Partial<{ total_lbs_lost: number; last_updated: string }>
-      }
-      // Catch-all for tables not yet explicitly typed
-      [key: string]: {
-        Row: Record<string, unknown>
-        Insert: Record<string, unknown>
-        Update: Record<string, unknown>
+        Relationships: []
       }
     }
+    Views: { [_ in never]: never }
+    Functions: { [_ in never]: never }
+    Enums: { [_ in never]: never }
+    CompositeTypes: { [_ in never]: never }
   }
 }
 
