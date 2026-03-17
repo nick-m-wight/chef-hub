@@ -1,0 +1,63 @@
+// Mux API client — server-side only, never import in client components
+
+const MUX_BASE = 'https://api.mux.com'
+
+function authHeader(): string {
+  const id = process.env.MUX_TOKEN_ID
+  const secret = process.env.MUX_TOKEN_SECRET
+  if (!id || !secret) throw new Error('MUX_TOKEN_ID and MUX_TOKEN_SECRET are required')
+  return 'Basic ' + Buffer.from(`${id}:${secret}`).toString('base64')
+}
+
+async function muxFetch(path: string, init: RequestInit = {}) {
+  const res = await fetch(`${MUX_BASE}${path}`, {
+    ...init,
+    headers: {
+      Authorization: authHeader(),
+      'Content-Type': 'application/json',
+      ...init.headers,
+    },
+  })
+  if (!res.ok) {
+    const body = await res.text().catch(() => res.statusText)
+    throw new Error(`Mux API error ${res.status}: ${body}`)
+  }
+  return res.status === 204 ? null : res.json()
+}
+
+export interface MuxLiveStream {
+  id: string
+  stream_key: string
+  playback_ids: Array<{ id: string; policy: string }>
+  status: string
+}
+
+export async function createLiveStream(): Promise<MuxLiveStream> {
+  const data = await muxFetch('/video/v1/live-streams', {
+    method: 'POST',
+    body: JSON.stringify({
+      playback_policy: ['public'],
+      new_asset_settings: { playback_policy: ['public'] },
+      reconnect_window: 60,
+    }),
+  })
+  return data.data as MuxLiveStream
+}
+
+export async function endLiveStream(liveStreamId: string): Promise<void> {
+  await muxFetch(`/video/v1/live-streams/${liveStreamId}/complete`, { method: 'PUT' })
+}
+
+export async function regenerateStreamKey(liveStreamId: string): Promise<{ stream_key: string }> {
+  const data = await muxFetch(`/video/v1/live-streams/${liveStreamId}/reset-stream-key`, {
+    method: 'POST',
+  })
+  return data.data as { stream_key: string }
+}
+
+export async function getLiveStreamStatus(
+  liveStreamId: string
+): Promise<{ status: string; viewer_count?: number }> {
+  const data = await muxFetch(`/video/v1/live-streams/${liveStreamId}`)
+  return { status: data.data.status }
+}

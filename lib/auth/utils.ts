@@ -5,6 +5,41 @@ import type { Database } from "@/types/database";
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type Chef = Database["public"]["Tables"]["chefs"]["Row"];
 
+// Dev-only mock user — never runs in production
+const DEV_USER: UserWithProfile = {
+  id: "dev-chef-001",
+  email: "dev@chefhub.local",
+  profile: {
+    id: "dev-chef-001",
+    role: "chef",
+    username: "devchef",
+    display_name: "Dev Chef",
+    avatar_url: null,
+    bio: null,
+    created_at: new Date().toISOString(),
+  },
+  chef: {
+    id: "dev-chef-001",
+    slug: "dev-chef",
+    tagline: "Cooking up great code",
+    cuisines: ["American", "Italian"],
+    location: "Minneapolis, MN",
+    base_rate: 20000,
+    is_verified: true,
+    is_approved: true,
+    stripe_account_id: null,
+    mux_stream_key: null,
+    mux_stream_id: null,
+    background_check_status: "clear",
+    servsafe_verified: true,
+    restream_add_on: null,
+    rating: 4.8,
+    total_reviews: 12,
+    follower_count: 340,
+    created_at: new Date().toISOString(),
+  },
+};
+
 export interface UserWithProfile {
   id: string;
   email: string;
@@ -13,6 +48,10 @@ export interface UserWithProfile {
 }
 
 export async function getCurrentUser(): Promise<UserWithProfile | null> {
+  if (process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true") {
+    return DEV_USER;
+  }
+
   const supabase = await createClient();
 
   const {

@@ -1,166 +1,715 @@
-// Placeholder database types
-// After creating your Supabase project and running migrations, generate actual types with:
-// npx supabase gen types typescript --project-id <your-project-id> > types/database.ts
+// ChefHub database types — matches schema in CLAUDE.md
+// Regenerate from Supabase once project is configured:
+// npx supabase gen types typescript --project-id <id> > types/database.ts
+
+type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
   public: {
     Tables: {
       profiles: {
         Row: {
-          id: string;
-          role: "viewer" | "chef" | "admin";
-          username: string;
-          display_name: string | null;
-          avatar_url: string | null;
-          bio: string | null;
-          created_at: string;
-          updated_at: string;
-        };
+          id: string
+          role: 'viewer' | 'chef' | 'admin'
+          username: string
+          display_name: string | null
+          avatar_url: string | null
+          bio: string | null
+          created_at: string
+        }
         Insert: {
-          id: string;
-          role?: "viewer" | "chef" | "admin";
-          username: string;
-          display_name?: string | null;
-          avatar_url?: string | null;
-          bio?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          role?: "viewer" | "chef" | "admin";
-          username?: string;
-          display_name?: string | null;
-          avatar_url?: string | null;
-          bio?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-      };
+          id: string
+          role?: 'viewer' | 'chef' | 'admin'
+          username: string
+          display_name?: string | null
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+        }
+        Update: Partial<{
+          role: 'viewer' | 'chef' | 'admin'
+          username: string
+          display_name: string | null
+          avatar_url: string | null
+          bio: string | null
+        }>
+      }
       chefs: {
         Row: {
-          id: string;
-          slug: string;
-          tagline: string | null;
-          cuisines: string[] | null;
-          location: string | null;
-          base_rate: number | null;
-          is_verified: boolean;
-          is_approved: boolean;
-          stripe_account_id: string | null;
-          mux_stream_key: string | null;
-          mux_stream_id: string | null;
-          background_check_status: string;
-          servsafe_verified: boolean;
-          rating: number | null;
-          total_reviews: number;
-          follower_count: number;
-          created_at: string;
-          updated_at: string;
-        };
+          id: string
+          slug: string
+          tagline: string | null
+          cuisines: string[] | null
+          location: string | null
+          base_rate: number | null
+          is_verified: boolean
+          is_approved: boolean
+          stripe_account_id: string | null
+          mux_stream_key: string | null
+          mux_stream_id: string | null
+          background_check_status: string
+          servsafe_verified: boolean
+          restream_add_on: 'starter' | 'pro' | 'max' | null
+          rating: number | null
+          total_reviews: number
+          follower_count: number
+          created_at: string
+        }
         Insert: {
-          id: string;
-          slug: string;
-          tagline?: string | null;
-          cuisines?: string[] | null;
-          location?: string | null;
-          base_rate?: number | null;
-          is_verified?: boolean;
-          is_approved?: boolean;
-          stripe_account_id?: string | null;
-          mux_stream_key?: string | null;
-          mux_stream_id?: string | null;
-          background_check_status?: string;
-          servsafe_verified?: boolean;
-          rating?: number | null;
-          total_reviews?: number;
-          follower_count?: number;
-          created_at?: string;
-          updated_at?: string;
-        };
+          id: string
+          slug: string
+          tagline?: string | null
+          cuisines?: string[] | null
+          location?: string | null
+          base_rate?: number | null
+          is_verified?: boolean
+          is_approved?: boolean
+          stripe_account_id?: string | null
+          mux_stream_key?: string | null
+          mux_stream_id?: string | null
+          background_check_status?: string
+          servsafe_verified?: boolean
+          restream_add_on?: 'starter' | 'pro' | 'max' | null
+          rating?: number | null
+          total_reviews?: number
+          follower_count?: number
+          created_at?: string
+        }
         Update: Partial<{
-          id: string;
-          slug: string;
-          tagline: string | null;
-          cuisines: string[] | null;
-          location: string | null;
-          base_rate: number | null;
-          is_verified: boolean;
-          is_approved: boolean;
-          stripe_account_id: string | null;
-          mux_stream_key: string | null;
-          mux_stream_id: string | null;
-          background_check_status: string;
-          servsafe_verified: boolean;
-          rating: number | null;
-          total_reviews: number;
-          follower_count: number;
-          created_at: string;
-          updated_at: string;
-        }>;
-      };
+          slug: string
+          tagline: string | null
+          cuisines: string[] | null
+          location: string | null
+          base_rate: number | null
+          is_verified: boolean
+          is_approved: boolean
+          stripe_account_id: string | null
+          mux_stream_key: string | null
+          mux_stream_id: string | null
+          background_check_status: string
+          servsafe_verified: boolean
+          restream_add_on: 'starter' | 'pro' | 'max' | null
+          rating: number | null
+          total_reviews: number
+          follower_count: number
+        }>
+      }
       videos: {
         Row: {
-          id: string;
-          chef_id: string;
-          mux_asset_id: string | null;
-          mux_playback_id: string | null;
-          title: string;
-          description: string | null;
-          cuisine: string | null;
-          thumbnail_url: string | null;
-          duration_seconds: number | null;
-          view_count: number;
-          is_live: boolean;
-          tier: "free" | "signature" | "tasting" | "feature" | "reserved" | null;
-          price_cents: number | null;
-          published_at: string | null;
-          created_at: string;
-          updated_at: string;
-        };
+          id: string
+          chef_id: string
+          mux_asset_id: string | null
+          mux_playback_id: string | null
+          title: string
+          description: string | null
+          cuisine: string | null
+          thumbnail_url: string | null
+          duration_seconds: number | null
+          view_count: number
+          is_live: boolean
+          tier: 'free' | 'signature' | 'tasting' | 'feature' | 'reserved' | null
+          price_cents: number | null
+          published_at: string | null
+          created_at: string
+        }
         Insert: {
-          id?: string;
-          chef_id: string;
-          mux_asset_id?: string | null;
-          mux_playback_id?: string | null;
-          title: string;
-          description?: string | null;
-          cuisine?: string | null;
-          thumbnail_url?: string | null;
-          duration_seconds?: number | null;
-          view_count?: number;
-          is_live?: boolean;
-          tier?: "free" | "signature" | "tasting" | "feature" | "reserved" | null;
-          price_cents?: number | null;
-          published_at?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
+          id?: string
+          chef_id: string
+          mux_asset_id?: string | null
+          mux_playback_id?: string | null
+          title: string
+          description?: string | null
+          cuisine?: string | null
+          thumbnail_url?: string | null
+          duration_seconds?: number | null
+          view_count?: number
+          is_live?: boolean
+          tier?: 'free' | 'signature' | 'tasting' | 'feature' | 'reserved' | null
+          price_cents?: number | null
+          published_at?: string | null
+          created_at?: string
+        }
         Update: Partial<{
-          id: string;
-          chef_id: string;
-          mux_asset_id: string | null;
-          mux_playback_id: string | null;
-          title: string;
-          description: string | null;
-          cuisine: string | null;
-          thumbnail_url: string | null;
-          duration_seconds: number | null;
-          view_count: number;
-          is_live: boolean;
-          tier: "free" | "signature" | "tasting" | "feature" | "reserved" | null;
-          price_cents: number | null;
-          published_at: string | null;
-          created_at: string;
-          updated_at: string;
-        }>;
-      };
-      // Add other table types as needed...
+          mux_asset_id: string | null
+          mux_playback_id: string | null
+          title: string
+          description: string | null
+          cuisine: string | null
+          thumbnail_url: string | null
+          duration_seconds: number | null
+          view_count: number
+          is_live: boolean
+          tier: 'free' | 'signature' | 'tasting' | 'feature' | 'reserved' | null
+          price_cents: number | null
+          published_at: string | null
+        }>
+      }
+      recipes: {
+        Row: {
+          id: string
+          chef_id: string
+          video_id: string | null
+          title: string
+          cuisine: string | null
+          prep_time_mins: number | null
+          cook_time_mins: number | null
+          servings: number | null
+          ingredients: Json
+          steps: Json
+          tags: string[] | null
+          access: 'free' | 'subscribers' | 'paid'
+          price_cents: number | null
+          is_competition: boolean
+          caloric_reviewed: boolean
+          published_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          chef_id: string
+          video_id?: string | null
+          title: string
+          cuisine?: string | null
+          prep_time_mins?: number | null
+          cook_time_mins?: number | null
+          servings?: number | null
+          ingredients: Json
+          steps: Json
+          tags?: string[] | null
+          access?: 'free' | 'subscribers' | 'paid'
+          price_cents?: number | null
+          is_competition?: boolean
+          caloric_reviewed?: boolean
+          published_at?: string | null
+          created_at?: string
+        }
+        Update: Partial<{
+          video_id: string | null
+          title: string
+          cuisine: string | null
+          prep_time_mins: number | null
+          cook_time_mins: number | null
+          servings: number | null
+          ingredients: Json
+          steps: Json
+          tags: string[] | null
+          access: 'free' | 'subscribers' | 'paid'
+          price_cents: number | null
+          is_competition: boolean
+          caloric_reviewed: boolean
+          published_at: string | null
+        }>
+      }
+      classes: {
+        Row: {
+          id: string
+          chef_id: string
+          type: 'live' | 'recorded' | 'in_person'
+          title: string
+          description: string | null
+          skill_level: 'beginner' | 'intermediate' | 'advanced' | 'all'
+          scheduled_at: string | null
+          duration_mins: number | null
+          location: string | null
+          max_students: number | null
+          tags: string[] | null
+          published_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          chef_id: string
+          type: 'live' | 'recorded' | 'in_person'
+          title: string
+          description?: string | null
+          skill_level?: 'beginner' | 'intermediate' | 'advanced' | 'all'
+          scheduled_at?: string | null
+          duration_mins?: number | null
+          location?: string | null
+          max_students?: number | null
+          tags?: string[] | null
+          published_at?: string | null
+          created_at?: string
+        }
+        Update: Partial<{
+          type: 'live' | 'recorded' | 'in_person'
+          title: string
+          description: string | null
+          skill_level: 'beginner' | 'intermediate' | 'advanced' | 'all'
+          scheduled_at: string | null
+          duration_mins: number | null
+          location: string | null
+          max_students: number | null
+          tags: string[] | null
+          published_at: string | null
+        }>
+      }
+      class_tickets: {
+        Row: {
+          id: string
+          class_id: string
+          name: string
+          description: string | null
+          price_cents: number
+          quantity: number | null
+          sold_count: number
+        }
+        Insert: {
+          id?: string
+          class_id: string
+          name: string
+          description?: string | null
+          price_cents: number
+          quantity?: number | null
+          sold_count?: number
+        }
+        Update: Partial<{
+          name: string
+          description: string | null
+          price_cents: number
+          quantity: number | null
+          sold_count: number
+        }>
+      }
+      merch: {
+        Row: {
+          id: string
+          chef_id: string
+          fulfillment: 'printful' | 'external'
+          product_type: string | null
+          title: string
+          description: string | null
+          price_cents: number
+          external_url: string | null
+          image_urls: string[] | null
+          tags: string[] | null
+          variants: Json | null
+          published_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          chef_id: string
+          fulfillment: 'printful' | 'external'
+          product_type?: string | null
+          title: string
+          description?: string | null
+          price_cents: number
+          external_url?: string | null
+          image_urls?: string[] | null
+          tags?: string[] | null
+          variants?: Json | null
+          published_at?: string | null
+          created_at?: string
+        }
+        Update: Partial<{
+          fulfillment: 'printful' | 'external'
+          product_type: string | null
+          title: string
+          description: string | null
+          price_cents: number
+          external_url: string | null
+          image_urls: string[] | null
+          tags: string[] | null
+          variants: Json | null
+          published_at: string | null
+        }>
+      }
+      platform_subscriptions: {
+        Row: {
+          id: string
+          viewer_id: string
+          stripe_subscription_id: string
+          stripe_customer_id: string
+          status: string
+          price_cents: number
+          current_period_end: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          stripe_subscription_id: string
+          stripe_customer_id: string
+          status: string
+          price_cents: number
+          current_period_end?: string | null
+          created_at?: string
+        }
+        Update: Partial<{
+          status: string
+          price_cents: number
+          current_period_end: string | null
+        }>
+      }
+      channel_subscriptions: {
+        Row: {
+          id: string
+          viewer_id: string
+          chef_id: string
+          stripe_subscription_id: string
+          status: string
+          price_cents: number
+          current_period_end: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          chef_id: string
+          stripe_subscription_id: string
+          status: string
+          price_cents: number
+          current_period_end?: string | null
+          created_at?: string
+        }
+        Update: Partial<{
+          status: string
+          price_cents: number
+          current_period_end: string | null
+        }>
+      }
+      content_unlocks: {
+        Row: {
+          id: string
+          viewer_id: string
+          video_id: string
+          stripe_payment_intent_id: string
+          amount_cents: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          video_id: string
+          stripe_payment_intent_id: string
+          amount_cents: number
+          created_at?: string
+        }
+        Update: Partial<{ amount_cents: number }>
+      }
+      tips: {
+        Row: {
+          id: string
+          viewer_id: string
+          chef_id: string
+          stripe_payment_intent_id: string
+          amount_cents: number
+          message: string | null
+          stream_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          chef_id: string
+          stripe_payment_intent_id: string
+          amount_cents: number
+          message?: string | null
+          stream_id?: string | null
+          created_at?: string
+        }
+        Update: Partial<{ message: string | null }>
+      }
+      bookings: {
+        Row: {
+          id: string
+          viewer_id: string
+          chef_id: string
+          stripe_payment_intent_id: string | null
+          status: 'pending' | 'confirmed' | 'completed' | 'canceled'
+          booking_date: string
+          start_time: string
+          guest_count: number
+          address: string
+          menu_notes: string | null
+          chef_rate_cents: number
+          ingredient_est_cents: number | null
+          deposit_cents: number
+          total_cents: number
+          noonlight_session_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          chef_id: string
+          stripe_payment_intent_id?: string | null
+          status?: 'pending' | 'confirmed' | 'completed' | 'canceled'
+          booking_date: string
+          start_time: string
+          guest_count: number
+          address: string
+          menu_notes?: string | null
+          chef_rate_cents: number
+          ingredient_est_cents?: number | null
+          deposit_cents: number
+          total_cents: number
+          noonlight_session_id?: string | null
+          created_at?: string
+        }
+        Update: Partial<{
+          stripe_payment_intent_id: string | null
+          status: 'pending' | 'confirmed' | 'completed' | 'canceled'
+          menu_notes: string | null
+          noonlight_session_id: string | null
+        }>
+      }
+      popups: {
+        Row: {
+          id: string
+          chef_id: string
+          title: string
+          description: string | null
+          location: string
+          event_date: string
+          ticket_price_cents: number
+          total_seats: number
+          seats_remaining: number
+          wine_pairing_available: boolean
+          wine_pairing_price_cents: number | null
+          stripe_price_id: string | null
+          is_featured: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          chef_id: string
+          title: string
+          description?: string | null
+          location: string
+          event_date: string
+          ticket_price_cents: number
+          total_seats: number
+          seats_remaining: number
+          wine_pairing_available?: boolean
+          wine_pairing_price_cents?: number | null
+          stripe_price_id?: string | null
+          is_featured?: boolean
+          created_at?: string
+        }
+        Update: Partial<{
+          title: string
+          description: string | null
+          location: string
+          event_date: string
+          ticket_price_cents: number
+          seats_remaining: number
+          wine_pairing_available: boolean
+          wine_pairing_price_cents: number | null
+          stripe_price_id: string | null
+          is_featured: boolean
+        }>
+      }
+      popup_tickets: {
+        Row: {
+          id: string
+          popup_id: string
+          viewer_id: string
+          stripe_payment_intent_id: string
+          quantity: number
+          wine_pairing: boolean
+          amount_cents: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          popup_id: string
+          viewer_id: string
+          stripe_payment_intent_id: string
+          quantity?: number
+          wine_pairing?: boolean
+          amount_cents: number
+          created_at?: string
+        }
+        Update: Partial<{ quantity: number; wine_pairing: boolean; amount_cents: number }>
+      }
+      kit_orders: {
+        Row: {
+          id: string
+          viewer_id: string
+          chef_id: string
+          video_id: string | null
+          delivery_provider: 'instacart' | 'doordash' | null
+          external_order_id: string | null
+          ingredient_total_cents: number
+          kit_fee_cents: number
+          chef_royalty_cents: number
+          referral_fee_cents: number | null
+          status: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          chef_id: string
+          video_id?: string | null
+          delivery_provider?: 'instacart' | 'doordash' | null
+          external_order_id?: string | null
+          ingredient_total_cents: number
+          kit_fee_cents?: number
+          chef_royalty_cents?: number
+          referral_fee_cents?: number | null
+          status?: string
+          created_at?: string
+        }
+        Update: Partial<{ external_order_id: string | null; status: string }>
+      }
+      follows: {
+        Row: { viewer_id: string; chef_id: string; created_at: string }
+        Insert: { viewer_id: string; chef_id: string; created_at?: string }
+        Update: Record<string, never>
+      }
+      reviews: {
+        Row: {
+          id: string
+          booking_id: string
+          reviewer_id: string
+          reviewee_id: string
+          rating: number
+          body: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          booking_id: string
+          reviewer_id: string
+          reviewee_id: string
+          rating: number
+          body?: string | null
+          created_at?: string
+        }
+        Update: Partial<{ rating: number; body: string | null }>
+      }
+      scale_registrations: {
+        Row: {
+          id: string
+          viewer_id: string
+          device_id: string
+          baseline_weight_lbs: number
+          registered_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          device_id: string
+          baseline_weight_lbs: number
+          registered_at?: string
+        }
+        Update: Record<string, never>
+      }
+      weigh_ins: {
+        Row: {
+          id: string
+          viewer_id: string
+          chef_id: string | null
+          weight_lbs: number
+          lbs_lost: number | null
+          bia_signature: string | null
+          liveness_verified: boolean
+          liveness_provider: string | null
+          is_competition: boolean
+          is_flagged: boolean
+          flag_reason: string | null
+          counted: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          chef_id?: string | null
+          weight_lbs: number
+          lbs_lost?: number | null
+          bia_signature?: string | null
+          liveness_verified?: boolean
+          liveness_provider?: string | null
+          is_competition?: boolean
+          is_flagged?: boolean
+          flag_reason?: string | null
+          counted?: boolean
+          created_at?: string
+        }
+        Update: Partial<{
+          lbs_lost: number | null
+          bia_signature: string | null
+          liveness_verified: boolean
+          liveness_provider: string | null
+          is_competition: boolean
+          is_flagged: boolean
+          flag_reason: string | null
+          counted: boolean
+        }>
+      }
+      transformation_tallies: {
+        Row: {
+          id: string
+          chef_id: string
+          city: string
+          month: string
+          total_lbs_lost: number
+          participant_count: number
+          rank: number | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          chef_id: string
+          city: string
+          month: string
+          total_lbs_lost?: number
+          participant_count?: number
+          rank?: number | null
+          updated_at?: string
+        }
+        Update: Partial<{
+          total_lbs_lost: number
+          participant_count: number
+          rank: number | null
+          updated_at: string
+        }>
+      }
+      transformation_clock: {
+        Row: { id: string; total_lbs_lost: number; last_updated: string }
+        Insert: { id?: string; total_lbs_lost?: number; last_updated?: string }
+        Update: Partial<{ total_lbs_lost: number; last_updated: string }>
+      }
+      // Catch-all for tables not yet explicitly typed
       [key: string]: {
-        Row: Record<string, unknown>;
-        Insert: Record<string, unknown>;
-        Update: Record<string, unknown>;
-      };
-    };
-  };
-};
+        Row: Record<string, unknown>
+        Insert: Record<string, unknown>
+        Update: Record<string, unknown>
+      }
+    }
+  }
+}
+
+// Convenience helpers
+export type Tables<T extends keyof Database['public']['Tables']> =
+  Database['public']['Tables'][T]['Row']
+export type Insert<T extends keyof Database['public']['Tables']> =
+  Database['public']['Tables'][T]['Insert']
+export type Update<T extends keyof Database['public']['Tables']> =
+  Database['public']['Tables'][T]['Update']
+
+// Named row types
+export type Profile = Tables<'profiles'>
+export type Chef = Tables<'chefs'>
+export type Video = Tables<'videos'>
+export type Recipe = Tables<'recipes'>
+export type Class = Tables<'classes'>
+export type ClassTicket = Tables<'class_tickets'>
+export type Merch = Tables<'merch'>
+export type Booking = Tables<'bookings'>
+export type Popup = Tables<'popups'>
+export type PopupTicket = Tables<'popup_tickets'>
+export type KitOrder = Tables<'kit_orders'>
+export type Follow = Tables<'follows'>
+export type Review = Tables<'reviews'>
+export type ScaleRegistration = Tables<'scale_registrations'>
+export type WeighIn = Tables<'weigh_ins'>
+export type TransformationTally = Tables<'transformation_tallies'>
+
+// Domain value types (stored as JSONB)
+export type Ingredient = { qty: string; unit: string; name: string }
+export type RecipeStep = { step_number: number; instruction: string }
+export type MerchVariant = { size: string; stock: number; price_adj_cents: number }
