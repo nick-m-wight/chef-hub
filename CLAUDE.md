@@ -92,39 +92,50 @@ fontFamily: {
 ```
 chef-hub/
 ├── app/
-│   ├── (public)/               # No auth required
+│   ├── (public)/
 │   │   ├── page.tsx            # Homepage — BUILT
 │   │   ├── watch/
 │   │   │   ├── page.tsx        # Browse/discover — BUILT
 │   │   │   ├── loading.tsx     # BUILT
 │   │   │   └── [id]/page.tsx   # Single video watch — BUILT
-│   │   └── chef/[slug]/
-│   │       ├── page.tsx        # Chef profile — BUILT
-│   │       └── layout.tsx
-│   ├── (auth)/                 # Auth pages
+│   │   ├── chef/[slug]/
+│   │   │   ├── page.tsx        # Chef profile — BUILT
+│   │   │   └── layout.tsx
+│   │   └── shop/
+│   │       ├── page.tsx        # Main merch store — TODO (viewer-facing, no admin UI)
+│   │       └── loading.tsx     # TODO
+│   ├── (auth)/
 │   │   ├── sign-in/page.tsx    # BUILT
 │   │   └── sign-up/page.tsx    # BUILT
-│   ├── (viewer)/               # Viewer dashboard (authed)
+│   ├── (viewer)/
 │   │   ├── dashboard/page.tsx  # BUILT (basic)
 │   │   ├── library/page.tsx    # TODO
 │   │   └── bookings/page.tsx   # TODO
-│   ├── (chef)/                 # Chef dashboard (authed + chef role)
-│   │   ├── studio/page.tsx     # BUILT (basic shell — needs full Studio UI)
+│   ├── (chef)/
+│   │   ├── studio/page.tsx     # BUILT
 │   │   ├── studio/
-│   │   │   ├── upload/page.tsx # TODO — see Studio UI spec below
-│   │   │   ├── schedule/page.tsx # TODO
-│   │   │   ├── go-live/page.tsx  # TODO — see Go Live spec below
-│   │   │   ├── merch/page.tsx    # TODO
-│   │   │   ├── classes/page.tsx  # TODO
-│   │   │   └── recipes/page.tsx  # TODO
+│   │   │   ├── upload/page.tsx   # BUILT
+│   │   │   ├── schedule/page.tsx # BUILT
+│   │   │   ├── go-live/page.tsx  # BUILT
+│   │   │   ├── merch/page.tsx    # BUILT — needs import partner listing section added
+│   │   │   ├── classes/page.tsx  # BUILT
+│   │   │   ├── recipes/page.tsx  # BUILT
+│   │   │   ├── insights/page.tsx # BUILT
+│   │   │   └── layout.tsx        # BUILT
 │   │   ├── earnings/page.tsx   # TODO
 │   │   └── popups/page.tsx     # TODO
-│   ├── (admin)/                # Admin panel (authed + admin role)
+│   ├── (admin)/
 │   │   └── dashboard/page.tsx  # TODO
 │   └── api/
-│       ├── webhooks/stripe/route.ts  # TODO
-│       ├── webhooks/mux/route.ts     # TODO
-│       └── [other API routes]        # TODO
+│       ├── webhooks/stripe/route.ts   # TODO
+│       ├── webhooks/mux/route.ts      # TODO
+│       ├── shop/route.ts              # TODO — GET paginated product list
+│       ├── shop/click/[id]/route.ts   # TODO — POST click tracking
+│       ├── shop/brands/route.ts       # TODO — GET active brand list
+│       ├── studio/import-listing/
+│       │   ├── url/route.ts           # TODO — POST URL import (chef/admin only)
+│       │   └── csv/route.ts           # TODO — POST CSV batch import (admin only)
+│       └── [other API routes]
 ├── components/
 │   ├── ui/                     # Primitives — BUILT
 │   │   ├── button.tsx
@@ -146,14 +157,21 @@ chef-hub/
 │   ├── auth/                   # Auth forms — BUILT
 │   │   ├── sign-in-form.tsx
 │   │   └── sign-up-form.tsx
-│   ├── studio/                 # Chef Studio components — TODO
+│   ├── studio/                 # Chef Studio — BUILT
 │   │   ├── sidebar.tsx
 │   │   ├── content-library.tsx
 │   │   ├── upload-recipe.tsx
 │   │   ├── upload-class.tsx
 │   │   ├── upload-merch.tsx
-│   │   └── go-live.tsx
-│   └── stream/                 # Streaming components — TODO
+│   │   ├── upload-tabs.tsx
+│   │   ├── go-live.tsx
+│   │   └── import-listing.tsx  # TODO — modal for partner listing import (Studio only)
+│   ├── shop/                   # Merch store — TODO
+│   │   ├── product-card.tsx    # unified chef merch + partner card
+│   │   ├── shop-filter-bar.tsx # source + category + sort filters
+│   │   ├── cart-drawer.tsx     # chef merch cart + Stripe checkout
+│   │   └── click-tracker.tsx   # fires POST /api/shop/click on external link
+│   └── stream/                 # Streaming — TODO
 │       ├── mux-player.tsx
 │       └── live-chat.tsx
 ├── lib/
@@ -169,16 +187,14 @@ chef-hub/
 │   └── utils.ts
 ├── types/
 │   └── database.ts
-└── CLAUDE.md                   # This file
+└── CLAUDE.md
 ```
 
 ---
 
 ## Chef Studio — Full UI Spec
 
-The chef studio is the most important backend section to build next. It has a persistent
-sidebar nav and multiple sub-pages. Reference HTML prototypes are in:
-`C:\Users\wight\Desktop\mcp\chefhub\files\research\`
+Reference HTML prototypes: `C:\Users\wight\Desktop\mcp\chefhub\files\research\`
 
 ### Studio sidebar nav structure
 
@@ -206,7 +222,6 @@ Analytics
 - Tab filter: All / Videos / Recipes / Classes / Merch
 - 3-column content card grid
 - Card badge states: Live (red), Published (green), Scheduled (amber), Draft (grey)
-- Each card: thumbnail area with colored background by content type, title, meta (views/saves/price)
 
 ### Upload page (`/studio/upload`)
 
@@ -214,479 +229,231 @@ Three-tab form: **Recipe** | **Class** | **Merch**
 
 **Recipe tab:**
 - Title, cuisine dropdown, prep time, cook time, servings
-- Tag pills (Quick, Vegetarian, Vegan, Gluten-free, Dairy-free, Beginner, Meal prep) — toggle on/off
+- Tag pills (Quick, Vegetarian, Vegan, Gluten-free, Dairy-free, Beginner, Meal prep)
 - Mode toggle: "Build it" (structured) vs "Paste & parse" (AI-powered)
-  - Build it: ingredient rows (qty + unit dropdown + name + delete), numbered step builder
-  - Paste & parse: free-form textarea + "Parse with AI" button → calls AI to extract structure
 - Access control: Free / Subscribers only / Paid one-time
 - Linked video association (optional)
-- Save draft / Publish recipe actions
+- Save draft / Publish recipe
 
 **Class tab:**
 - Type selector cards: Live stream / Pre-recorded / In-person
-- Title, skill level (Beginner/Intermediate/Advanced/All levels)
-- Description textarea
-- Date, start time, duration dropdowns
+- Title, skill level, description, date, time, duration
 - Capacity slider (1–100 students)
-- Ticket tiers (General + VIP with custom prices, add tier button)
-- Tags
-- Save draft / Publish class actions
+- Ticket tiers (General + VIP with custom prices)
+- Save draft / Publish class
 
 **Merch tab:**
-- Fulfillment toggle: Print-on-demand (Printful integration) vs Own store link
-- POD flow: product type selector (Apron / T-shirt / Mug / Cookbook), name, retail price,
-  4-slot image upload grid, variant rows (size/stock/price adjustment)
-- Own store flow: product name, display price, external URL, description, image slots
-- Shared: tag pills, Save draft / List product actions
+- Fulfillment toggle: Print-on-demand (Printful) vs Own store link
+- POD: product type (Apron / T-shirt / Mug / Cookbook), name, price, 4-slot images, variants
+- Own store: name, display price, external URL, description, images
+- Save draft / List product
+
+### Merch page (`/studio/merch`) — NEEDS UPDATE
+
+Two sections on this page:
+
+**Section 1 — Your products** (already built)
+- Grid of chef's own published/draft merch listings
+
+**Section 2 — Partner listings you've imported** (ADD THIS)
+- Grid of `partner_listings` rows where `imported_by = chef.id`
+- Status badges: Pending review (amber) / Active (green) / Archived (grey)
+- "Pending review" items show note: "Awaiting admin approval before going live"
+- "Import a partner listing" button in page header → opens `import-listing.tsx` modal
+
+### import-listing.tsx modal (ADD THIS — Studio only, never on public storefront)
+
+Two input paths:
+
+**URL import:**
+- Input: product URL
+- Supported domains shown below field (Amazon, Shopify, Etsy, Made In, Williams-Sonoma, etc.)
+- On submit → POST `/api/studio/import-listing/url`
+- Backend fetches Open Graph metadata, validates domain allowlist, creates `pending_review` record
+- Success toast: "Listing submitted — will appear once approved"
+
+**CSV upload:**
+- File input accepting `.csv`
+- Column format shown: `title, price_cents, image_url, product_url, category, brand, description`
+- Max 100 rows, max 2MB
+- On submit → POST `/api/studio/import-listing/csv`
+- Success toast: "N listings submitted for review"
+
+Both paths: category select + brand name field.
+Allowlist validated server-side — see SSRF section in OWASP A10.
 
 ### Go Live page (`/studio/go-live`)
 
-**Two states: Setup → Live Control Room**
-
-Setup state:
-- Stream title input
-- Category dropdown, language dropdown
-- Tag pills
-- Thumbnail upload zone (1280×720 recommended)
-- Access control (Public / Subscribers only / Ticket holders)
-- Pre-flight checklist panel (internet speed, camera, mic, thumbnail) — green/amber status
-- Stream key display (password-masked, Show/Copy buttons)
-  - Stream key is a Mux live stream RTMP key — fetch from `chefs.mux_stream_key`
-  - Regenerate button invalidates old key and creates new Mux stream
-- Multistream destination toggles: Twitch, YouTube, Instagram, Facebook
-  - Multistream is an optional paid add-on ($49–$129/mo via Restream API)
-  - Show upgrade prompt if chef doesn't have add-on
+**Setup state:**
+- Stream title, category, language, tags, thumbnail upload, access control
+- Pre-flight checklist (internet, camera, mic, thumbnail)
+- Stream key (masked, Show/Copy/Regenerate) — fetched from `chefs.mux_stream_key`
+- Multistream toggles (Twitch, YouTube, Instagram, Facebook) — paid add-on, show upgrade prompt if not active
 - "Go Live" button
 
-Live Control Room (after Go Live):
-- Live banner: LIVE pill + stream title + running timer (MM:SS)
-- 4-stat strip: Viewers (real-time via Mux), Chat messages, Tips received ($), Stream health
-- 2-column layout: Preview + controls | Chat panel
-- Preview: Mux player embed in preview mode, LIVE badge overlay
-- Control bar toggles: Camera, Mic, Screen share, Recipe overlay, Poll, Tips
-- Scene switcher: Main camera, Recipe overlay, Screen share, Outro/end card
-- Chat panel: real-time messages via Supabase Realtime, pinned message, send input
-- "End stream" button — calls Mux API to end stream, saves VOD record to `videos` table
+**Live control room:**
+- Live banner: LIVE pill + title + MM:SS timer
+- 4-stat strip: Viewers (Mux real-time), Chat messages, Tips received, Stream health
+- 2-column: Preview + controls | Chat panel (Supabase Realtime)
+- Control toggles: Camera, Mic, Screen share, Recipe overlay, Poll, Tips
+- Scene switcher: Main camera, Recipe overlay, Screen share, Outro
+- "End stream" → Mux API end stream → saves VOD record to `videos` table
+
+---
+
+## Merch Store — `/shop`
+
+Full spec: `C:\Users\wight\Desktop\mcp\chefhub\files\research\merch_store_spec.md`
+Visual reference: `C:\Users\wight\Desktop\mcp\chefhub\files\research\chefhub_merch_store.html`
+
+### What the store is
+
+Unified public marketplace combining:
+- **Chef merch** — from existing `merch` table (Printful POD or external links)
+- **Partner listings** — from new `partner_listings` table (curated external brands, redirect only)
+
+**The public `/shop` page has NO import UI, NO admin banners, NO chef-only controls.**
+Import lives in Studio → Merch only.
+
+### Fee structure for merch
+
+| Type | ChefHub takes | Chef keeps | How it's applied |
+|---|---|---|---|
+| Physical merch (Printful POD) | **15%** | **85%** (before Stripe ~3%) | Deducted from Stripe payment, remainder transferred via Connect |
+| Chef external store merch | **15%** | **85%** | Click-through only if `external_url` set — no Stripe flow |
+| Partner listings (external redirect) | **0%** | N/A | Future: affiliate/revenue share per brand |
+
+**Why 15%:** Beats Amazon Handmade (15% flat), beats Etsy once Offsite Ads fire (12–26%).
+Etsy organic is ~11.5% but chefs there build cold audiences. On ChefHub they sell to viewers
+who already watch them cook. The audience relationship justifies the rate.
+
+Do not apply the old 30% merch cut anywhere in payment intent creation. Use 15% for all
+physical merch Stripe transfers. See Revenue Rates table below.
+
+### Stripe transfer for merch purchases
+
+```typescript
+// Chef keeps 85%, ChefHub keeps 15% + Stripe fees
+// Example: $40.00 sale
+// Stripe takes: $40 × 2.9% + $0.30 = $1.46
+// ChefHub fee: $40 × 15% = $6.00
+// Chef receives: $40 - $1.46 - $6.00 = $32.54
+
+const paymentIntent = await stripe.paymentIntents.create({
+  amount: price_cents,
+  currency: 'usd',
+  transfer_data: {
+    destination: chef.stripe_account_id,
+    amount: Math.round(price_cents * 0.85), // 85% to chef
+  },
+})
+```
+
+### Product card — source distinction
+
+```typescript
+interface ProductCardProps {
+  id: string
+  source: 'chef' | 'partner'
+  title: string
+  price_cents: number
+  image_url?: string | null
+  product_url?: string | null    // partner listings: external redirect
+  external_url?: string | null   // chef external merch
+  tag_label?: string | null      // 'Bestseller', 'As seen on ChefHub', etc.
+  category: string
+  chef?: { display_name: string; slug: string; avatar_url?: string | null } | null
+  brand?: string | null
+  is_featured?: boolean
+  onAddToCart?: (id: string) => void  // chef POD only
+}
+```
+
+Action button logic:
+- Chef POD merch → `+` adds to cart → Stripe checkout
+- Chef external URL merch → `↗` opens URL, logs click
+- Partner listing → `↗` opens product_url, logs click to `partner_clicks`
+
+### Cart drawer (chef merch only)
+
+- 360px slide-in from right
+- Chef merch items only — partner listings are never added to cart
+- Checkout → Stripe payment intent with 85/15 split
+- Footer note: "Chef products ship via Printful · Partner links open externally"
+
+### Partner listing import domains (server-side allowlist — SSRF A10)
+
+```
+amazon.com, amazon.co.uk, amazon.ca
+shopify.com, myshopify.com
+etsy.com
+williams-sonoma.com
+madeincookware.com
+hedleyandbennett.com
+allclad.com
+staub-online.com
+wusthof.com
+global-knife.com
+brightlandolive.com
+diasporaco.com
+burlapandbarrel.com
+instantpot.com
+```
+
+Reject any URL not on this list with 400. Check server-side only — never trust client validation.
+
+### Shop API routes
+
+```
+GET  /api/shop                           → paginated merged product list
+POST /api/shop/click/[listing_id]        → log partner listing click (anon ok)
+GET  /api/shop/brands                    → active brand list for filter UI
+POST /api/studio/import-listing/url      → URL import (role: chef or admin)
+POST /api/studio/import-listing/csv      → CSV import (role: admin only)
+```
+
+### Shop build order
+
+1. DB migration: add `tag_label` + `is_featured` to `merch` table
+2. DB migration: create `partner_listings` + `partner_clicks` + RLS
+3. Build `/api/shop` GET route (merge + filter + paginate)
+4. Build `product-card.tsx`
+5. Build `shop-filter-bar.tsx`
+6. Build `/shop/page.tsx` — viewer-facing only, no import UI
+7. Build `cart-drawer.tsx` (Stripe 85/15 split)
+8. Build `click-tracker.tsx` + `/api/shop/click/[id]`
+9. Build `import-listing.tsx` modal + `/api/studio/import-listing/url` + `/csv`
+10. Update `/studio/merch/page.tsx` — add import button + partner listings section
+11. Add Shop section (max 4 items) to `/chef/[slug]` profile page
 
 ---
 
 ## Transformation Challenge & Smart Scale
 
-### The Competition Mechanic
+### Competition Mechanic
 
-ChefHub's key differentiator. Monthly city-based competition where chefs compete based on
-combined pounds lost by their viewer community.
+Monthly city-based competition. Chef whose viewer community loses the most combined lbs wins.
 
-- **Winner:** Chef whose community loses the most combined lbs in the month
-- **Risk mechanic:** More viewers = more potential lbs lost, but also more risk — unhealthy
-  recipes can cost you the competition
-- **Site-wide Transformation Clock:** A running counter (like a national debt clock) showing
-  total lbs lost across ALL of ChefHub since launch — displayed prominently on the platform
+- Winner determined by **verified lbs lost — NOT raw viewer count**
+- Risk mechanic: more viewers = more potential lbs, but unhealthy recipes cost you
+- Site-wide Transformation Clock: running counter showing total lbs lost since launch
 
-### Smart Scale Product
+### Smart Scale
 
-- ChefHub-branded smart scale, $129 retail, sold in merch store
-- Landed cost: ~$70 (white-label BIA hardware + branding + fulfillment)
-- Gross margin: ~$54 per unit (42%)
-- Paired to one ChefHub account — cannot transfer without support review
+- ChefHub-branded, $129 retail, ~$70 landed cost, ~$54 gross margin (42%)
+- Sold via the `/shop` merch store
+- Paired one-to-one with a ChefHub account
 
-### Two-Step Human Verification (prevents cat-on-scale fraud)
+### Two-Step Human Verification
 
-**Layer 1 — BIA (Bioelectrical Impedance Analysis)**
-Built into scale hardware. Sends electrical current through body via foot electrodes.
-Adult human body composition signature is completely distinct from a cat, child, or object.
-Non-human readings rejected automatically before any camera check.
-
-**Layer 2 — Passive Liveness Detection**
-Phone camera SDK (Veriff or OLOID) runs background check during weigh-in.
-Analyzes micro-movements, skin texture, and depth — confirms live human present.
-No user action required. Cost: ~$0.10–$0.30 per weigh-in.
-
-**Layer 3 — Active Liveness (competition submissions only)**
-Blink/smile/head movement prompt. Takes 2–3 seconds.
-Virtually impossible to fake with photo, video replay, or deepfake.
-Cost: ~$0.20–$0.50 per competition submission.
-
-**Layer 4 — Plausibility gates (app logic, $0 cost)**
-- Weight floor: readings under 80 lbs rejected (eliminates pets and children)
-- Plausibility gate: more than 3 lbs lost in 7 days → flagged for review
-- Baseline lock: set at registration, cannot be reset without support review
-- One scale per account
-- Geography check: unusual device location flagged for review
-- Top 1% weekly lb loss held for manual review before counting toward competition tally
+**Layer 1 — BIA:** Scale hardware rejects non-human readings before any camera check.
+**Layer 2 — Passive liveness:** Phone camera SDK (Veriff/OLOID), ~$0.15/weigh-in, background.
+**Layer 3 — Active liveness (competition only):** Blink/smile prompt, ~$0.35/submission.
+**Layer 4 — App logic gates:** 80 lbs floor, 3 lbs/week plausibility, baseline lock, device binding.
 
 ### Database additions needed
 
 ```sql
--- Smart scale registrations
-scale_registrations (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  viewer_id       uuid REFERENCES profiles NOT NULL UNIQUE,
-  device_id       text NOT NULL,              -- hardware serial
-  baseline_weight_lbs numeric(6,2) NOT NULL,  -- locked at registration
-  registered_at   timestamptz DEFAULT now()
-)
-
--- Weigh-in events
-weigh_ins (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  viewer_id       uuid REFERENCES profiles NOT NULL,
-  chef_id         uuid REFERENCES chefs,      -- which chef's community this counts toward
-  weight_lbs      numeric(6,2) NOT NULL,
-  lbs_lost        numeric(6,2),               -- vs previous weigh-in
-  bia_signature   text,                       -- body composition fingerprint hash
-  liveness_verified boolean DEFAULT false,
-  liveness_provider text,                     -- 'veriff' | 'oloid'
-  is_competition  boolean DEFAULT false,       -- true = active liveness check required
-  is_flagged      boolean DEFAULT false,
-  flag_reason     text,
-  counted         boolean DEFAULT false,       -- false until review passes
-  created_at      timestamptz DEFAULT now()
-)
-
--- Monthly competition tallies
-transformation_tallies (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  chef_id         uuid REFERENCES chefs NOT NULL,
-  city            text NOT NULL,
-  month           date NOT NULL,              -- first day of month
-  total_lbs_lost  numeric(10,2) DEFAULT 0,
-  participant_count integer DEFAULT 0,
-  rank            integer,
-  updated_at      timestamptz DEFAULT now(),
-  UNIQUE(chef_id, month)
-)
-
--- Platform-wide transformation clock
-transformation_clock (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  total_lbs_lost  numeric(14,2) DEFAULT 0,   -- all-time platform total
-  last_updated    timestamptz DEFAULT now()
-)
-```
-
-### Legal requirements
-
-- All competition recipes must be reviewed against government daily caloric intake guidelines
-- Legal disclaimer required for all participants before first weigh-in
-- Data is opt-in only — explicit consent at scale registration
-- Privacy: weigh-in data encrypted at rest, never exposed in public APIs
-- Clear disqualification policy published in terms of service
-
----
-
-## Anti-Cheat & View Bot Defense
-
-### Two cheating vectors
-
-1. **View botting** — inflating live viewer counts with automated traffic
-2. **Weight data manipulation** — submitting fraudulent weigh-in data
-
-### Competition winner is determined by verified lbs lost — NOT raw viewer count
-
-This is the primary structural defense. Botting viewers does not directly win the competition.
-View count affects discoverability only.
-
-### View bot detection layers
-
-- **Registered Viewer Ratio (RVR):** Only verified, logged-in ChefHub accounts count toward
-  competition-relevant metrics. Anonymous/unregistered views are excluded from scoring.
-- **Behavioral signals via Mux telemetry:** Flag streams where:
-  - Chat activity dramatically mismatches viewer count
-  - Mass connection events at stream start (bot signature)
-  - Zero player interactions (no volume changes, seeking, fullscreen)
-- **Geography check:** Chef competing in Minneapolis with 90% viewers from unrelated regions → flagged
-- **Engagement scoring:** Competition scoring weights real human actions:
-  Recipe saves, bookings made, weigh-ins submitted — bots cannot do these
-- **Published disqualification policy:** Clear rules, chef reporting mechanism,
-  swift public disqualification. The threat of disqualification is itself a deterrent.
-
-### Weight data integrity
-
-- Two-step scale verification (BIA + liveness) — see Smart Scale section above
-- Opt-in only: viewers must purchase scale and explicitly consent
-- One scale per account — prevents multi-account abuse
-- Statistical outlier review: top 1% weekly lb loss held for manual review
-- Baseline cannot be reset to manufacture artificial loss
-- Transformation Clock only updates after verified, non-flagged weigh-ins pass review
-
----
-
-## Restream / Multistream Add-On
-
-Multistream to external platforms is an **optional paid add-on** — not a default feature.
-
-| Tier | Platforms | Chef pays | ChefHub wholesale |
-|---|---|---|---|
-| Starter | 3 platforms | $49/mo | Restream Business $199/mo flat |
-| Pro | 5 platforms + 1080p | $69/mo | (same flat bill) |
-| Max | 8 platforms + SRT | $129/mo | (same flat bill) |
-
-- ChefHub pays ONE flat Restream Business plan bill ($199/mo)
-- Charges each chef individually above that
-- Break-even: ~4 chefs on Pro tier
-- At 16 add-on chefs (20% of Y1 chefs): ~$905/mo gross profit
-- Chefs with their own Restream accounts connect independently at no cost to ChefHub
-
----
-
-## Database Schema (Supabase / Postgres)
-
-### Core Tables
-
-```sql
--- Users (extends Supabase auth.users)
-profiles (
-  id          uuid PRIMARY KEY REFERENCES auth.users,
-  role        text CHECK (role IN ('viewer', 'chef', 'admin')) DEFAULT 'viewer',
-  username    text UNIQUE NOT NULL,
-  display_name text,
-  avatar_url  text,
-  bio         text,
-  created_at  timestamptz DEFAULT now()
-)
-
--- Chef-specific data
-chefs (
-  id              uuid PRIMARY KEY REFERENCES profiles,
-  slug            text UNIQUE NOT NULL,
-  tagline         text,
-  cuisines        text[],
-  location        text,
-  base_rate       integer,                    -- cents
-  is_verified     boolean DEFAULT false,
-  is_approved     boolean DEFAULT false,
-  stripe_account_id text,
-  mux_stream_key  text,
-  mux_stream_id   text,
-  background_check_status text DEFAULT 'pending',
-  servsafe_verified boolean DEFAULT false,
-  restream_add_on text,                       -- null | 'starter' | 'pro' | 'max'
-  rating          numeric(3,2),
-  total_reviews   integer DEFAULT 0,
-  follower_count  integer DEFAULT 0,
-  created_at      timestamptz DEFAULT now()
-)
-
--- Videos (VOD + live stream recordings)
-videos (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  chef_id         uuid REFERENCES chefs NOT NULL,
-  mux_asset_id    text,
-  mux_playback_id text,
-  title           text NOT NULL,
-  description     text,
-  cuisine         text,
-  thumbnail_url   text,
-  duration_seconds integer,
-  view_count      integer DEFAULT 0,
-  is_live         boolean DEFAULT false,
-  tier            text CHECK (tier IN ('free', 'signature', 'tasting', 'feature', 'reserved')),
-  price_cents     integer,
-  published_at    timestamptz,
-  created_at      timestamptz DEFAULT now()
-)
-
--- Recipes
-recipes (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  chef_id         uuid REFERENCES chefs NOT NULL,
-  video_id        uuid REFERENCES videos,     -- optional linked video
-  title           text NOT NULL,
-  cuisine         text,
-  prep_time_mins  integer,
-  cook_time_mins  integer,
-  servings        integer,
-  ingredients     jsonb NOT NULL,             -- [{qty, unit, name}]
-  steps           jsonb NOT NULL,             -- [{step_number, instruction}]
-  tags            text[],
-  access          text CHECK (access IN ('free', 'subscribers', 'paid')) DEFAULT 'free',
-  price_cents     integer,
-  is_competition  boolean DEFAULT false,      -- reviewed against caloric guidelines
-  caloric_reviewed boolean DEFAULT false,
-  published_at    timestamptz,
-  created_at      timestamptz DEFAULT now()
-)
-
--- Classes
-classes (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  chef_id         uuid REFERENCES chefs NOT NULL,
-  type            text CHECK (type IN ('live', 'recorded', 'in_person')),
-  title           text NOT NULL,
-  description     text,
-  skill_level     text CHECK (skill_level IN ('beginner', 'intermediate', 'advanced', 'all')),
-  scheduled_at    timestamptz,
-  duration_mins   integer,
-  location        text,                       -- for in_person
-  max_students    integer,
-  tags            text[],
-  published_at    timestamptz,
-  created_at      timestamptz DEFAULT now()
-)
-
--- Class ticket tiers
-class_tickets (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  class_id        uuid REFERENCES classes NOT NULL,
-  name            text NOT NULL,              -- 'General', 'VIP'
-  description     text,
-  price_cents     integer NOT NULL,
-  quantity        integer,                    -- null = unlimited
-  sold_count      integer DEFAULT 0
-)
-
--- Merch listings
-merch (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  chef_id         uuid REFERENCES chefs NOT NULL,
-  fulfillment     text CHECK (fulfillment IN ('printful', 'external')),
-  product_type    text,                       -- 'apron', 'tshirt', 'mug', 'cookbook'
-  title           text NOT NULL,
-  description     text,
-  price_cents     integer NOT NULL,
-  external_url    text,                       -- for external fulfillment
-  image_urls      text[],
-  tags            text[],
-  variants        jsonb,                      -- [{size, stock, price_adj_cents}]
-  published_at    timestamptz,
-  created_at      timestamptz DEFAULT now()
-)
-
--- Platform subscriptions
-platform_subscriptions (
-  id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  viewer_id             uuid REFERENCES profiles NOT NULL,
-  stripe_subscription_id text UNIQUE NOT NULL,
-  stripe_customer_id    text NOT NULL,
-  status                text NOT NULL,
-  price_cents           integer NOT NULL,
-  current_period_end    timestamptz,
-  created_at            timestamptz DEFAULT now()
-)
-
--- Chef channel subscriptions
-channel_subscriptions (
-  id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  viewer_id             uuid REFERENCES profiles NOT NULL,
-  chef_id               uuid REFERENCES chefs NOT NULL,
-  stripe_subscription_id text UNIQUE NOT NULL,
-  status                text NOT NULL,
-  price_cents           integer NOT NULL,
-  current_period_end    timestamptz,
-  created_at            timestamptz DEFAULT now(),
-  UNIQUE(viewer_id, chef_id)
-)
-
--- Content unlocks
-content_unlocks (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  viewer_id       uuid REFERENCES profiles NOT NULL,
-  video_id        uuid REFERENCES videos NOT NULL,
-  stripe_payment_intent_id text UNIQUE NOT NULL,
-  amount_cents    integer NOT NULL,
-  created_at      timestamptz DEFAULT now(),
-  UNIQUE(viewer_id, video_id)
-)
-
--- Tips
-tips (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  viewer_id       uuid REFERENCES profiles NOT NULL,
-  chef_id         uuid REFERENCES chefs NOT NULL,
-  stripe_payment_intent_id text UNIQUE NOT NULL,
-  amount_cents    integer NOT NULL,
-  message         text,
-  stream_id       uuid REFERENCES videos,
-  created_at      timestamptz DEFAULT now()
-)
-
--- In-home bookings
-bookings (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  viewer_id       uuid REFERENCES profiles NOT NULL,
-  chef_id         uuid REFERENCES chefs NOT NULL,
-  stripe_payment_intent_id text,
-  status          text CHECK (status IN ('pending','confirmed','completed','canceled')) DEFAULT 'pending',
-  booking_date    date NOT NULL,
-  start_time      time NOT NULL,
-  guest_count     integer NOT NULL,
-  address         text NOT NULL,
-  menu_notes      text,
-  chef_rate_cents integer NOT NULL,
-  ingredient_est_cents integer,
-  deposit_cents   integer NOT NULL,
-  total_cents     integer NOT NULL,
-  noonlight_session_id text,
-  created_at      timestamptz DEFAULT now()
-)
-
--- Popup events
-popups (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  chef_id         uuid REFERENCES chefs NOT NULL,
-  title           text NOT NULL,
-  description     text,
-  location        text NOT NULL,
-  event_date      timestamptz NOT NULL,
-  ticket_price_cents integer NOT NULL,
-  total_seats     integer NOT NULL,
-  seats_remaining integer NOT NULL,
-  wine_pairing_available boolean DEFAULT false,
-  wine_pairing_price_cents integer,
-  stripe_price_id text,
-  is_featured     boolean DEFAULT false,
-  created_at      timestamptz DEFAULT now()
-)
-
--- Popup tickets
-popup_tickets (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  popup_id        uuid REFERENCES popups NOT NULL,
-  viewer_id       uuid REFERENCES profiles NOT NULL,
-  stripe_payment_intent_id text UNIQUE NOT NULL,
-  quantity        integer NOT NULL DEFAULT 1,
-  wine_pairing    boolean DEFAULT false,
-  amount_cents    integer NOT NULL,
-  created_at      timestamptz DEFAULT now()
-)
-
--- Cook-along kit orders
-kit_orders (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  viewer_id       uuid REFERENCES profiles NOT NULL,
-  chef_id         uuid REFERENCES chefs NOT NULL,
-  video_id        uuid REFERENCES videos,
-  delivery_provider text CHECK (delivery_provider IN ('instacart','doordash')),
-  external_order_id text,
-  ingredient_total_cents integer NOT NULL,
-  kit_fee_cents   integer NOT NULL DEFAULT 599,
-  chef_royalty_cents integer NOT NULL DEFAULT 90,
-  referral_fee_cents integer,
-  status          text DEFAULT 'pending',
-  created_at      timestamptz DEFAULT now()
-)
-
--- Follows
-follows (
-  viewer_id   uuid REFERENCES profiles NOT NULL,
-  chef_id     uuid REFERENCES chefs NOT NULL,
-  created_at  timestamptz DEFAULT now(),
-  PRIMARY KEY (viewer_id, chef_id)
-)
-
--- Reviews
-reviews (
-  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  booking_id  uuid REFERENCES bookings UNIQUE NOT NULL,
-  reviewer_id uuid REFERENCES profiles NOT NULL,
-  reviewee_id uuid REFERENCES profiles NOT NULL,
-  rating      integer CHECK (rating BETWEEN 1 AND 5) NOT NULL,
-  body        text,
-  created_at  timestamptz DEFAULT now()
-)
-
--- Smart scale (see Transformation Challenge section)
 scale_registrations (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   viewer_id       uuid REFERENCES profiles NOT NULL UNIQUE,
@@ -726,6 +493,365 @@ transformation_tallies (
 
 ---
 
+## Anti-Cheat & View Bot Defense
+
+- Competition winner = verified lbs lost, NOT viewer count. Botting viewers doesn't win.
+- Registered Viewer Ratio (RVR): only logged-in accounts count for competition scoring
+- Mux telemetry flags: chat/viewer mismatch, mass join, zero player interaction
+- Geography mismatch: 90%+ viewers from unrelated region → flagged
+- Engagement scoring weights real actions: recipe saves, bookings, weigh-ins — bots can't do these
+- Published disqualification policy + chef reporting mechanism
+
+---
+
+## Restream / Multistream Add-On
+
+| Tier | Platforms | Chef pays | Notes |
+|---|---|---|---|
+| Starter | 3 platforms | $49/mo | ChefHub pays flat $199/mo Restream Business |
+| Pro | 5 + 1080p | $69/mo | same flat bill |
+| Max | 8 + SRT | $129/mo | same flat bill |
+
+Break-even at ~4 Pro chefs. Net positive at ~16 add-on chefs (20% of Y1).
+
+---
+
+## Database Schema (Supabase / Postgres)
+
+### Core Tables
+
+```sql
+profiles (
+  id          uuid PRIMARY KEY REFERENCES auth.users,
+  role        text CHECK (role IN ('viewer', 'chef', 'admin')) DEFAULT 'viewer',
+  username    text UNIQUE NOT NULL,
+  display_name text,
+  avatar_url  text,
+  bio         text,
+  created_at  timestamptz DEFAULT now()
+)
+
+chefs (
+  id              uuid PRIMARY KEY REFERENCES profiles,
+  slug            text UNIQUE NOT NULL,
+  tagline         text,
+  cuisines        text[],
+  location        text,
+  base_rate       integer,
+  is_verified     boolean DEFAULT false,
+  is_approved     boolean DEFAULT false,
+  stripe_account_id text,
+  mux_stream_key  text,
+  mux_stream_id   text,
+  background_check_status text DEFAULT 'pending',
+  servsafe_verified boolean DEFAULT false,
+  restream_add_on text,
+  rating          numeric(3,2),
+  total_reviews   integer DEFAULT 0,
+  follower_count  integer DEFAULT 0,
+  created_at      timestamptz DEFAULT now()
+)
+
+videos (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  chef_id         uuid REFERENCES chefs NOT NULL,
+  mux_asset_id    text,
+  mux_playback_id text,
+  title           text NOT NULL,
+  description     text,
+  cuisine         text,
+  thumbnail_url   text,
+  duration_seconds integer,
+  view_count      integer DEFAULT 0,
+  is_live         boolean DEFAULT false,
+  tier            text CHECK (tier IN ('free', 'signature', 'tasting', 'feature', 'reserved')),
+  price_cents     integer,
+  published_at    timestamptz,
+  created_at      timestamptz DEFAULT now()
+)
+
+recipes (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  chef_id         uuid REFERENCES chefs NOT NULL,
+  video_id        uuid REFERENCES videos,
+  title           text NOT NULL,
+  cuisine         text,
+  prep_time_mins  integer,
+  cook_time_mins  integer,
+  servings        integer,
+  ingredients     jsonb NOT NULL,
+  steps           jsonb NOT NULL,
+  tags            text[],
+  access          text CHECK (access IN ('free', 'subscribers', 'paid')) DEFAULT 'free',
+  price_cents     integer,
+  is_competition  boolean DEFAULT false,
+  caloric_reviewed boolean DEFAULT false,
+  published_at    timestamptz,
+  created_at      timestamptz DEFAULT now()
+)
+
+classes (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  chef_id         uuid REFERENCES chefs NOT NULL,
+  type            text CHECK (type IN ('live', 'recorded', 'in_person')),
+  title           text NOT NULL,
+  description     text,
+  skill_level     text CHECK (skill_level IN ('beginner', 'intermediate', 'advanced', 'all')),
+  scheduled_at    timestamptz,
+  duration_mins   integer,
+  location        text,
+  max_students    integer,
+  tags            text[],
+  published_at    timestamptz,
+  created_at      timestamptz DEFAULT now()
+)
+
+class_tickets (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  class_id        uuid REFERENCES classes NOT NULL,
+  name            text NOT NULL,
+  description     text,
+  price_cents     integer NOT NULL,
+  quantity        integer,
+  sold_count      integer DEFAULT 0
+)
+
+-- Merch listings (chef-created products)
+-- Chef earns 85%, ChefHub keeps 15% on all physical merch sales
+-- Apply 15% fee in all payment intent transfer_data calculations
+merch (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  chef_id         uuid REFERENCES chefs NOT NULL,
+  fulfillment     text CHECK (fulfillment IN ('printful', 'external')),
+  product_type    text,
+  title           text NOT NULL,
+  description     text,
+  price_cents     integer NOT NULL,
+  external_url    text,
+  image_urls      text[],
+  tags            text[],
+  variants        jsonb,
+  tag_label       text,                       -- 'Bestseller', 'New', 'Low stock', etc.
+  is_featured     boolean DEFAULT false,
+  published_at    timestamptz,
+  created_at      timestamptz DEFAULT now()
+)
+
+-- Partner listings (curated external brands — admin/chef imported via Studio)
+-- These are NOT chef-created products. They redirect to external URLs.
+-- Imported via Studio → Merch → "Import a partner listing" (NOT on public /shop page)
+-- Requires admin review before going live (status = 'pending_review' → 'active')
+partner_listings (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  imported_by     uuid REFERENCES profiles NOT NULL,
+  title           text NOT NULL,
+  description     text,
+  brand           text NOT NULL,
+  brand_slug      text NOT NULL,
+  category        text CHECK (category IN ('apparel','cookware','knives','pantry','books','appliances','tools','other')),
+  price_cents     integer NOT NULL,
+  image_url       text,
+  product_url     text NOT NULL,              -- external URL, domain-allowlisted on import
+  tags            text[],
+  is_featured     boolean DEFAULT false,
+  tag_label       text,
+  status          text CHECK (status IN ('pending_review','active','archived')) DEFAULT 'pending_review',
+  click_count     integer DEFAULT 0,
+  imported_at     timestamptz DEFAULT now(),
+  reviewed_by     uuid REFERENCES profiles,
+  reviewed_at     timestamptz
+)
+
+-- Partner click tracking (affiliate analytics)
+partner_clicks (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  listing_id      uuid REFERENCES partner_listings NOT NULL,
+  viewer_id       uuid REFERENCES profiles,
+  session_id      text,
+  clicked_at      timestamptz DEFAULT now()
+)
+
+platform_subscriptions (
+  id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  viewer_id             uuid REFERENCES profiles NOT NULL,
+  stripe_subscription_id text UNIQUE NOT NULL,
+  stripe_customer_id    text NOT NULL,
+  status                text NOT NULL,
+  price_cents           integer NOT NULL,
+  current_period_end    timestamptz,
+  created_at            timestamptz DEFAULT now()
+)
+
+channel_subscriptions (
+  id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  viewer_id             uuid REFERENCES profiles NOT NULL,
+  chef_id               uuid REFERENCES chefs NOT NULL,
+  stripe_subscription_id text UNIQUE NOT NULL,
+  status                text NOT NULL,
+  price_cents           integer NOT NULL,
+  current_period_end    timestamptz,
+  created_at            timestamptz DEFAULT now(),
+  UNIQUE(viewer_id, chef_id)
+)
+
+content_unlocks (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  viewer_id       uuid REFERENCES profiles NOT NULL,
+  video_id        uuid REFERENCES videos NOT NULL,
+  stripe_payment_intent_id text UNIQUE NOT NULL,
+  amount_cents    integer NOT NULL,
+  created_at      timestamptz DEFAULT now(),
+  UNIQUE(viewer_id, video_id)
+)
+
+tips (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  viewer_id       uuid REFERENCES profiles NOT NULL,
+  chef_id         uuid REFERENCES chefs NOT NULL,
+  stripe_payment_intent_id text UNIQUE NOT NULL,
+  amount_cents    integer NOT NULL,
+  message         text,
+  stream_id       uuid REFERENCES videos,
+  created_at      timestamptz DEFAULT now()
+)
+
+bookings (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  viewer_id       uuid REFERENCES profiles NOT NULL,
+  chef_id         uuid REFERENCES chefs NOT NULL,
+  stripe_payment_intent_id text,
+  status          text CHECK (status IN ('pending','confirmed','completed','canceled')) DEFAULT 'pending',
+  booking_date    date NOT NULL,
+  start_time      time NOT NULL,
+  guest_count     integer NOT NULL,
+  address         text NOT NULL,
+  menu_notes      text,
+  chef_rate_cents integer NOT NULL,
+  ingredient_est_cents integer,
+  deposit_cents   integer NOT NULL,
+  total_cents     integer NOT NULL,
+  noonlight_session_id text,
+  created_at      timestamptz DEFAULT now()
+)
+
+popups (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  chef_id         uuid REFERENCES chefs NOT NULL,
+  title           text NOT NULL,
+  description     text,
+  location        text NOT NULL,
+  event_date      timestamptz NOT NULL,
+  ticket_price_cents integer NOT NULL,
+  total_seats     integer NOT NULL,
+  seats_remaining integer NOT NULL,
+  wine_pairing_available boolean DEFAULT false,
+  wine_pairing_price_cents integer,
+  stripe_price_id text,
+  is_featured     boolean DEFAULT false,
+  created_at      timestamptz DEFAULT now()
+)
+
+popup_tickets (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  popup_id        uuid REFERENCES popups NOT NULL,
+  viewer_id       uuid REFERENCES profiles NOT NULL,
+  stripe_payment_intent_id text UNIQUE NOT NULL,
+  quantity        integer NOT NULL DEFAULT 1,
+  wine_pairing    boolean DEFAULT false,
+  amount_cents    integer NOT NULL,
+  created_at      timestamptz DEFAULT now()
+)
+
+kit_orders (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  viewer_id       uuid REFERENCES profiles NOT NULL,
+  chef_id         uuid REFERENCES chefs NOT NULL,
+  video_id        uuid REFERENCES videos,
+  delivery_provider text CHECK (delivery_provider IN ('instacart','doordash')),
+  external_order_id text,
+  ingredient_total_cents integer NOT NULL,
+  kit_fee_cents   integer NOT NULL DEFAULT 599,
+  chef_royalty_cents integer NOT NULL DEFAULT 90,
+  referral_fee_cents integer,
+  status          text DEFAULT 'pending',
+  created_at      timestamptz DEFAULT now()
+)
+
+follows (
+  viewer_id   uuid REFERENCES profiles NOT NULL,
+  chef_id     uuid REFERENCES chefs NOT NULL,
+  created_at  timestamptz DEFAULT now(),
+  PRIMARY KEY (viewer_id, chef_id)
+)
+
+reviews (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  booking_id  uuid REFERENCES bookings UNIQUE NOT NULL,
+  reviewer_id uuid REFERENCES profiles NOT NULL,
+  reviewee_id uuid REFERENCES profiles NOT NULL,
+  rating      integer CHECK (rating BETWEEN 1 AND 5) NOT NULL,
+  body        text,
+  created_at  timestamptz DEFAULT now()
+)
+
+scale_registrations (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  viewer_id       uuid REFERENCES profiles NOT NULL UNIQUE,
+  device_id       text NOT NULL,
+  baseline_weight_lbs numeric(6,2) NOT NULL,
+  registered_at   timestamptz DEFAULT now()
+)
+
+weigh_ins (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  viewer_id       uuid REFERENCES profiles NOT NULL,
+  chef_id         uuid REFERENCES chefs,
+  weight_lbs      numeric(6,2) NOT NULL,
+  lbs_lost        numeric(6,2),
+  bia_signature   text,
+  liveness_verified boolean DEFAULT false,
+  liveness_provider text,
+  is_competition  boolean DEFAULT false,
+  is_flagged      boolean DEFAULT false,
+  flag_reason     text,
+  counted         boolean DEFAULT false,
+  created_at      timestamptz DEFAULT now()
+)
+
+transformation_tallies (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  chef_id         uuid REFERENCES chefs NOT NULL,
+  city            text NOT NULL,
+  month           date NOT NULL,
+  total_lbs_lost  numeric(10,2) DEFAULT 0,
+  participant_count integer DEFAULT 0,
+  rank            integer,
+  updated_at      timestamptz DEFAULT now(),
+  UNIQUE(chef_id, month)
+)
+```
+
+### RLS additions for new tables
+
+```sql
+-- partner_listings
+ALTER TABLE partner_listings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Active listings public" ON partner_listings
+  FOR SELECT USING (status = 'active');
+CREATE POLICY "Admins manage all" ON partner_listings
+  FOR ALL USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+CREATE POLICY "Chefs can import" ON partner_listings
+  FOR INSERT WITH CHECK (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role IN ('chef','admin')));
+
+-- partner_clicks
+ALTER TABLE partner_clicks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Anyone can log click" ON partner_clicks FOR INSERT WITH CHECK (true);
+CREATE POLICY "Admins read clicks" ON partner_clicks
+  FOR SELECT USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+```
+
+---
+
 ## Revenue Rates (Source of Truth)
 
 | Stream | ChefHub Cut | Chef Gets | Notes |
@@ -735,6 +861,9 @@ transformation_tallies (
 | Live Tips | 12% | 88% | Stripe Connect transfer |
 | In-home Booking | 15–20% | 80–85% | Stripe Connect transfer |
 | Popup Ticket | 6–8% | 92–94% | Stripe Connect transfer |
+| **Physical Merch (Printful POD)** | **15%** | **85%** | **Stripe Connect transfer — use `Math.round(price_cents * 0.85)` in `transfer_data.amount`** |
+| Chef External Merch | 15% | 85% | Click-through only, no Stripe flow |
+| Partner Listing Click | 0% | N/A | Future: affiliate/revenue share per brand |
 | Cook-Along Kit Fee | $5.09 net | $0.90 royalty | $5.99 total kit fee |
 | Meal Delivery Referral | 18–22% of order | — | DoorDash/Instacart referral |
 | Ingredient Delivery Referral | 8–10% of order | — | Instacart referral |
@@ -742,22 +871,28 @@ transformation_tallies (
 | Restream Add-on (Pro) | $69 − share of $199 flat | — | Chef pays ChefHub |
 | Smart Scale | ~$54/unit gross margin | — | $129 retail − ~$75 landed |
 
+**Merch fee rationale:** 15% beats Amazon Handmade (15% flat) on value — chefs sell to an
+existing audience, not cold traffic. Beats Etsy once Offsite Ads fire (12–26%). The old 30%
+cut has been replaced. Do NOT use 30% anywhere in merch payment intent code.
+
 ---
 
 ## Authentication & Authorization Rules
 
 ```
 Public (no auth):
-  - View homepage, watch page, chef profile public info
+  - View homepage, watch page, chef profile
   - View free video content
+  - Browse /shop (product grid, no cart without auth)
   - Browse popups
 
 Viewer (authed, role = 'viewer'):
   - Subscribe to platform or chef channels
   - Tip chefs
   - Unlock craft tier content
-  - Book in-home dinners (requires ID verification via Stripe Identity before first booking)
+  - Book in-home dinners (requires Stripe Identity before first booking)
   - Purchase popup tickets, class tickets
+  - Add chef merch to cart, checkout via Stripe
   - Order cook-along kits
   - Follow chefs
   - Register smart scale, submit weigh-ins (opt-in)
@@ -767,6 +902,7 @@ Chef (authed, role = 'chef', is_approved = true):
   - Access Chef Studio (/studio/*)
   - Go live (requires mux_stream_key)
   - Upload VOD, recipes, classes, merch
+  - Import partner listings via Studio → Merch
   - Create popups
   - Set availability and rates
   - View earnings dashboard
@@ -776,25 +912,27 @@ Chef (authed, role = 'chef', is_approved = true):
 Admin (authed, role = 'admin'):
   - Everything above
   - Approve/reject chef applications
+  - Approve/reject partner listing imports
   - Review flagged weigh-ins
   - Manage Transformation Challenge
   - View platform analytics
-  - Feature/boost popups
+  - Feature/boost popups and partner listings
 ```
 
-### Row Level Security (Supabase RLS) — Key Rules
+### RLS — Key Rules
 
-- `profiles`: Users can read all, update only their own
-- `chefs`: Public read for approved chefs only; chefs update their own row
-- `videos`: Free videos public read; paid tiers check unlock/subscription before read
-- `recipes`: Free recipes public read; paid/subscriber recipes check access
-- `bookings`: Viewers see their own; chefs see bookings assigned to them
-- `channel_subscriptions`: Viewer sees their own; chef sees subs for their channel
-- `tips`: Viewer sees their own; chef sees tips received
-- `weigh_ins`: Viewer sees their own only — body data is private
-- `scale_registrations`: Viewer sees their own only
-- `transformation_tallies`: Public read (aggregate, not personal data)
-- `merch`: Public read for published listings
+- `profiles`: read all, update own only
+- `chefs`: public read for `is_approved = true` only; chef updates own row
+- `videos`: free = public; paid tiers check unlock/subscription
+- `recipes`: free = public; paid/subscriber check access
+- `merch`: public read for published listings only
+- `partner_listings`: public read for `status = 'active'` only; admin manages all
+- `partner_clicks`: insert-only for all; admin read
+- `bookings`: viewer sees own; chef sees assigned bookings
+- `channel_subscriptions`: viewer sees own; chef sees own channel subs
+- `tips`: viewer sees own; chef sees received tips
+- `weigh_ins`: viewer sees own only — body data is private
+- `transformation_tallies`: public read (aggregate data only)
 
 ---
 
@@ -804,23 +942,27 @@ Admin (authed, role = 'admin'):
 
 ```
 1. ChefHub Premium              → recurring, $9/mo and $13/mo price IDs
-2. Chef Channel Subscription    → recurring, created per-chef ($5–$9/mo)
+2. Chef Channel Subscription    → recurring, per-chef ($5–$9/mo)
 3. Craft Tier Unlock            → one-time payment intent
 4. Tip                          → one-time payment intent
 5. In-Home Booking Deposit      → one-time payment intent
 6. Popup Ticket                 → one-time payment intent or Stripe Checkout
 7. Class Ticket                 → one-time payment intent
-8. Cook-Along Kit Fee           → one-time payment intent
-9. Restream Add-on              → recurring, per tier ($49/$69/$129/mo)
+8. Physical Merch (POD)         → one-time payment intent, 85/15 split via transfer_data
+9. Cook-Along Kit Fee           → one-time payment intent
+10. Restream Add-on             → recurring, per tier ($49/$69/$129/mo)
 ```
 
-### Stripe Connect (for chef payouts)
+### Stripe Connect (chef payouts)
 
-- Use Express accounts for chefs
+- Express accounts for chefs
 - All payments through ChefHub's Stripe account
-- Transfer to chef after ChefHub fee using `transfer_data`
-- Webhooks: `payment_intent.succeeded`, `invoice.paid`, `customer.subscription.deleted`,
-  `account.updated` (Connect)
+- Transfer to chef using `transfer_data.amount`:
+  - Merch: `Math.round(price_cents * 0.85)` — chef keeps 85%
+  - Tips: `Math.round(amount_cents * 0.88)` — chef keeps 88%
+  - Bookings: `Math.round(total_cents * 0.82)` — chef keeps 80–85% (midpoint)
+  - Popup tickets: `Math.round(ticket_cents * 0.93)` — chef keeps 92–94% (midpoint)
+- Webhooks: `payment_intent.succeeded`, `invoice.paid`, `customer.subscription.deleted`, `account.updated`
 
 ---
 
@@ -828,10 +970,10 @@ Admin (authed, role = 'admin'):
 
 ```
 POST /api/stripe/create-subscription       → ChefHub Premium or channel sub
-POST /api/stripe/create-payment-intent     → tips, unlocks, bookings, tickets
+POST /api/stripe/create-payment-intent     → tips, unlocks, bookings, tickets, merch
 POST /api/stripe/create-connect-account    → chef onboarding
 POST /api/webhooks/stripe                  → all Stripe events (verify signature)
-POST /api/webhooks/mux                     → stream start/end, asset ready (verify signature)
+POST /api/webhooks/mux                     → stream events (verify signature)
 POST /api/mux/create-stream                → chef starts live session
 POST /api/mux/end-stream                   → chef ends live session
 POST /api/bookings/create                  → new booking request
@@ -840,224 +982,155 @@ POST /api/checkr/initiate                  → start chef background check
 POST /api/noonlight/session                → start safety session for booking
 POST /api/weigh-in/submit                  → submit verified weigh-in data
 POST /api/weigh-in/verify-liveness         → liveness check result from SDK
-GET  /api/chef/[slug]/access               → check viewer's access level for chef content
+GET  /api/chef/[slug]/access               → viewer's access level for chef content
 GET  /api/transformation/clock             → platform-wide total lbs lost
 GET  /api/transformation/leaderboard       → monthly city leaderboard
+GET  /api/shop                             → paginated merged product list (public)
+POST /api/shop/click/[listing_id]          → log partner listing click (anon ok)
+GET  /api/shop/brands                      → active brand list for filter UI
+POST /api/studio/import-listing/url        → URL import (role: chef or admin)
+POST /api/studio/import-listing/csv        → CSV import (role: admin only)
 ```
 
 ---
 
 ## Mux Integration
 
-- Chefs stream via OBS or browser to Mux RTMP endpoint
-- Stream key stored in `chefs.mux_stream_key` — encrypted at rest
-- On stream end, Mux creates VOD asset automatically
-- Use `@mux/mux-player-react` for all video playback
-- `mux_playback_id` stored on `videos` table after asset is ready
-- Webhook `video.asset.ready` → update video record, set `published_at`
-- Verify all Mux webhooks using Mux signing secret before processing
+- Chefs stream via OBS to Mux RTMP endpoint
+- `chefs.mux_stream_key` encrypted at rest — decrypt server-side only
+- `@mux/mux-player-react` for all video playback
+- Webhook `video.asset.ready` → update `videos` record, set `published_at`
+- Verify all Mux webhooks with signing secret before processing
 
 ---
 
 ## OWASP Top 10 — Security Requirements
 
-These apply to **every part of the app** — auth, studio, streaming, payments, smart scale,
-Transformation Challenge, and admin. Non-negotiable.
+Non-negotiable. Applies to every route, component, and data access pattern.
 
 ### A01 — Broken Access Control
-
-- Every API route and server action must verify the authenticated user has permission
-- Chefs can only edit their own content, streams, recipes, classes, and merch
-- Viewers can only see their own weigh-ins, bookings, orders, and subscriptions
-- Admin routes protected with explicit `role = 'admin'` check — never infer from UI
-- Supabase RLS must be enabled on every table — never rely on application-layer checks alone
-- CORS: explicitly define allowed origins — no wildcard `*` in production
-- Default-deny: if a permission is not explicitly granted, deny
-- No direct object references (UUIDs in URLs) without ownership verification on the server
-- Chef studio routes (`/studio/*`) must verify `role = 'chef'` AND `is_approved = true`
+- Every API route verifies authenticated user has permission for the resource
+- Chefs edit only their own content, merch, and imported partner listings
+- Studio routes verify `role = 'chef'` AND `is_approved = true` server-side on every request
+- `/api/studio/import-listing/*` requires `role IN ('chef', 'admin')` — server-side check
+- `/api/studio/import-listing/csv` requires `role = 'admin'` — server-side check
+- Public `/shop` never exposes `pending_review` or `archived` partner listings
+- Admin routes require explicit `role = 'admin'` check
+- Supabase RLS on every table — never rely on application-layer checks alone
+- Default-deny: if permission not explicitly granted, deny
 
 ### A02 — Cryptographic Failures
-
-- All traffic must use TLS 1.2+ — enforce HTTPS, no HTTP fallback anywhere
-- Passwords handled by Supabase Auth (bcrypt) — never roll your own password hashing
-- Weigh-in body data and BIA signatures must be encrypted at rest (Supabase column encryption)
-- Mux stream keys stored encrypted in `chefs.mux_stream_key` — decrypt only server-side
-- All API keys (Mux, Stripe, Checkr, Noonlight, Restream, liveness SDK) in environment
-  variables — never committed to git, never exposed to client
-- JWTs issued by Supabase — use as-is, never re-sign or modify
-- Liveness session tokens must be single-use, cryptographically random, and short-lived
+- TLS 1.2+ everywhere, no HTTP fallback
+- Passwords via Supabase Auth (bcrypt) — no custom hashing
+- Weigh-in body data + BIA signatures encrypted at rest
+- Mux stream keys encrypted in DB — server-side decrypt only
+- All API keys in environment variables — never in code or committed to git
+- Liveness session tokens: single-use, short-lived
 
 ### A03 — Injection
-
-- All Supabase queries use the SDK's parameterized query builder — never string concatenation
-- Input validation with Zod on all API routes and server actions
-- Sanitize all user-supplied HTML with DOMPurify before rendering (recipe descriptions,
-  bio text, class descriptions — anything that might contain markup)
-- File uploads (thumbnails, merch photos): validate MIME type AND file signature (magic bytes),
-  not just extension; enforce size limits (10MB images, 4GB video)
-- Store uploaded files in Supabase Storage outside the web root — serve via signed URLs or CDN
-- Chef bio, recipe descriptions, stream titles: strip and encode special characters before
-  storing; never trust client-submitted HTML
+- Supabase SDK parameterized queries only — no string concatenation
+- Zod validation on all API routes and server actions
+- DOMPurify for any user-supplied HTML rendered on screen
+- File uploads: validate MIME type AND magic bytes; 10MB image limit, 4GB video limit
+- Partner listing import: validate URL domain allowlist server-side before fetching metadata
+- CSV import: parse server-side with sanitization — never eval or render raw CSV content
+- Partner listing `image_url` values: only allow known CDN domains before storing
 
 ### A04 — Insecure Design
-
-- Transformation Challenge fraud prevention is designed in from day one (BIA + liveness)
-  — not added later as a patch
-- Weigh-in data is immutable once submitted and verified — no editing after the fact
-- Stream keys are regeneratable by the chef and invalidated immediately on regeneration
-- Chef accounts require email verification before accessing Studio or going live
-- Rate limiting required on: login attempts, weigh-in submissions, stream start events,
-  tip sending, recipe publish, signup
-- Sensitive operations (payout requests, account deletion, stream key regeneration)
-  require re-authentication (Supabase `reauthenticate()`)
-- Competition leaderboard uses only `counted = true` weigh-ins — flagged data never counts
-- Smart scale device binding is enforced server-side, not just client-side
+- Transformation Challenge fraud prevention designed in from day one
+- Weigh-in data immutable after submission
+- Stream keys regeneratable, old key invalidated immediately on regeneration
+- Rate limiting: login attempts, weigh-in submissions, stream start, tip sending, listing imports
+- Sensitive operations (payout requests, stream key regeneration) require re-auth
 
 ### A05 — Security Misconfiguration
-
-- Remove all sample data, test accounts, and debug routes before any public deployment
-- Error messages shown to users must never expose stack traces, Supabase errors,
-  internal paths, or table names
-- Required HTTP security headers on every response (add in `next.config.js` headers):
+- No sample data, test accounts, or debug routes in production
+- Error messages never expose stack traces, table names, or internal paths
+- HTTP security headers in `next.config.js`:
   ```
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; [extend per feature]
+  Content-Security-Policy: default-src 'self'
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   ```
-- Supabase anon key is public by design — RLS is the security layer, not key secrecy
-- Service role key must NEVER be exposed to the client or committed to git
-- Disable Supabase auth email enumeration in project settings
-- Dev/staging environments must not be publicly accessible without auth
+- SUPABASE_SERVICE_ROLE_KEY: server-side only, never exposed to client
 
 ### A06 — Vulnerable and Outdated Components
-
-- Run `npm audit` before every deployment — fix critical and high severity findings
-- Pin all production dependency versions in `package.json` (no loose `^` in critical deps)
-- Third-party SDKs (Mux player, Stripe.js, Supabase, liveness SDK) reviewed on each update
-- Enable Dependabot on the GitHub repo for automated dependency alerts
-- Keep `node_modules` out of git — never commit it
-- Do not add dependencies without evaluating their security posture
+- `npm audit` before every deployment
+- Dependabot enabled on GitHub repo
+- No unused dependencies
 
 ### A07 — Identification and Authentication Failures
-
-- Authentication handled by Supabase Auth — do not roll custom auth logic
-- MFA must be available for chef accounts; required before first payout request
-- Supabase session tokens expire per project settings — do not extend beyond recommended
-- Server-side session invalidation on signout — call `supabase.auth.signOut()` server-side
-- Account lockout: Supabase handles rate limiting on auth attempts — verify it is enabled
-  in project settings
-- Password reset tokens: single-use, handled by Supabase — do not build custom reset flow
-- Liveness verification tokens for weigh-ins: single-use, tied to specific weigh-in event ID,
-  expire after 5 minutes
-- Chef studio access: verify both Supabase session AND `role = 'chef'` AND `is_approved = true`
-  on every studio route — do not cache authorization decisions
+- Auth via Supabase — no custom auth logic
+- MFA available for chefs; required before first payout
+- Server-side session invalidation on signout
+- Liveness tokens: single-use, tied to specific weigh-in event, expire in 5 minutes
 
 ### A08 — Software and Data Integrity Failures
-
-- Stripe webhooks: verify `stripe-signature` header using `stripe.webhooks.constructEvent()`
-  before processing any event — reject unverified webhooks with 400
-- Mux webhooks: verify using Mux webhook signing secret — reject unverified with 400
-- Liveness SDK callbacks: verify SDK-provided signature before trusting result
-- Weigh-in data from scale app: cryptographically signed by device before transmission;
-  verify signature server-side before accepting
-- CI/CD: require at least one code review approval before merging to main
-- Never accept unsigned or unverified build artifacts in deployment pipeline
-- Lock `package-lock.json` to exact versions — commit it to git
+- Stripe webhooks: verify `stripe-signature` before processing — reject unverified with 400
+- Mux webhooks: verify signing secret — reject unverified with 400
+- Weigh-in data: device-signed before transmission, signature verified server-side
+- CI/CD: PR review required before merging to main
 
 ### A09 — Security Logging and Monitoring
-
-Log all of the following — send to structured logging (Vercel logs + Supabase logs at minimum):
-
-**Auth events:** signup, signin, signout, failed attempts, password reset, MFA events  
-**Chef actions:** studio access, go-live start/end, content publish, stream key regeneration,
-payout requests  
-**Payment events:** all Stripe webhook events, payment successes and failures  
-**Weigh-in events:** submission, BIA result, liveness result, flag triggers, manual review outcomes  
-**Competition events:** tally updates, disqualification actions, leaderboard changes  
-**Admin actions:** chef approvals/rejections, flagged content reviews, user management  
-**Security events:** RLS policy violations, rate limit hits, invalid webhook signatures,
-unusual access patterns  
-
-**Never log:** plaintext passwords, full card numbers, weigh-in body composition raw data,
-Supabase service role key, Mux stream keys, liveness session tokens  
-
-Alert on: multiple failed logins from same IP, abnormal weigh-in patterns,
-stream key exposure attempts, repeated RLS denials from same user  
-
-Retain logs: minimum 90 days
+Log: auth events, chef studio actions, all payment events, weigh-in events, competition events,
+admin actions, RLS violations, rate limit hits, invalid webhook signatures.
+Never log: passwords, card numbers, body composition data, service role key, stream keys.
+Retain: minimum 90 days.
 
 ### A10 — Server-Side Request Forgery (SSRF)
-
-- Any feature fetching a user-supplied URL (chef's external merch store link, webhook URLs)
-  must validate against an allowlist of permitted domains
-- Instacart/DoorDash/Restream/Mux/Stripe/Checkr/Noonlight APIs must only be called
-  server-side — never expose API keys or internal service URLs to the browser client
-- Block requests to private IP ranges from any user-supplied URL:
-  `10.x.x.x`, `172.16.x.x–172.31.x.x`, `192.168.x.x`, `127.0.0.1`, `169.254.x.x`, `::1`
-- External merch URLs: validate that the domain is not an internal address before storing
-- Webhook URLs configured by chefs (if implemented): validate against allowlist before saving
+- Partner listing import: validate URL against domain allowlist before fetching
+- All third-party API calls (Mux, Stripe, Checkr, Noonlight, Restream) server-side only
+- Block private IP ranges in any user-supplied URL:
+  `10.x.x.x`, `172.16–31.x.x`, `192.168.x.x`, `127.0.0.1`, `169.254.x.x`, `::1`
+- External merch URLs validated against allowlist before storing
 
 ---
 
 ## Component Conventions
 
-- Server components by default — add `'use client'` only when needed (event handlers, hooks)
-- Payment: single shared `<PaymentModal mode="subscribe|tip|unlock|book|order|ticket|class" />`
-- All monetary values stored and passed as **cents (integers)**
-  Display: `(cents / 100).toFixed(2)` — never do math on formatted strings
-- Never store card details — all payment via Stripe Elements
-- Loading: use Suspense + skeleton components, not spinners
-- Error boundaries on all payment flows and studio actions
+- Server components by default — `'use client'` only for event handlers / hooks
+- Payment: `<PaymentModal mode="subscribe|tip|unlock|book|order|ticket|class|merch" />`
+- Merch mode uses 85/15 split — `transfer_data.amount = Math.round(price_cents * 0.85)`
+- Money: always cents (integers) in DB and API; `(cents / 100).toFixed(2)` in UI only
+- Never store card details — Stripe Elements only
+- Loading: Suspense + skeleton components, not spinners
 - TypeScript strict mode — no `any`
-- Use Zod for all API request/response validation
-- Use React Hook Form for all forms
-- All database queries through `lib/supabase/` — no direct Supabase calls in components
-- All Stripe calls through `lib/stripe/` — never import Stripe directly in components
-- Dates: store UTC, convert to local time only in UI layer
-- Slugs: auto-generated from chef display name, must be unique
+- Zod for all API validation
+- React Hook Form for all forms
+- DB queries through `lib/supabase/` only
+- Stripe calls through `lib/stripe/` only
 
 ---
 
 ## Environment Variables
 
 ```bash
-# Supabase
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=          # server-side only, never expose to client
+SUPABASE_SERVICE_ROLE_KEY=
 
-# Stripe
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 
-# Mux
 MUX_TOKEN_ID=
 MUX_TOKEN_SECRET=
 MUX_WEBHOOK_SIGNING_SECRET=
 NEXT_PUBLIC_MUX_ENV_KEY=
 
-# Checkr
 CHECKR_API_KEY=
-
-# Noonlight
 NOONLIGHT_API_KEY=
-
-# Resend
 RESEND_API_KEY=
 
-# Restream (for multistream add-on)
 RESTREAM_CLIENT_ID=
 RESTREAM_CLIENT_SECRET=
 
-# Liveness (Veriff or OLOID)
 LIVENESS_API_KEY=
 LIVENESS_WEBHOOK_SECRET=
 
-# App
 NEXT_PUBLIC_APP_URL=https://chefhub.com
 ```
 
@@ -1066,52 +1139,41 @@ NEXT_PUBLIC_APP_URL=https://chefhub.com
 ## MVP Build Order
 
 **Phase 1 — Foundation** ✅ DONE
-- Next.js scaffold + Tailwind config
-- Supabase auth (sign up, sign in)
-- Homepage, watch/browse pages
-- Chef profile page (public)
-- Core UI components
+**Phase 2 — Chef Studio** ✅ DONE (sidebar, library, upload flows, go-live, all studio pages)
 
-**Phase 2 — Chef Studio** ← BUILD THIS NEXT
-- Studio sidebar layout + navigation
-- Content library page (grid + stats)
-- Upload flows: recipe, class, merch (see Studio UI spec above)
-- Schedule queue
-- Go Live page (setup + control room)
-- Mux live stream integration
+**Phase 3 — Merch Store** ← BUILD THIS NEXT
+Follow the shop build order in the Merch Store section above (10 steps).
 
-**Phase 3 — Video & Content**
+**Phase 4 — Video & Content**
 - Mux VOD player component
 - Watch single video page (full)
 - Craft tier access gating
 - Recipe display page
 
-**Phase 4 — Monetization**
+**Phase 5 — Monetization**
 - Stripe Connect chef onboarding
 - ChefHub Premium subscription
 - Chef channel subscriptions
 - Tips
 - Content unlocks
 
-**Phase 5 — Bookings & Events**
-- In-home booking flow
-- Noonlight safety integration
+**Phase 6 — Bookings & Events**
+- In-home booking flow + Noonlight safety
 - Popup creation + ticket sales
 - Class creation + ticket sales
 - Cook-along kit orders
 
-**Phase 6 — Transformation Challenge**
+**Phase 7 — Transformation Challenge**
 - Smart scale registration flow
-- Weigh-in submission + BIA verification
-- Liveness detection SDK integration
+- Weigh-in + BIA + liveness verification
 - Competition tally system
-- Transformation Clock display component
-- Monthly leaderboard page
+- Transformation Clock display
+- Monthly leaderboard
 
-**Phase 7 — Trust & Operations**
+**Phase 8 — Trust & Operations**
 - Checkr background check integration
 - Review system
-- Admin dashboard
+- Admin dashboard (include partner listing review queue)
 - Chef earnings dashboard
 - Restream add-on management
 
@@ -1119,17 +1181,19 @@ NEXT_PUBLIC_APP_URL=https://chefhub.com
 
 ## DO NOT
 
+- Do not use 30% for merch — the correct rate is **15%**. Use `Math.round(price_cents * 0.85)` in all merch `transfer_data.amount` calculations.
+- Do not add import listing UI to the public `/shop` page — import lives in Studio → Merch only
+- Do not expose `pending_review` or `archived` partner listings to the public API
+- Do not fetch partner listing URLs without validating against the domain allowlist first
 - Do not store secrets in code — use environment variables
 - Do not use `eval()` or `innerHTML` with user-supplied content
 - Do not skip server-side validation because client-side exists
 - Do not deploy with `console.log` containing sensitive data
-- Do not use `SELECT *` — always name columns explicitly in Supabase queries
+- Do not use `SELECT *` — name columns explicitly in Supabase queries
 - Do not commit directly to `main` — all changes via pull request with review
-- Do not invent financial figures — all financial data comes from `ChefHub_Financials_Final.xlsx`
-- Do not expose `SUPABASE_SERVICE_ROLE_KEY` to the client under any circumstances
+- Do not invent financial figures — all financial data from `ChefHub_Financials_Final.xlsx`
+- Do not expose `SUPABASE_SERVICE_ROLE_KEY` to the client
 - Do not process a Stripe or Mux webhook without verifying its signature first
-- Do not accept weigh-in data without server-side BIA and liveness verification
-- Do not hardcode Tailwind colors inline — use the design token names from `tailwind.config.ts`
 - Do not use `any` in TypeScript — use proper types or `unknown` with type guards
 
 ---
