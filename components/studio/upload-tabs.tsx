@@ -2,24 +2,26 @@
 
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
+import { UploadVideo } from './upload-video'
 import { UploadRecipe } from './upload-recipe'
 import { UploadClass } from './upload-class'
 import { UploadMerch } from './upload-merch'
 
-type Tab = 'recipe' | 'class' | 'merch'
+type Tab = 'video' | 'recipe' | 'class' | 'merch'
 
 interface UploadTabsProps {
   videos: { id: string; title: string }[]
 }
 
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'video', label: 'Video' },
   { id: 'recipe', label: 'Recipe' },
   { id: 'class', label: 'Class' },
   { id: 'merch', label: 'Merch' },
 ]
 
 export function UploadTabs({ videos }: UploadTabsProps) {
-  const [activeTab, setActiveTab] = useState<Tab>('recipe')
+  const [activeTab, setActiveTab] = useState<Tab>('video')
 
   return (
     <div>
@@ -43,6 +45,7 @@ export function UploadTabs({ videos }: UploadTabsProps) {
 
       {/* Form */}
       <div className="max-w-2xl">
+        {activeTab === 'video' && <UploadVideo />}
         {activeTab === 'recipe' && <UploadRecipe videos={videos} />}
         {activeTab === 'class' && <UploadClass />}
         {activeTab === 'merch' && <UploadMerch />}

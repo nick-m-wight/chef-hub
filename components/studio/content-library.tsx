@@ -11,7 +11,6 @@ import {
   DollarSign,
   TrendingUp,
   FileText,
-  Plus,
   Clock,
   Utensils,
 } from 'lucide-react'
@@ -229,34 +228,25 @@ export function ContentLibrary({ stats, items }: ContentLibraryProps) {
         />
       </div>
 
-      {/* Tab bar + Upload button */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex gap-1 bg-deep rounded-lg p-1 border border-raised">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                'px-3 py-1.5 rounded-md text-sm font-sans transition-colors whitespace-nowrap',
-                activeTab === tab.id
-                  ? 'bg-raised text-ice'
-                  : 'text-mid hover:text-ice'
-              )}
-            >
-              {tab.label}
-              <span className="ml-1.5 text-xs font-mono text-muted">
-                {countFor(tab.id)}
-              </span>
-            </button>
-          ))}
-        </div>
-        <Link
-          href="/studio/upload"
-          className="flex items-center gap-2 px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          Upload
-        </Link>
+      {/* Tab bar */}
+      <div className="flex gap-1 bg-deep rounded-lg p-1 border border-raised mb-6 w-fit">
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={cn(
+              'px-3 py-1.5 rounded-md text-sm font-sans transition-colors whitespace-nowrap',
+              activeTab === tab.id
+                ? 'bg-raised text-ice'
+                : 'text-mid hover:text-ice'
+            )}
+          >
+            {tab.label}
+            <span className="ml-1.5 text-xs font-mono text-muted">
+              {countFor(tab.id)}
+            </span>
+          </button>
+        ))}
       </div>
 
       {/* Grid */}

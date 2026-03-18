@@ -12,6 +12,7 @@ import {
   BookOpen,
   Radio,
   BarChart2,
+  CalendarDays,
   ChevronLeft,
 } from 'lucide-react'
 import { Avatar } from '@/components/ui'
@@ -50,6 +51,10 @@ const navSections: NavSection[] = [
     ],
   },
   {
+    label: 'Bookings',
+    items: [{ label: 'Bookings', href: '/studio/bookings', icon: CalendarDays }],
+  },
+  {
     label: 'Broadcast',
     items: [{ label: 'Go Live', href: '/studio/go-live', icon: Radio, showLiveDot: true }],
   },
@@ -76,6 +81,17 @@ export function StudioSidebar({ isLive, chef }: StudioSidebarProps) {
           title="Back to site"
         >
           <ChevronLeft className="w-4 h-4" />
+        </Link>
+      </div>
+
+      {/* Upload CTA */}
+      <div className="px-3 pt-3 pb-1 shrink-0">
+        <Link
+          href="/studio/upload"
+          className="flex items-center justify-center gap-2 w-full px-3 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors"
+        >
+          <Upload className="w-4 h-4" />
+          Upload
         </Link>
       </div>
 

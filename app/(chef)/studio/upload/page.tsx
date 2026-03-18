@@ -12,7 +12,7 @@ export default async function UploadPage() {
     <main className="p-8">
       <div className="mb-8">
         <h1 className="text-2xl font-serif font-bold text-ice">Upload</h1>
-        <p className="text-mid text-sm mt-1">Add a recipe, class, or merch product</p>
+        <p className="text-mid text-sm mt-1">Upload a video, recipe, class, or merch product</p>
       </div>
       <UploadTabs videos={videos} />
     </main>
