@@ -1,180 +1,212 @@
-import { notFound } from "next/navigation";
-import { getChefBySlug, getChefVideos, getChefStats } from "@/lib/data/chefs";
-import { Avatar, Badge } from "@/components/ui";
-import { VideoCard } from "@/components/chef/video-card";
-import { ChefProfileActions } from "@/components/chef/chef-profile-actions";
-import { formatCurrency, formatNumber } from "@/lib/utils/slug";
-import { MapPin, Star, Users, Check } from "lucide-react";
-import type { Tables } from "@/types/database";
+export const dynamic = 'force-dynamic'
+
+import { notFound } from "next/navigation"
+import { getChefBySlug, getChefVideos, getChefRecipes, getChefMerch } from "@/lib/data/chefs"
+import { getCurrentUser } from "@/lib/auth/utils"
+import { createClient } from "@/lib/supabase/server"
+import { Avatar, Badge } from "@/components/ui"
+import { ChefProfileActions } from "@/components/chef/chef-profile-actions"
+import { ChefProfileTabs } from "@/components/chef/chef-profile-tabs"
+import { formatNumber } from "@/lib/utils/slug"
+import { MapPin, Star, Users, Video, Check, CalendarDays } from "lucide-react"
+import type { Tables } from "@/types/database"
 
 interface ChefProfilePageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string }>
 }
 
-type VideoRow = Tables<"videos">;
+type VideoRow = Tables<"videos">
+
+export async function generateMetadata({ params }: ChefProfilePageProps) {
+  const { slug } = await params
+  const chef = await getChefBySlug(slug)
+  if (!chef) return {}
+  const profile = chef.profile as unknown as { display_name: string | null; username: string }
+  const name = profile?.display_name ?? profile?.username ?? "Chef"
+  return {
+    title: `${name} — ChefHub`,
+    description: (chef as unknown as { tagline: string | null }).tagline ?? `Watch ${name} cook on ChefHub.`,
+  }
+}
 
 export default async function ChefProfilePage({ params }: ChefProfilePageProps) {
-  const { slug } = await params;
-  const chefRaw = await getChefBySlug(slug);
+  const { slug } = await params
+  const chefRaw = await getChefBySlug(slug)
+  if (!chefRaw) notFound()
 
-  if (!chefRaw) {
-    notFound();
+  const chef = chefRaw as unknown as {
+    id: string
+    slug: string
+    tagline: string | null
+    location: string | null
+    base_rate: number | null
+    is_verified: boolean
+    cuisines: string[] | null
+    stripe_account_id: string | null
+    servsafe_verified: boolean
+    rating: number | null
+    total_reviews: number
+    follower_count: number
+    profile: {
+      display_name: string | null
+      username: string
+      avatar_url: string | null
+      bio: string | null
+    } | null
   }
 
-  // Cast to typed shape — FK join types aren't in auto-gen yet
-  const chef = chefRaw as unknown as {
-    id: string;
-    slug: string;
-    tagline: string | null;
-    location: string | null;
-    base_rate: number | null;
-    is_verified: boolean | null;
-    cuisines: string[] | null;
-    stripe_account_id: string | null;
-    servsafe_verified: boolean | null;
-    profile: {
-      display_name: string | null;
-      username: string;
-      avatar_url: string | null;
-      bio: string | null;
-    } | null;
-  };
+  const [videos, recipes, merch, user] = await Promise.all([
+    getChefVideos(chef.id) as Promise<VideoRow[]>,
+    getChefRecipes(chef.id),
+    getChefMerch(chef.id, 4),
+    getCurrentUser(),
+  ])
 
-  const videosRaw = await getChefVideos(chef.id);
-  const videos = videosRaw as unknown as VideoRow[];
-  const stats = await getChefStats(chef.id);
+  let isFollowing = false
+  if (user && user.id !== chef.id) {
+    const supabase = await createClient()
+    const { data } = await supabase
+      .from("follows")
+      .select("viewer_id")
+      .eq("viewer_id", user.id)
+      .eq("chef_id", chef.id)
+      .maybeSingle()
+    isFollowing = !!data
+  }
 
-  const displayName =
-    chef.profile?.display_name || chef.profile?.username || "Chef";
+  const isOwnProfile = user?.id === chef.id
+  const displayName = chef.profile?.display_name ?? chef.profile?.username ?? "Chef"
+  const totalViews = videos.reduce((sum, v) => sum + (v.view_count ?? 0), 0)
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
-      <div className="relative bg-gradient-to-b from-deep to-bg border-b border-raised">
-        <div className="container mx-auto px-4 py-12">
-          <div className="flex flex-col md:flex-row items-start gap-8">
-            {/* Avatar */}
-            <Avatar
-              src={chef.profile?.avatar_url ?? null}
-              alt={displayName}
-              size="xl"
-              className="ring-4 ring-signal/20"
-            />
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
+      <div className="relative overflow-hidden">
+        {/* Layered gradient — warm top, fades to page bg */}
+        <div className="absolute inset-0 bg-gradient-to-b from-deep via-deep/80 to-bg pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-amber/[0.04] via-transparent to-signal/[0.04] pointer-events-none" />
+
+        <div className="container mx-auto px-4 pt-14 pb-16 max-w-5xl relative">
+          <div className="flex flex-col sm:flex-row items-start gap-8">
+            {/* Avatar — slightly larger, softer ring */}
+            <div className="shrink-0">
+              <Avatar
+                src={chef.profile?.avatar_url ?? null}
+                alt={displayName}
+                size="xl"
+                className="ring-[3px] ring-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+              />
+            </div>
 
             {/* Info */}
-            <div className="flex-1">
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <div>
-                  <h1 className="text-4xl md:text-5xl font-serif font-bold mb-2">
-                    {displayName}
-                  </h1>
-                  {chef.tagline && (
-                    <p className="text-xl text-mid italic font-serif">{chef.tagline}</p>
-                  )}
-                </div>
+            <div className="flex-1 min-w-0 pt-1">
+              <div className="flex items-start gap-3 mb-1 flex-wrap">
+                <h1 className="text-5xl md:text-6xl font-serif font-bold text-ice leading-none tracking-tight">
+                  {displayName}
+                </h1>
                 {chef.is_verified && (
-                  <Badge variant="feature" className="flex items-center gap-1">
+                  <span className="mt-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-signal/10 text-signal text-xs font-mono">
                     <Check className="w-3 h-3" />
                     Verified
-                  </Badge>
+                  </span>
                 )}
               </div>
 
-              {chef.location && (
-                <div className="flex items-center gap-2 text-mid mb-4">
-                  <MapPin className="w-4 h-4" />
-                  <span>{chef.location}</span>
-                </div>
+              {chef.tagline && (
+                <p className="text-lg text-mid/80 italic font-serif mt-2 mb-4">{chef.tagline}</p>
               )}
 
-              {/* Stats */}
-              <div className="flex items-center gap-6 mb-6">
-                <div className="flex items-center gap-2">
-                  <Users className="w-5 h-5 text-signal" />
-                  <span className="font-medium">
-                    {formatNumber((stats.follower_count as number) ?? 0)}
+              {/* Location + cuisines inline */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-5">
+                {chef.location && (
+                  <span className="flex items-center gap-1.5 text-muted text-sm">
+                    <MapPin className="w-3.5 h-3.5" />
+                    {chef.location}
                   </span>
-                  <span className="text-mid">followers</span>
-                </div>
-                {stats.rating && (
-                  <div className="flex items-center gap-2">
-                    <Star className="w-5 h-5 text-amber fill-amber" />
-                    <span className="font-medium">
-                      {(stats.rating as number).toFixed(1)}
-                    </span>
-                    <span className="text-mid">
-                      ({stats.total_reviews as number} reviews)
-                    </span>
+                )}
+                {chef.cuisines && chef.cuisines.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {chef.cuisines.map(c => (
+                      <Badge key={c} variant="cuisine">{c}</Badge>
+                    ))}
                   </div>
                 )}
               </div>
 
-              {/* Cuisines */}
-              {chef.cuisines && chef.cuisines.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {chef.cuisines.map((cuisine) => (
-                    <Badge key={cuisine} variant="cuisine">{cuisine}</Badge>
-                  ))}
-                </div>
-              )}
+              {/* Stats — inline prose style */}
+              <p className="text-sm text-muted mb-6 flex flex-wrap items-center gap-x-2">
+                <span className="text-ice font-medium">{formatNumber(chef.follower_count)}</span>
+                <span>followers</span>
+                <span className="text-raised">·</span>
+                <span className="text-ice font-medium">{videos.length}</span>
+                <span>videos</span>
+                <span className="text-raised">·</span>
+                <span className="text-ice font-medium">{formatNumber(totalViews)}</span>
+                <span>views</span>
+                {chef.rating && (
+                  <>
+                    <span className="text-raised">·</span>
+                    <span className="flex items-center gap-1">
+                      <Star className="w-3.5 h-3.5 fill-amber text-amber" />
+                      <span className="text-ice font-medium">{chef.rating.toFixed(1)}</span>
+                      <span className="text-muted">({chef.total_reviews})</span>
+                    </span>
+                  </>
+                )}
+              </p>
 
-              {/* Actions — Follow / Subscribe / Tip */}
-              <ChefProfileActions
-                chefId={chef.id}
-                chefName={displayName}
-                chefStripeAccountId={chef.stripe_account_id}
-              />
+              {/* Actions */}
+              <div className="flex flex-wrap items-center gap-3">
+                {!isOwnProfile && (
+                  <ChefProfileActions
+                    chefId={chef.id}
+                    chefName={displayName}
+                    chefStripeAccountId={chef.stripe_account_id}
+                    isFollowing={isFollowing}
+                  />
+                )}
+                {chef.base_rate && chef.base_rate > 0 && !isOwnProfile && (
+                  <a
+                    href="#book"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-green/10 border border-green/25 text-green rounded-full text-sm font-sans hover:bg-green/20 transition-colors"
+                  >
+                    <CalendarDays className="w-3.5 h-3.5" />
+                    Book · ${(chef.base_rate / 100).toFixed(0)}/hr
+                  </a>
+                )}
+                {isOwnProfile && (
+                  <a
+                    href="/studio"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-signal/10 border border-signal/25 text-signal rounded-full text-sm font-sans hover:bg-signal/20 transition-colors"
+                  >
+                    Go to Studio
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Content Sections */}
-      <div className="container mx-auto px-4 py-12">
-        {/* Videos Section */}
-        <section className="mb-12">
-          <h2 className="text-3xl font-serif font-bold mb-6">Videos</h2>
-          {videos.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {videos.map((video) => (
-                <VideoCard key={video.id} video={video} />
-              ))}
-            </div>
-          ) : (
-            <p className="text-mid">No videos yet.</p>
-          )}
-        </section>
+      {/* Soft divider */}
+      <div className="h-px bg-gradient-to-r from-transparent via-raised to-transparent" />
 
-        {/* About Section */}
-        <section>
-          <h2 className="text-3xl font-serif font-bold mb-6">About</h2>
-          <div className="bg-panel rounded-lg border border-raised p-8 space-y-6">
-            {chef.profile?.bio && (
-              <div>
-                <h3 className="font-medium mb-2">Bio</h3>
-                <p className="text-mid leading-relaxed">{chef.profile.bio}</p>
-              </div>
-            )}
-
-            {chef.base_rate && chef.base_rate > 0 && (
-              <div>
-                <h3 className="font-medium mb-2">Private Dining Rate</h3>
-                <p className="text-2xl font-serif text-signal">
-                  {formatCurrency(chef.base_rate)}
-                  <span className="text-sm text-mid font-sans">/hour</span>
-                </p>
-              </div>
-            )}
-
-            {chef.servsafe_verified && (
-              <div className="flex items-center gap-2 text-green">
-                <Check className="w-5 h-5" />
-                <span>ServSafe Certified</span>
-              </div>
-            )}
-          </div>
-        </section>
+      {/* ── Tabs ─────────────────────────────────────────────────────── */}
+      <div className="container mx-auto px-4 py-10 max-w-5xl">
+        <ChefProfileTabs
+          chefId={chef.id}
+          chefSlug={chef.slug}
+          displayName={displayName}
+          bio={chef.profile?.bio ?? null}
+          baseCents={chef.base_rate}
+          servsafeVerified={chef.servsafe_verified}
+          cuisines={chef.cuisines}
+          videos={videos}
+          recipes={recipes}
+          merch={merch}
+          isOwnProfile={isOwnProfile}
+        />
       </div>
     </div>
-  );
+  )
 }

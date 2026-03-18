@@ -30,7 +30,14 @@ const config: Config = {
         mono: ['var(--font-dm-mono)', 'monospace'],
       },
       animation: {
-        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'pulse-slow':         'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'slide-in-right':     'slideInRight 0.25s ease-out',
+      },
+      keyframes: {
+        slideInRight: {
+          from: { transform: 'translateX(100%)' },
+          to:   { transform: 'translateX(0)' },
+        },
       },
     },
   },

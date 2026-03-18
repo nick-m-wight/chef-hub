@@ -55,7 +55,7 @@ export async function Header() {
                   Studio
                 </Link>
               )}
-              <UserMenu profile={user.profile} />
+              <UserMenu profile={user.profile} chefSlug={user.chef?.slug ?? null} />
             </>
           ) : (
             <>

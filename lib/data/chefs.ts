@@ -57,3 +57,30 @@ export const getChefStats = cache(async (chefId: string) => {
 
   return chef || { follower_count: 0, rating: null, total_reviews: 0 };
 });
+
+export const getChefRecipes = cache(async (chefId: string) => {
+  const supabase = await createClient();
+
+  const { data } = await supabase
+    .from("recipes")
+    .select("id, title, cuisine, prep_time_mins, cook_time_mins, servings, tags, access, price_cents, published_at")
+    .eq("chef_id", chefId)
+    .not("published_at", "is", null)
+    .order("published_at", { ascending: false });
+
+  return data ?? [];
+});
+
+export const getChefMerch = cache(async (chefId: string, limit = 4) => {
+  const supabase = await createClient();
+
+  const { data } = await supabase
+    .from("merch")
+    .select("id, title, price_cents, fulfillment, product_type, external_url, image_urls, tag_label, is_featured")
+    .eq("chef_id", chefId)
+    .not("published_at", "is", null)
+    .order("is_featured", { ascending: false })
+    .limit(limit);
+
+  return data ?? [];
+});

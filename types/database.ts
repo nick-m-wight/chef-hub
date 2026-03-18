@@ -290,6 +290,8 @@ export type Database = {
           image_urls: string[] | null
           tags: string[] | null
           variants: Json | null
+          tag_label: string | null
+          is_featured: boolean
           published_at: string | null
           created_at: string
         }
@@ -305,6 +307,8 @@ export type Database = {
           image_urls?: string[] | null
           tags?: string[] | null
           variants?: Json | null
+          tag_label?: string | null
+          is_featured?: boolean
           published_at?: string | null
           created_at?: string
         }
@@ -318,8 +322,88 @@ export type Database = {
           image_urls: string[] | null
           tags: string[] | null
           variants: Json | null
+          tag_label: string | null
+          is_featured: boolean
           published_at: string | null
         }>
+        Relationships: []
+      }
+      partner_listings: {
+        Row: {
+          id: string
+          imported_by: string
+          title: string
+          description: string | null
+          brand: string
+          brand_slug: string
+          category: 'apparel' | 'cookware' | 'knives' | 'pantry' | 'books' | 'appliances' | 'tools' | 'other'
+          price_cents: number
+          image_url: string | null
+          product_url: string
+          tags: string[] | null
+          is_featured: boolean
+          tag_label: string | null
+          status: 'pending_review' | 'active' | 'archived'
+          click_count: number
+          imported_at: string
+          reviewed_by: string | null
+          reviewed_at: string | null
+        }
+        Insert: {
+          id?: string
+          imported_by: string
+          title: string
+          description?: string | null
+          brand: string
+          brand_slug: string
+          category: 'apparel' | 'cookware' | 'knives' | 'pantry' | 'books' | 'appliances' | 'tools' | 'other'
+          price_cents: number
+          image_url?: string | null
+          product_url: string
+          tags?: string[] | null
+          is_featured?: boolean
+          tag_label?: string | null
+          status?: 'pending_review' | 'active' | 'archived'
+          click_count?: number
+          imported_at?: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+        }
+        Update: Partial<{
+          title: string
+          description: string | null
+          brand: string
+          brand_slug: string
+          category: 'apparel' | 'cookware' | 'knives' | 'pantry' | 'books' | 'appliances' | 'tools' | 'other'
+          price_cents: number
+          image_url: string | null
+          product_url: string
+          tags: string[] | null
+          is_featured: boolean
+          tag_label: string | null
+          status: 'pending_review' | 'active' | 'archived'
+          click_count: number
+          reviewed_by: string | null
+          reviewed_at: string | null
+        }>
+        Relationships: []
+      }
+      partner_clicks: {
+        Row: {
+          id: string
+          listing_id: string
+          viewer_id: string | null
+          session_id: string | null
+          clicked_at: string
+        }
+        Insert: {
+          id?: string
+          listing_id: string
+          viewer_id?: string | null
+          session_id?: string | null
+          clicked_at?: string
+        }
+        Update: Record<string, never>
         Relationships: []
       }
       platform_subscriptions: {
@@ -727,6 +811,8 @@ export type Review = Tables<'reviews'>
 export type ScaleRegistration = Tables<'scale_registrations'>
 export type WeighIn = Tables<'weigh_ins'>
 export type TransformationTally = Tables<'transformation_tallies'>
+export type PartnerListing = Tables<'partner_listings'>
+export type PartnerClick = Tables<'partner_clicks'>
 
 // Domain value types (stored as JSONB)
 export type Ingredient = { qty: string; unit: string; name: string }

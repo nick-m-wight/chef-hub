@@ -1163,6 +1163,62 @@ Follow the shop build order in the Merch Store section above (10 steps).
 - Class creation + ticket sales
 - Cook-along kit orders
 
+---
+
+## Recipe Ingredient Delivery — "Cook This" Feature
+
+### What it is
+On every public recipe page, viewers can click **"Cook This"** to instantly send the full ingredient list to Instacart or DoorDash for same-day delivery. This is the primary revenue driver for ingredient delivery referrals.
+
+### User flow
+1. Viewer reads a recipe → clicks **"Cook This"** button (prominent, below ingredient list)
+2. Modal opens: provider selector (Instacart / DoorDash) + serving size adjuster
+3. Ingredients are mapped to provider SKUs server-side and passed to the provider cart API
+4. User is redirected to the provider's pre-filled cart
+5. On successful order, ChefHub earns an 8–22% referral fee (logged to `kit_orders`)
+6. Chef earns $0.90 royalty per kit order
+
+### Ingredient mapping
+- Store ingredients as structured JSONB: `{ qty, unit, name }` (already the schema)
+- Server-side: normalize units (e.g. "2 cloves garlic" → search query "garlic") before passing to provider
+- DoorDash: use Drive API cart deeplink
+- Instacart: use Instacart Connect (formerly Carrot) affiliate API
+
+### "Cook This" button placement
+- Recipe public page (`/recipes/[id]`) — primary CTA below ingredients section
+- Recipe card on chef profile (Recipes tab) — secondary "Cook This" link
+- Watch page video sidebar — if video has a linked recipe
+
+### kit_orders record
+Created server-side when the redirect fires (not on payment confirmation — we can't track that):
+```typescript
+kit_orders.insert({
+  viewer_id,
+  chef_id,
+  video_id,       // optional, if triggered from watch page
+  delivery_provider: 'instacart' | 'doordash',
+  ingredient_total_cents: estimated total from ingredient list,
+  kit_fee_cents: 599,
+  chef_royalty_cents: 90,
+  referral_fee_cents: null, // updated by webhook when order confirmed
+  status: 'pending',
+})
+```
+
+### Revenue
+- ChefHub: $5.09 net per kit ($5.99 fee − Stripe ~$0.90)
+- Chef: $0.90 royalty per kit
+- Instacart referral: 8–10% of total order value
+- DoorDash referral: 18–22% of total order value
+
+### Build order
+1. Public recipe page (`/recipes/[id]`) — display recipe ingredients + steps
+2. `CookThisButton` component — provider selector modal + serving adjuster
+3. `/api/recipes/[id]/cook-this` — POST, maps ingredients → provider cart URL, creates kit_orders record, returns redirect URL
+4. Instacart Connect integration (affiliate deeplink)
+5. DoorDash Drive cart deeplink
+6. Referral webhook handlers to confirm orders and update kit_orders status
+
 **Phase 7 — Transformation Challenge**
 - Smart scale registration flow
 - Weigh-in + BIA + liveness verification

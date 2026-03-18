@@ -11,9 +11,10 @@ type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 interface UserMenuProps {
   profile: Profile;
+  chefSlug?: string | null;
 }
 
-export function UserMenu({ profile }: UserMenuProps) {
+export function UserMenu({ profile, chefSlug }: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -32,8 +33,7 @@ export function UserMenu({ profile }: UserMenuProps) {
   const handleSignOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
+    window.location.href = "/";
   };
 
   return (
@@ -78,11 +78,11 @@ export function UserMenu({ profile }: UserMenuProps) {
               </Link>
             )}
             <Link
-              href={`/profile/${profile.username}`}
+              href={profile.role === 'chef' && chefSlug ? `/chef/${chefSlug}` : `/dashboard`}
               className="block px-4 py-2 hover:bg-slate transition-colors"
               onClick={() => setIsOpen(false)}
             >
-              Profile
+              My Profile
             </Link>
           </div>
 

@@ -74,78 +74,127 @@ function formatViews(n: number | null) {
   return `${n} views`
 }
 
-function ContentCard({ item }: { item: ContentItem }) {
+const RANK_STYLE = [
+  'bg-gold/20 text-gold border-gold/40',
+  'bg-mid/20 text-ice border-mid/40',
+  'bg-amber/15 text-amber border-amber/30',
+]
+const RANK_LABEL = ['#1', '#2', '#3']
+
+function itemHref(item: ContentItem): string {
+  if (item.type === 'merch')   return `/studio/merch/${item.id}/edit`
+  if (item.type === 'recipe')  return `/studio/recipes/${item.id}/edit`
+  if (item.type === 'video')   return `/studio`
+  if (item.type === 'class')   return `/studio/classes`
+  return `/studio`
+}
+
+function ContentCard({ item, rank }: { item: ContentItem; rank?: number }) {
   const Icon = TYPE_ICON[item.type]
+  const showRank = rank !== undefined && rank < 3
 
   return (
-    <div className="bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors group">
+    <Link href={itemHref(item)} className="bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors group block">
       {/* Thumbnail */}
       <div className={cn('aspect-video relative flex items-center justify-center', TYPE_BG[item.type])}>
         {item.thumbnail_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={item.thumbnail_url}
-            alt={item.title}
-            className="w-full h-full object-cover"
-          />
+          <img src={item.thumbnail_url} alt={item.title} className="w-full h-full object-cover" />
         ) : (
-          <Icon className={cn('w-10 h-10 opacity-40', TYPE_ICON_COLOR[item.type])} />
+          <Icon className={cn('w-10 h-10 opacity-60', TYPE_ICON_COLOR[item.type])} />
         )}
+
         {/* Status badge */}
-        <span
-          className={cn(
-            'absolute top-2 left-2 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded',
-            STATUS_STYLE[item.status]
-          )}
-        >
+        <span className={cn(
+          'absolute top-2 left-2 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded',
+          STATUS_STYLE[item.status]
+        )}>
           {item.status}
         </span>
+
+        {/* Rank badge */}
+        {showRank && (
+          <span className={cn(
+            'absolute top-2 right-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border',
+            RANK_STYLE[rank]
+          )}>
+            {RANK_LABEL[rank]}
+          </span>
+        )}
+
+        {/* View count overlay on thumbnail for videos */}
+        {item.type === 'video' && item.view_count !== null && (
+          <div className="absolute bottom-2 right-2 flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-sm">
+            <Eye className="w-2.5 h-2.5 text-ice/80" />
+            <span className="text-[10px] font-mono text-ice/80">
+              {item.view_count >= 1000 ? `${(item.view_count / 1000).toFixed(1)}K` : item.view_count} views
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Info */}
-      <div className="p-3">
-        <p className="text-sm text-ice font-medium line-clamp-2 mb-1">{item.title}</p>
-        <div className="flex items-center gap-2 text-xs text-mid font-mono flex-wrap">
-          {item.cuisine && <span>{item.cuisine}</span>}
-          {item.cuisine && (item.duration_seconds || item.scheduled_at) && (
-            <span>·</span>
-          )}
+      <div className="p-3 space-y-2">
+        <p className="text-sm text-ice font-medium line-clamp-2 leading-snug">{item.title}</p>
+
+        {/* Meta row */}
+        <div className="flex items-center gap-2 text-xs font-mono flex-wrap">
+          {item.cuisine && <span className="text-sky">{item.cuisine}</span>}
           {item.duration_seconds && (
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1 text-ice/50">
               <Clock className="w-3 h-3" />
               {formatDuration(item.duration_seconds)}
             </span>
           )}
           {item.scheduled_at && (
-            <span>
-              {new Date(item.scheduled_at).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-              })}
+            <span className="text-ice/50">
+              {new Date(item.scheduled_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
             </span>
           )}
+          {item.product_type && (
+            <span className="text-sky capitalize">{item.product_type}</span>
+          )}
         </div>
-        <div className="flex items-center justify-between mt-1.5">
-          <span className="text-xs text-mid font-mono">{formatViews(item.view_count)}</span>
-          {item.price_cents && (
-            <span className="text-xs text-sky font-mono">
+
+        {/* Bottom row — access tier + price */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            {item.access === 'subscribers' && (
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-signal/15 text-signal border border-signal/25">
+                Subscribers
+              </span>
+            )}
+            {item.access === 'paid' && (
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gold/10 text-gold border border-gold/25">
+                Paid
+              </span>
+            )}
+            {item.access === 'free' && (
+              <span className="text-[10px] font-mono text-ice/40">Free</span>
+            )}
+            {item.tier && item.tier !== 'free' && (
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber/10 text-amber border border-amber/25 capitalize">
+                {item.tier}
+              </span>
+            )}
+          </div>
+          {item.price_cents && item.price_cents > 0 && (
+            <span className="text-xs font-serif text-ice font-bold">
               ${(item.price_cents / 100).toFixed(2)}
             </span>
           )}
-          {item.access === 'free' && !item.price_cents && (
-            <span className="text-xs text-mid font-mono">Free</span>
-          )}
         </div>
       </div>
-    </div>
+    </Link>
   )
 }
 
 export function ContentLibrary({ stats, items }: ContentLibraryProps) {
   const [activeTab, setActiveTab] = useState<TabFilter>('all')
 
-  const filtered =
-    activeTab === 'all' ? items : items.filter((i) => i.type === activeTab)
+  const filtered = (activeTab === 'all' ? items : items.filter((i) => i.type === activeTab))
+    .slice()
+    .sort((a, b) => b.performance_score - a.performance_score)
 
   const countFor = (tab: TabFilter) =>
     tab === 'all' ? items.length : items.filter((i) => i.type === tab).length
@@ -215,8 +264,8 @@ export function ContentLibrary({ stats, items }: ContentLibraryProps) {
         <EmptyState tab={activeTab} />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((item) => (
-            <ContentCard key={`${item.type}-${item.id}`} item={item} />
+          {filtered.map((item, idx) => (
+            <ContentCard key={`${item.type}-${item.id}`} item={item} rank={idx} />
           ))}
         </div>
       )}
@@ -235,9 +284,9 @@ function StatCard({
 }) {
   return (
     <div className="bg-panel border border-raised rounded-xl p-4">
-      <div className="flex items-center gap-2 mb-2">
+      <div className="flex items-center gap-2 mb-3">
         {icon}
-        <span className="text-xs font-mono text-muted uppercase tracking-wider">{label}</span>
+        <span className="text-xs font-mono text-ice/50 uppercase tracking-wider">{label}</span>
       </div>
       <p className="text-2xl font-serif font-bold text-ice">{value}</p>
     </div>

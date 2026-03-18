@@ -13,8 +13,8 @@ export async function POST(req: NextRequest) {
   if (user.chef?.stripe_account_id) {
     const accountLink = await stripe.accountLinks.create({
       account: user.chef.stripe_account_id,
-      refresh_url: `${process.env.NEXT_PUBLIC_APP_URL}/studio`,
-      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/studio?stripe=connected`,
+      refresh_url: `${process.env.NEXT_PUBLIC_APP_URL}/studio/connect?refresh=1`,
+      return_url:  `${process.env.NEXT_PUBLIC_APP_URL}/studio/connect?success=1`,
       type: "account_onboarding",
     });
     return NextResponse.json({ url: accountLink.url });
@@ -36,8 +36,8 @@ export async function POST(req: NextRequest) {
 
     const accountLink = await stripe.accountLinks.create({
       account: account.id,
-      refresh_url: `${process.env.NEXT_PUBLIC_APP_URL}/studio`,
-      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/studio?stripe=connected`,
+      refresh_url: `${process.env.NEXT_PUBLIC_APP_URL}/studio/connect?refresh=1`,
+      return_url:  `${process.env.NEXT_PUBLIC_APP_URL}/studio/connect?success=1`,
       type: "account_onboarding",
     });
 

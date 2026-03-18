@@ -53,6 +53,7 @@ const MerchSchema = z.object({
   description: z.string().nullable().optional(),
   price_cents: z.number().int().positive('Price is required'),
   external_url: z.string().url('Must be a valid URL').nullable().optional(),
+  image_urls: z.array(z.string().url()).optional(),
   tags: z.array(z.string()).optional(),
   variants: z
     .array(
@@ -72,6 +73,34 @@ type ActionResult<T = { id: string }> =
   | { success: false; error: string }
 
 // --- Actions ---
+
+export async function updateRecipe(
+  id: string,
+  input: z.infer<typeof RecipeSchema>,
+  publish: boolean
+): Promise<ActionResult> {
+  try {
+    const user = await requireChef()
+    const parsed = RecipeSchema.parse(input)
+    const supabase = await createClient()
+
+    const { error } = await supabase
+      .from('recipes')
+      .update({
+        ...parsed,
+        published_at: publish ? new Date().toISOString() : null,
+      })
+      .eq('id', id)
+      .eq('chef_id', user.chef!.id)
+
+    if (error) throw new Error(error.message)
+    revalidatePath('/studio')
+    revalidatePath(`/chef/${user.chef!.slug}`)
+    return { success: true, data: { id } }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to update recipe' }
+  }
+}
 
 export async function saveRecipe(
   input: z.infer<typeof RecipeSchema>,
@@ -94,6 +123,7 @@ export async function saveRecipe(
 
     if (error) throw new Error(error.message)
     revalidatePath('/studio')
+    revalidatePath(`/chef/${user.chef!.slug}`)
     return { success: true, data: { id: data.id } }
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : 'Failed to save recipe' }
@@ -139,6 +169,34 @@ export async function saveClass(
   }
 }
 
+export async function updateMerch(
+  id: string,
+  input: z.infer<typeof MerchSchema>,
+  publish: boolean
+): Promise<ActionResult> {
+  try {
+    const user = await requireChef()
+    const parsed = MerchSchema.parse(input)
+    const supabase = await createClient()
+
+    const { error } = await supabase
+      .from('merch')
+      .update({
+        ...parsed,
+        published_at: publish ? new Date().toISOString() : null,
+      })
+      .eq('id', id)
+      .eq('chef_id', user.chef!.id)
+
+    if (error) throw new Error(error.message)
+    revalidatePath('/studio')
+    revalidatePath(`/chef/${user.chef!.slug}`)
+    return { success: true, data: { id } }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to update merch' }
+  }
+}
+
 export async function saveMerch(
   input: z.infer<typeof MerchSchema>,
   publish: boolean
@@ -160,6 +218,7 @@ export async function saveMerch(
 
     if (error) throw new Error(error.message)
     revalidatePath('/studio')
+    revalidatePath(`/chef/${user.chef!.slug}`)
     return { success: true, data: { id: data.id } }
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : 'Failed to save merch' }

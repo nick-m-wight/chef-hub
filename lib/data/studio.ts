@@ -19,6 +19,14 @@ export interface ContentItem {
   product_type: string | null
   duration_seconds: number | null
   access: string | null
+  performance_score: number
+}
+
+function calcPerformanceScore(status: ContentStatus, view_count: number | null, price_cents: number | null): number {
+  const statusBonus = { live: 1000, published: 10, scheduled: 5, draft: 0 }[status]
+  const views = (view_count ?? 0) * 2
+  const paidBonus = price_cents && price_cents > 0 ? 3 : 0
+  return statusBonus + views + paidBonus
 }
 
 export interface StudioStats {
@@ -96,76 +104,54 @@ export const getStudioContent = cache(async (chefId: string): Promise<ContentIte
       .order('created_at', { ascending: false }),
   ])
 
-  const videoItems: ContentItem[] = (videosRes.data ?? []).map((v) => ({
-    id: v.id,
-    type: 'video',
-    title: v.title,
-    status: videoStatus(v),
-    thumbnail_url: v.thumbnail_url,
-    price_cents: v.price_cents,
-    view_count: v.view_count,
-    created_at: v.created_at,
-    cuisine: v.cuisine,
-    scheduled_at: null,
-    tier: v.tier,
-    product_type: null,
-    duration_seconds: v.duration_seconds,
-    access: null,
-  }))
+  const videoItems: ContentItem[] = (videosRes.data ?? []).map((v) => {
+    const status = videoStatus(v)
+    return {
+      id: v.id, type: 'video', title: v.title, status,
+      thumbnail_url: v.thumbnail_url, price_cents: v.price_cents,
+      view_count: v.view_count, created_at: v.created_at, cuisine: v.cuisine,
+      scheduled_at: null, tier: v.tier, product_type: null,
+      duration_seconds: v.duration_seconds, access: null,
+      performance_score: calcPerformanceScore(status, v.view_count, v.price_cents),
+    }
+  })
 
-  const recipeItems: ContentItem[] = (recipesRes.data ?? []).map((r) => ({
-    id: r.id,
-    type: 'recipe',
-    title: r.title,
-    status: r.published_at ? 'published' : 'draft',
-    thumbnail_url: null,
-    price_cents: r.price_cents,
-    view_count: null,
-    created_at: r.created_at,
-    cuisine: r.cuisine,
-    scheduled_at: null,
-    tier: null,
-    product_type: null,
-    duration_seconds: null,
-    access: r.access,
-  }))
+  const recipeItems: ContentItem[] = (recipesRes.data ?? []).map((r) => {
+    const status: ContentStatus = r.published_at ? 'published' : 'draft'
+    return {
+      id: r.id, type: 'recipe', title: r.title, status,
+      thumbnail_url: null, price_cents: r.price_cents, view_count: null,
+      created_at: r.created_at, cuisine: r.cuisine, scheduled_at: null,
+      tier: null, product_type: null, duration_seconds: null, access: r.access,
+      performance_score: calcPerformanceScore(status, null, r.price_cents),
+    }
+  })
 
-  const classItems: ContentItem[] = (classesRes.data ?? []).map((c) => ({
-    id: c.id,
-    type: 'class',
-    title: c.title,
-    status: classStatus(c),
-    thumbnail_url: null,
-    price_cents: null,
-    view_count: null,
-    created_at: c.created_at,
-    cuisine: null,
-    scheduled_at: c.scheduled_at,
-    tier: null,
-    product_type: null,
-    duration_seconds: null,
-    access: null,
-  }))
+  const classItems: ContentItem[] = (classesRes.data ?? []).map((c) => {
+    const status = classStatus(c)
+    return {
+      id: c.id, type: 'class', title: c.title, status,
+      thumbnail_url: null, price_cents: null, view_count: null,
+      created_at: c.created_at, cuisine: null, scheduled_at: c.scheduled_at,
+      tier: null, product_type: null, duration_seconds: null, access: null,
+      performance_score: calcPerformanceScore(status, null, null),
+    }
+  })
 
-  const merchItems: ContentItem[] = (merchRes.data ?? []).map((m) => ({
-    id: m.id,
-    type: 'merch',
-    title: m.title,
-    status: m.published_at ? 'published' : 'draft',
-    thumbnail_url: (m.image_urls ?? [])[0] ?? null,
-    price_cents: m.price_cents,
-    view_count: null,
-    created_at: m.created_at,
-    cuisine: null,
-    scheduled_at: null,
-    tier: null,
-    product_type: m.product_type,
-    duration_seconds: null,
-    access: null,
-  }))
+  const merchItems: ContentItem[] = (merchRes.data ?? []).map((m) => {
+    const status: ContentStatus = m.published_at ? 'published' : 'draft'
+    return {
+      id: m.id, type: 'merch', title: m.title, status,
+      thumbnail_url: (m.image_urls ?? [])[0] ?? null, price_cents: m.price_cents,
+      view_count: null, created_at: m.created_at, cuisine: null,
+      scheduled_at: null, tier: null, product_type: m.product_type,
+      duration_seconds: null, access: null,
+      performance_score: calcPerformanceScore(status, null, m.price_cents),
+    }
+  })
 
   return [...videoItems, ...recipeItems, ...classItems, ...merchItems].sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    (a, b) => b.performance_score - a.performance_score
   )
 })
 

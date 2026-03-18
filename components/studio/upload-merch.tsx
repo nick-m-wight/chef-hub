@@ -5,6 +5,7 @@ import { useForm, useFieldArray } from 'react-hook-form'
 import { Loader2, Plus, Trash2, ExternalLink, ImagePlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { saveMerch } from '@/lib/actions/studio'
+import { createClient } from '@/lib/supabase/client'
 
 type Fulfillment = 'printful' | 'external'
 
@@ -86,6 +87,22 @@ export function UploadMerch() {
     })
   }
 
+  async function uploadImages(): Promise<string[]> {
+    const supabase = createClient()
+    const urls: string[] = []
+    for (const file of imageFiles) {
+      if (!file) continue
+      const ext = file.name.split('.').pop() ?? 'jpg'
+      const path = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
+      const { data, error } = await supabase.storage.from('merch-images').upload(path, file)
+      if (data && !error) {
+        const { data: { publicUrl } } = supabase.storage.from('merch-images').getPublicUrl(data.path)
+        urls.push(publicUrl)
+      }
+    }
+    return urls
+  }
+
   async function onSubmit(values: FormValues, publish: boolean) {
     setSaving(true)
     setSaveError(null)
@@ -99,6 +116,8 @@ export function UploadMerch() {
       }
     }
 
+    const image_urls = await uploadImages()
+
     const result = await saveMerch(
       {
         fulfillment,
@@ -107,6 +126,7 @@ export function UploadMerch() {
         description: values.description || null,
         price_cents: Math.round(parseFloat(values.price_dollars) * 100),
         external_url: fulfillment === 'external' ? values.external_url || null : null,
+        image_urls: image_urls.length > 0 ? image_urls : undefined,
         tags,
         variants:
           fulfillment === 'printful'
@@ -301,9 +321,7 @@ export function UploadMerch() {
             </label>
           ))}
         </div>
-        <p className="text-xs text-muted mt-1">
-          Max 10MB per image. Upload to Supabase Storage not yet wired — coming next sprint.
-        </p>
+        <p className="text-xs text-muted mt-1">Max 10MB per image.</p>
       </div>
 
       {/* Variants (POD only) */}

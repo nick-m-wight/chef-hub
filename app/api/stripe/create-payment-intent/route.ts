@@ -5,13 +5,14 @@ import { platformFeeAmount } from "@/lib/stripe/products";
 import { getCurrentUser } from "@/lib/auth/utils";
 
 const schema = z.object({
-  mode: z.enum(["tip", "unlock", "ticket", "class_ticket"]),
+  mode: z.enum(["tip", "unlock", "ticket", "class_ticket", "merch"]),
   amount_cents: z.number().int().positive().max(1_000_000),
   chef_id: z.string().uuid(),
   chef_stripe_account_id: z.string().min(1),
   video_id: z.string().uuid().optional(),
   popup_id: z.string().uuid().optional(),
   class_id: z.string().uuid().optional(),
+  merch_item_id: z.string().uuid().optional(),
   message: z.string().max(280).optional(),
 });
 
@@ -20,6 +21,7 @@ const SPLIT_KEY: Record<string, Parameters<typeof platformFeeAmount>[1]> = {
   unlock:       "unlock",
   ticket:       "popup_ticket",
   class_ticket: "class_ticket",
+  merch:        "merch",
 };
 
 export async function POST(req: NextRequest) {
@@ -48,6 +50,7 @@ export async function POST(req: NextRequest) {
     video_id,
     popup_id,
     class_id,
+    merch_item_id,
     message,
   } = parsed.data;
 
@@ -66,6 +69,7 @@ export async function POST(req: NextRequest) {
         video_id: video_id ?? "",
         popup_id: popup_id ?? "",
         class_id: class_id ?? "",
+        merch_item_id: merch_item_id ?? "",
         message: message ?? "",
       },
     });
