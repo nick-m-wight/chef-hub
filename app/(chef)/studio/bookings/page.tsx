@@ -1,5 +1,5 @@
 import { requireChef } from "@/lib/auth/utils";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { CalendarDays, Clock, MapPin, Users } from "lucide-react";
 import { BookingActions } from "@/components/studio/booking-actions";
 
@@ -32,74 +32,24 @@ const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   canceled: { label: "Canceled", className: "bg-raised text-muted border-raised" },
 };
 
-const DEV_BOOKINGS: BookingRow[] = [
-  {
-    id: "dev-booking-001",
-    status: "pending",
-    booking_date: "2026-03-26",
-    start_time: "19:00",
-    guest_count: 5,
-    address: "123 Maple St, Minneapolis, MN 55401",
-    menu_notes: "Two guests are vegetarian. Celebrating an anniversary.",
-    estimated_hours: null,
-    chef_rate_cents: 25000,
-    deposit_cents: 62500,
-    total_cents: 125000,
-    created_at: new Date().toISOString(),
-    viewer: { display_name: "Alex Rivera", username: "alexrivera", avatar_url: null },
-  },
-  {
-    id: "dev-booking-002",
-    status: "confirmed",
-    booking_date: "2026-04-10",
-    start_time: "18:30",
-    guest_count: 8,
-    address: "456 Oak Ave, St. Paul, MN 55102",
-    menu_notes: null,
-    estimated_hours: null,
-    chef_rate_cents: 25000,
-    deposit_cents: 50000,
-    total_cents: 100000,
-    created_at: new Date().toISOString(),
-    viewer: { display_name: "Jordan Kim", username: "jordankim", avatar_url: null },
-  },
-  {
-    id: "dev-booking-003",
-    status: "completed",
-    booking_date: "2026-03-01",
-    start_time: "19:00",
-    guest_count: 4,
-    address: "789 Pine Rd, Minneapolis, MN 55408",
-    menu_notes: "Gluten-free menu requested.",
-    estimated_hours: null,
-    chef_rate_cents: 25000,
-    deposit_cents: 37500,
-    total_cents: 75000,
-    created_at: new Date().toISOString(),
-    viewer: { display_name: "Sam Patel", username: "sampatel", avatar_url: null },
-  },
-];
 
 export default async function StudioBookingsPage() {
   const user = await requireChef();
 
-  let bookings: BookingRow[] = [];
+  const isDev = process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true";
+  const supabase = isDev ? createAdminClient() : await createClient();
 
-  if (process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true") {
-    bookings = DEV_BOOKINGS;
-  } else {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("bookings")
-      .select(`
-        id, status, booking_date, start_time, guest_count, address,
-        menu_notes, chef_rate_cents, deposit_cents, total_cents, created_at,
-        viewer:profiles!bookings_viewer_id_fkey(display_name, username, avatar_url)
-      `)
-      .eq("chef_id", user.id)
-      .order("booking_date", { ascending: true });
-    bookings = (data ?? []) as unknown as BookingRow[];
-  }
+  const { data } = await supabase
+    .from("bookings")
+    .select(`
+      id, status, booking_date, start_time, guest_count, address,
+      menu_notes, chef_rate_cents, deposit_cents, total_cents, created_at,
+      viewer:profiles!bookings_viewer_id_fkey(display_name, username, avatar_url)
+    `)
+    .eq("chef_id", user.id)
+    .order("booking_date", { ascending: true });
+
+  const bookings = (data ?? []) as unknown as BookingRow[];
 
   const pending = bookings.filter((b) => b.status === "pending");
   const upcoming = bookings.filter((b) => b.status === "confirmed");
