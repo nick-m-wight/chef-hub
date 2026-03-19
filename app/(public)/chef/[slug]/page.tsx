@@ -7,8 +7,9 @@ import { createClient } from "@/lib/supabase/server"
 import { Avatar, Badge } from "@/components/ui"
 import { ChefProfileActions } from "@/components/chef/chef-profile-actions"
 import { ChefProfileTabs } from "@/components/chef/chef-profile-tabs"
+import { BookButton } from "@/components/chef/book-button"
 import { formatNumber } from "@/lib/utils/slug"
-import { MapPin, Star, Users, Video, Check, CalendarDays } from "lucide-react"
+import { MapPin, Star, Users, Video, Check } from "lucide-react"
 import type { Tables } from "@/types/database"
 
 interface ChefProfilePageProps {
@@ -166,15 +167,11 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
                   />
                 )}
                 {!isOwnProfile && (
-                  <a
-                    href="#book"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-green/10 border border-green/25 text-green rounded-full text-sm font-sans hover:bg-green/20 transition-colors"
-                  >
-                    <CalendarDays className="w-3.5 h-3.5" />
-                    {chef.base_rate && chef.base_rate > 0
-                      ? `Book · $${(chef.base_rate / 100).toFixed(0)}/hr`
-                      : "Book"}
-                  </a>
+                  <BookButton
+                    chefId={chef.id}
+                    chefName={displayName}
+                    baseRateCents={chef.base_rate}
+                  />
                 )}
                 {isOwnProfile && (
                   <a
