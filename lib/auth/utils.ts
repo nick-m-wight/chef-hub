@@ -5,10 +5,16 @@ import type { Database } from "@/types/database";
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type Chef = Database["public"]["Tables"]["chefs"]["Row"];
 
-// Dev-only mock user — never runs in production
-const DEV_USER: UserWithProfile = {
+// ─── Dev-only mock users — never runs in production ──────────────────────────
+// Change DEV_ROLE to switch who you're logged in as:
+//   "chef"   → Dev Chef  (studio, bookings mgmt, popups)
+//   "viewer" → Dev Viewer (book chefs, browse, watch)
+//   "admin"  → Dev Admin  (CRM, listings review)
+const DEV_ROLE: "chef" | "viewer" | "admin" = "chef";
+
+const DEV_CHEF: UserWithProfile = {
   id: "00000000-0000-0000-0000-000000000001",
-  email: "dev@chefhub.local",
+  email: "devchef@chefhub.local",
   profile: {
     id: "00000000-0000-0000-0000-000000000001",
     role: "chef",
@@ -24,7 +30,7 @@ const DEV_USER: UserWithProfile = {
     tagline: "Cooking up great code",
     cuisines: ["American", "Italian"],
     location: "Minneapolis, MN",
-    base_rate: 20000,
+    base_rate: 25000,
     is_verified: true,
     is_approved: true,
     stripe_account_id: null,
@@ -39,6 +45,41 @@ const DEV_USER: UserWithProfile = {
     created_at: new Date().toISOString(),
   },
 };
+
+const DEV_VIEWER: UserWithProfile = {
+  id: "00000000-0000-0000-0000-000000000002",
+  email: "devviewer@chefhub.local",
+  profile: {
+    id: "00000000-0000-0000-0000-000000000002",
+    role: "viewer",
+    username: "devviewer",
+    display_name: "Dev Viewer",
+    avatar_url: null,
+    bio: null,
+    created_at: new Date().toISOString(),
+  },
+  chef: null,
+};
+
+const DEV_ADMIN: UserWithProfile = {
+  id: "00000000-0000-0000-0000-000000000001", // same as chef — admin sees everything
+  email: "devadmin@chefhub.local",
+  profile: {
+    id: "00000000-0000-0000-0000-000000000001",
+    role: "admin",
+    username: "devadmin",
+    display_name: "Dev Admin",
+    avatar_url: null,
+    bio: null,
+    created_at: new Date().toISOString(),
+  },
+  chef: null,
+};
+
+const DEV_USER =
+  DEV_ROLE === "viewer" ? DEV_VIEWER
+  : DEV_ROLE === "admin" ? DEV_ADMIN
+  : DEV_CHEF;
 
 export interface UserWithProfile {
   id: string;
