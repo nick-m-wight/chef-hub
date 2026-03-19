@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { X, CalendarDays, Clock, Users, MapPin, FileText, Loader2, CheckCircle } from "lucide-react";
 
 interface BookingRequestModalProps {
@@ -13,7 +12,6 @@ interface BookingRequestModalProps {
 }
 
 export function BookingRequestModal({ chefId, chefName, baseRateCents, isOpen, onClose }: BookingRequestModalProps) {
-  const router = useRouter();
   const [step, setStep] = useState<"form" | "success">("form");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +51,6 @@ export function BookingRequestModal({ chefId, chefName, baseRateCents, isOpen, o
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Request failed");
       setStep("success");
-      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -83,7 +80,7 @@ export function BookingRequestModal({ chefId, chefName, baseRateCents, isOpen, o
               {chefName} will review your request and confirm within 24 hours. Check your bookings for updates.
             </p>
             <button
-              onClick={onClose}
+              onClick={() => { setStep("form"); onClose(); }}
               className="px-5 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors"
             >
               Done
