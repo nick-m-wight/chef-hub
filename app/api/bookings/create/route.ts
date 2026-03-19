@@ -17,6 +17,12 @@ export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  // Dev bypass — mock user doesn't exist in DB, return fake success
+  if (process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true") {
+    const body = await req.json();
+    return NextResponse.json({ bookingId: "dev-booking-001", depositCents: 0, totalCents: 0 });
+  }
+
   const body = await req.json();
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
