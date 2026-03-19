@@ -157,6 +157,8 @@ export default async function VideoPage({ params }: VideoPageProps) {
                     chefId={video.chef_id}
                     chefName={chefName}
                     chefStripeAccountId={video.chef?.stripe_account_id ?? null}
+                    isOwner={user?.id === video.chef_id}
+                    isLoggedIn={!!user}
                   />
                 </div>
               </div>

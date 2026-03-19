@@ -60,30 +60,48 @@ export function UserMenu({ profile, chefSlug }: UserMenuProps) {
 
           <div className="py-2">
             {profile.role === "chef" && (
-              <Link
-                href="/studio"
-                className="block px-4 py-2 hover:bg-slate transition-colors"
-                onClick={() => setIsOpen(false)}
-              >
-                Chef Studio
-              </Link>
+              <>
+                <Link
+                  href="/studio"
+                  className="block px-4 py-2 hover:bg-slate transition-colors"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Chef Studio
+                </Link>
+                <Link
+                  href={chefSlug ? `/chef/${chefSlug}` : "/"}
+                  className="block px-4 py-2 hover:bg-slate transition-colors"
+                  onClick={() => setIsOpen(false)}
+                >
+                  My Profile
+                </Link>
+              </>
             )}
             {profile.role === "viewer" && (
-              <Link
-                href="/dashboard"
-                className="block px-4 py-2 hover:bg-slate transition-colors"
-                onClick={() => setIsOpen(false)}
-              >
-                Dashboard
-              </Link>
+              <>
+                <Link
+                  href="/dashboard"
+                  className="block px-4 py-2 hover:bg-slate transition-colors"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  href="/subscribe"
+                  className="block px-4 py-2 hover:bg-slate transition-colors text-signal"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Subscribe to Premium
+                </Link>
+                <Link
+                  href="/watch"
+                  className="block px-4 py-2 hover:bg-slate transition-colors"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Browse Chefs
+                </Link>
+              </>
             )}
-            <Link
-              href={profile.role === 'chef' && chefSlug ? `/chef/${chefSlug}` : `/dashboard`}
-              className="block px-4 py-2 hover:bg-slate transition-colors"
-              onClick={() => setIsOpen(false)}
-            >
-              My Profile
-            </Link>
           </div>
 
           <div className="border-t border-raised pt-2">
