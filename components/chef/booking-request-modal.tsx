@@ -182,16 +182,18 @@ export function BookingRequestModal({ chefId, chefName, baseRateCents, isOpen, o
             </div>
 
             {/* Estimate */}
-            <div className="flex items-center justify-between py-3 px-4 bg-raised rounded-xl text-sm">
-              <div>
-                <p className="text-muted text-xs font-mono">Estimated total</p>
-                <p className="text-ice font-serif text-lg font-bold">${(estimatedTotal / 100).toFixed(0)}</p>
+            {baseRateCents > 0 && (
+              <div className="flex items-center justify-between py-3 px-4 bg-raised rounded-xl text-sm">
+                <div>
+                  <p className="text-muted text-xs font-mono">Estimated total</p>
+                  <p className="text-ice font-serif text-lg font-bold">${(estimatedTotal / 100).toFixed(0)}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-muted text-xs font-mono">Deposit due now</p>
+                  <p className="text-signal font-serif text-lg font-bold">${(deposit / 100).toFixed(0)}</p>
+                </div>
               </div>
-              <div className="text-right">
-                <p className="text-muted text-xs font-mono">Deposit due now</p>
-                <p className="text-signal font-serif text-lg font-bold">${(deposit / 100).toFixed(0)}</p>
-              </div>
-            </div>
+            )}
 
             {error && <p className="text-red text-sm">{error}</p>}
 

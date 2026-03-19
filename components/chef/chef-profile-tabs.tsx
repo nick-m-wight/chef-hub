@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Clock, Users, Lock, ShoppingBag, ExternalLink, Plus, CalendarDays, ChefHat, UtensilsCrossed, Star } from "lucide-react"
 import { Badge } from "@/components/ui"
@@ -53,6 +53,21 @@ export function ChefProfileTabs({
   ]
 
   const [active, setActive] = useState<Tab>("videos")
+
+  useEffect(() => {
+    function handleHash() {
+      const hash = window.location.hash.slice(1)
+      if (hash === "book" || hash === "bookings") {
+        setActive("bookings")
+        setBookingOpen(true)
+      } else if (hash === "recipes") setActive("recipes")
+      else if (hash === "merch") setActive("merch")
+      else if (hash === "about") setActive("about")
+    }
+    handleHash()
+    window.addEventListener("hashchange", handleHash)
+    return () => window.removeEventListener("hashchange", handleHash)
+  }, [])
   const [sheetTab, setSheetTab] = useState<"recipes" | "merch" | "videos" | null>(null)
   const [cart, setCart] = useState<CartItem[]>([])
   const [cartOpen, setCartOpen] = useState(false)
@@ -194,15 +209,13 @@ export function ChefProfileTabs({
         />
       )}
 
-      {baseCents && baseCents > 0 && (
-        <BookingRequestModal
-          chefId={chefId}
-          chefName={displayName}
-          baseRateCents={baseCents}
-          isOpen={bookingOpen}
-          onClose={() => setBookingOpen(false)}
-        />
-      )}
+      <BookingRequestModal
+        chefId={chefId}
+        chefName={displayName}
+        baseRateCents={baseCents ?? 0}
+        isOpen={bookingOpen}
+        onClose={() => setBookingOpen(false)}
+      />
 
       {/* About */}
       {active === "about" && (
@@ -266,19 +279,6 @@ function BookingsPanel({
   isOwnProfile: boolean
   onBook?: () => void
 }) {
-  if (!baseCents || baseCents <= 0) {
-    return (
-      <div className="py-16 text-center">
-        <CalendarDays className="w-8 h-8 text-muted mx-auto mb-3" />
-        <p className="text-mid text-sm">
-          {isOwnProfile
-            ? "Set your base rate in Studio to accept bookings."
-            : `${displayName} isn't accepting bookings right now.`}
-        </p>
-      </div>
-    )
-  }
-
   const perks = [
     { icon: ChefHat, label: "Private in-home dining experience" },
     { icon: UtensilsCrossed, label: "Custom menu tailored to your preferences" },
@@ -291,9 +291,13 @@ function BookingsPanel({
       <div className="flex items-end gap-3 p-6 rounded-2xl bg-panel border border-raised">
         <div>
           <p className="text-xs font-mono text-muted uppercase tracking-wider mb-1">Starting rate</p>
-          <p className="text-5xl font-serif font-bold text-ice leading-none">
-            ${(baseCents / 100).toFixed(0)}
-          </p>
+          {baseCents && baseCents > 0 ? (
+            <p className="text-5xl font-serif font-bold text-ice leading-none">
+              ${(baseCents / 100).toFixed(0)}
+            </p>
+          ) : (
+            <p className="text-2xl font-serif font-bold text-mid leading-none">Contact for pricing</p>
+          )}
           <p className="text-muted text-sm mt-1">per hour · ingredients billed separately</p>
         </div>
         {servsafeVerified && (

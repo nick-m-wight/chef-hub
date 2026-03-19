@@ -165,13 +165,15 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
                     isFollowing={isFollowing}
                   />
                 )}
-                {chef.base_rate && chef.base_rate > 0 && !isOwnProfile && (
+                {!isOwnProfile && (
                   <a
                     href="#book"
                     className="inline-flex items-center gap-2 px-4 py-2 bg-green/10 border border-green/25 text-green rounded-full text-sm font-sans hover:bg-green/20 transition-colors"
                   >
                     <CalendarDays className="w-3.5 h-3.5" />
-                    Book · ${(chef.base_rate / 100).toFixed(0)}/hr
+                    {chef.base_rate && chef.base_rate > 0
+                      ? `Book · $${(chef.base_rate / 100).toFixed(0)}/hr`
+                      : "Book"}
                   </a>
                 )}
                 {isOwnProfile && (
