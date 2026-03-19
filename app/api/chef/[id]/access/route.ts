@@ -4,29 +4,27 @@ import { getCurrentUser } from "@/lib/auth/utils";
 import { checkVideoAccess } from "@/lib/data/access";
 
 interface Params {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ id: string }>;
 }
 
 /**
- * GET /api/chef/[slug]/access
+ * GET /api/chef/[id]/access
  * Returns the viewer's access level for a chef's content.
+ * [id] may be a chef UUID or slug — both are accepted.
  * Query params:
  *   video_id  — check access for a specific video
  */
 export async function GET(req: NextRequest, { params }: Params) {
-  const { slug } = await params;
+  const { id } = await params;
   const { searchParams } = new URL(req.url);
   const videoId = searchParams.get("video_id");
 
   const supabase = await createClient();
 
-  // Look up chef by slug
-  const { data: chef } = await supabase
-    .from("chefs")
-    .select("id")
-    .eq("slug", slug)
-    .eq("is_approved", true)
-    .maybeSingle();
+  // Accept either a UUID or a slug
+  const isUuid = /^[0-9a-f-]{36}$/i.test(id);
+  const query = supabase.from("chefs").select("id").eq("is_approved", true);
+  const { data: chef } = await (isUuid ? query.eq("id", id) : query.eq("slug", id)).maybeSingle();
 
   if (!chef) {
     return NextResponse.json({ error: "Chef not found" }, { status: 404 });
