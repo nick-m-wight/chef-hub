@@ -110,27 +110,37 @@ export default async function VideoPage({ params }: VideoPageProps) {
 
             <h1 className="text-4xl font-serif font-bold mb-3">{video.title}</h1>
 
-            <div className="flex items-center gap-4 text-mid mb-4 flex-wrap">
-              <Link
-                href={`/chef/${video.chef?.slug}`}
-                className="hover:text-ice transition-colors"
-              >
-                {chefName}
-              </Link>
-              <span>•</span>
-              <div className="flex items-center gap-1">
-                <Eye className="w-4 h-4" />
-                <span>{formatNumber(video.view_count ?? 0)} views</span>
+            <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
+              <div className="flex items-center gap-4 text-mid flex-wrap">
+                <Link
+                  href={`/chef/${video.chef?.slug}`}
+                  className="hover:text-ice transition-colors"
+                >
+                  {chefName}
+                </Link>
+                <span>•</span>
+                <div className="flex items-center gap-1">
+                  <Eye className="w-4 h-4" />
+                  <span>{formatNumber(video.view_count ?? 0)} views</span>
+                </div>
+                {video.published_at && (
+                  <>
+                    <span>•</span>
+                    <div className="flex items-center gap-1">
+                      <Calendar className="w-4 h-4" />
+                      <span>{new Date(video.published_at).toLocaleDateString()}</span>
+                    </div>
+                  </>
+                )}
               </div>
-              {video.published_at && (
-                <>
-                  <span>•</span>
-                  <div className="flex items-center gap-1">
-                    <Calendar className="w-4 h-4" />
-                    <span>{new Date(video.published_at).toLocaleDateString()}</span>
-                  </div>
-                </>
-              )}
+
+              <WatchActions
+                chefId={video.chef_id}
+                chefName={chefName}
+                chefStripeAccountId={video.chef?.stripe_account_id ?? null}
+                isOwner={user?.id === video.chef_id}
+                isLoggedIn={!!user}
+              />
             </div>
           </div>
 
@@ -149,18 +159,9 @@ export default async function VideoPage({ params }: VideoPageProps) {
                 {video.chef?.tagline && (
                   <p className="text-mid italic mb-3">{video.chef.tagline}</p>
                 )}
-                <div className="flex items-center gap-3 flex-wrap">
-                  <Link href={`/chef/${video.chef?.slug}`}>
-                    <Button variant="primary" size="sm">View Profile</Button>
-                  </Link>
-                  <WatchActions
-                    chefId={video.chef_id}
-                    chefName={chefName}
-                    chefStripeAccountId={video.chef?.stripe_account_id ?? null}
-                    isOwner={user?.id === video.chef_id}
-                    isLoggedIn={!!user}
-                  />
-                </div>
+                <Link href={`/chef/${video.chef?.slug}`}>
+                  <Button variant="primary" size="sm">View Profile</Button>
+                </Link>
               </div>
             </div>
           </div>
