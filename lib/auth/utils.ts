@@ -11,7 +11,7 @@ const DEV_USER: UserWithProfile = {
   email: "dev@chefhub.local",
   profile: {
     id: "dev-chef-001",
-    role: "chef",
+    role: "admin",
     username: "devchef",
     display_name: "Dev Chef",
     avatar_url: null,

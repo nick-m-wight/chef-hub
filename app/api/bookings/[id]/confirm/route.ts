@@ -1,0 +1,29 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/utils";
+
+interface Params { params: Promise<{ id: string }> }
+
+export async function POST(req: NextRequest, { params }: Params) {
+  const { id } = await params;
+  const user = await getCurrentUser();
+  if (!user || user.profile.role !== "chef") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const supabase = await createClient();
+
+  const { data: booking } = await supabase
+    .from("bookings")
+    .select("id, chef_id, status")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!booking) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
+  if (booking.chef_id !== user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (booking.status !== "pending") return NextResponse.json({ error: "Booking is not pending" }, { status: 400 });
+
+  await supabase.from("bookings").update({ status: "confirmed" }).eq("id", id);
+
+  return NextResponse.json({ success: true });
+}

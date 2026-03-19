@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { checkRecipeAccess } from "@/lib/data/access";
 import { Badge } from "@/components/ui";
+import { CookThisButton } from "@/components/recipes/cook-this-button";
 import Link from "next/link";
 import { Clock, Users, Lock, ChefHat, ArrowLeft } from "lucide-react";
 
@@ -179,7 +180,10 @@ export default async function RecipePage({ params }: RecipePageProps) {
             {/* Ingredients */}
             {ingredients.length > 0 && (
               <section>
-                <h2 className="text-2xl font-serif font-bold text-ice mb-5">Ingredients</h2>
+                <div className="flex items-center justify-between mb-5">
+                  <h2 className="text-2xl font-serif font-bold text-ice">Ingredients</h2>
+                  <CookThisButton recipeId={recipe.id} servings={recipe.servings} />
+                </div>
                 <ul className="space-y-2">
                   {ingredients.map((ing, i) => (
                     <li

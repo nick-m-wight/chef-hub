@@ -51,8 +51,11 @@ const navSections: NavSection[] = [
     ],
   },
   {
-    label: 'Bookings',
-    items: [{ label: 'Bookings', href: '/studio/bookings', icon: CalendarDays }],
+    label: 'Events',
+    items: [
+      { label: 'Bookings', href: '/studio/bookings', icon: CalendarDays },
+      { label: 'Popups', href: '/studio/popups', icon: Calendar },
+    ],
   },
   {
     label: 'Broadcast',

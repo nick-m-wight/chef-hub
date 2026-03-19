@@ -96,6 +96,13 @@ export function UserMenu({ profile, chefSlug }: UserMenuProps) {
                   Dashboard
                 </Link>
                 <Link
+                  href="/bookings"
+                  className="block px-4 py-2 hover:bg-slate transition-colors"
+                  onClick={() => setIsOpen(false)}
+                >
+                  My Bookings
+                </Link>
+                <Link
                   href="/subscribe"
                   className="block px-4 py-2 hover:bg-slate transition-colors text-signal"
                   onClick={() => setIsOpen(false)}

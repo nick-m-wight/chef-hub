@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui"
 import { VideoCard } from "./video-card"
 import { ProfileUploadSheet } from "./profile-upload-sheet"
 import { CartDrawer } from "@/components/shop/cart-drawer"
+import { BookingRequestModal } from "./booking-request-modal"
 import type { CartItem } from "@/components/shop/cart-drawer"
 import type { Tables } from "@/types/database"
 
@@ -55,6 +56,7 @@ export function ChefProfileTabs({
   const [sheetTab, setSheetTab] = useState<"recipes" | "merch" | "videos" | null>(null)
   const [cart, setCart] = useState<CartItem[]>([])
   const [cartOpen, setCartOpen] = useState(false)
+  const [bookingOpen, setBookingOpen] = useState(false)
 
   const videoList = videos.map(v => ({ id: v.id, title: v.title }))
 
@@ -188,6 +190,17 @@ export function ChefProfileTabs({
           servsafeVerified={servsafeVerified}
           cuisines={cuisines}
           isOwnProfile={isOwnProfile}
+          onBook={() => setBookingOpen(true)}
+        />
+      )}
+
+      {baseCents && baseCents > 0 && (
+        <BookingRequestModal
+          chefId={chefId}
+          chefName={displayName}
+          baseRateCents={baseCents}
+          isOpen={bookingOpen}
+          onClose={() => setBookingOpen(false)}
         />
       )}
 
@@ -244,12 +257,14 @@ function BookingsPanel({
   servsafeVerified,
   cuisines,
   isOwnProfile,
+  onBook,
 }: {
   displayName: string
   baseCents: number | null
   servsafeVerified: boolean
   cuisines: string[] | null
   isOwnProfile: boolean
+  onBook?: () => void
 }) {
   if (!baseCents || baseCents <= 0) {
     return (
@@ -320,7 +335,7 @@ function BookingsPanel({
       {!isOwnProfile && (
         <button
           className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3 bg-green text-bg rounded-xl text-sm font-sans font-medium hover:bg-green/90 transition-colors"
-          onClick={() => {/* TODO: open booking modal — Phase 6 */}}
+          onClick={() => onBook?.()}
         >
           <CalendarDays className="w-4 h-4" />
           Request a booking with {displayName}
