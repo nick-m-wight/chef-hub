@@ -18,7 +18,25 @@
       "Bash(cd /c/dev/chef-hub && npx tsc --noEmit 2>&1)",
       "Bash(cd /c/dev/chef-hub && node -e \"const s = require\\('stripe'\\); console.log\\(s.LATEST_API_VERSION\\)\")",
       "Bash(ls /c/dev/chef-hub/node_modules/stripe/esm/ | head -10 && grep -o '\"[0-9]\\\\{4\\\\}-[0-9]\\\\{2\\\\}-[0-9]\\\\{2\\\\}\\\\.[a-z]*\"' /c/dev/chef-hub/node_modules/stripe/cjs/stripe.cjs.node.js 2>/dev/null | head -3)",
-      "Bash(find /c/dev/chef-hub/node_modules -name \"types.d.ts\" -path \"*postgrest*\" 2>/dev/null | head -5; find /c/dev/chef-hub/node_modules -name \"index.d.ts\" -path \"*postgrest*\" 2>/dev/null | head -5)"
+      "Bash(find /c/dev/chef-hub/node_modules -name \"types.d.ts\" -path \"*postgrest*\" 2>/dev/null | head -5; find /c/dev/chef-hub/node_modules -name \"index.d.ts\" -path \"*postgrest*\" 2>/dev/null | head -5)",
+      "Bash(git push:*)",
+      "Bash(find /c/dev/chef-hub -name *payment* -o -name *stripe*)",
+      "Bash(grep -E \"\\\\.\\(ts|tsx|js|json\\)$\")",
+      "Bash(ls:*)",
+      "Bash(ls C:/dev/chef-hub/app/\\\\\\(public\\\\\\)/subscribe/)",
+      "Bash(mkdir -p C:/dev/chef-hub/app/api/chef/[id]/access)",
+      "Bash(mv C:/dev/chef-hub/app/api/chef/[slug]/access/route.ts C:/dev/chef-hub/app/api/chef/[id]/access/route.ts)",
+      "Bash(rmdir C:/dev/chef-hub/app/api/chef/[slug]/access)",
+      "Bash(rmdir C:/dev/chef-hub/app/api/chef/[slug])",
+      "Bash(ls C:/dev/chef-hub/app/\\\\\\(admin\\\\\\)/dashboard/)",
+      "Bash(ls C:/dev/chef-hub/app/\\\\\\(admin\\\\\\)/)",
+      "Bash(mkdir -p \"app/\\(admin\\)/admin/chefs/[id]\")",
+      "Bash(mkdir -p \"app/\\(admin\\)/admin/dashboard\")",
+      "Bash(mv \"app/\\(admin\\)/dashboard/page.tsx\" \"app/\\(admin\\)/admin/dashboard/page.tsx\")",
+      "Bash(mv \"app/\\(admin\\)/chefs/page.tsx\" \"app/\\(admin\\)/admin/chefs/page.tsx\")",
+      "Bash(mv \"app/\\(admin\\)/chefs/[id]/page.tsx\" \"app/\\(admin\\)/admin/chefs/[id]/page.tsx\")",
+      "Bash(rmdir \"app/\\(admin\\)/dashboard\")",
+      "Bash(rmdir \"app/\\(admin\\)/chefs/[id]\")"
     ]
   }
 }
