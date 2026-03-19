@@ -8,23 +8,31 @@ export function BookingActions({ bookingId }: { bookingId: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState<"confirm" | "decline" | null>(null);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (done) return null;
 
   async function act(action: "confirm" | "decline") {
     setLoading(action);
+    setError(null);
     const endpoint =
       action === "confirm"
         ? `/api/bookings/${bookingId}/confirm`
         : `/api/bookings/${bookingId}/decline`;
-    await fetch(endpoint, { method: "POST" });
+    const res = await fetch(endpoint, { method: "POST" });
     setLoading(null);
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? `${res.status} error`);
+      return;
+    }
     setDone(true);
     router.refresh();
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 flex-wrap">
+      {error && <p className="text-red text-xs w-full text-right">{error}</p>}
       <button
         onClick={() => act("decline")}
         disabled={!!loading}
