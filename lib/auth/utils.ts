@@ -7,11 +7,11 @@ type Chef = Database["public"]["Tables"]["chefs"]["Row"];
 
 // Dev-only mock user — never runs in production
 const DEV_USER: UserWithProfile = {
-  id: "dev-chef-001",
+  id: "00000000-0000-0000-0000-000000000001",
   email: "dev@chefhub.local",
   profile: {
-    id: "dev-chef-001",
-    role: "admin",
+    id: "00000000-0000-0000-0000-000000000001",
+    role: "chef",
     username: "devchef",
     display_name: "Dev Chef",
     avatar_url: null,
@@ -19,7 +19,7 @@ const DEV_USER: UserWithProfile = {
     created_at: new Date().toISOString(),
   },
   chef: {
-    id: "dev-chef-001",
+    id: "00000000-0000-0000-0000-000000000001",
     slug: "dev-chef",
     tagline: "Cooking up great code",
     cuisines: ["American", "Italian"],
