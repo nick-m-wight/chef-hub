@@ -59,6 +59,15 @@ export function UserMenu({ profile, chefSlug }: UserMenuProps) {
           </div>
 
           <div className="py-2">
+            {profile.role === "admin" && (
+              <Link
+                href="/admin/dashboard"
+                className="block px-4 py-2 hover:bg-slate transition-colors text-signal"
+                onClick={() => setIsOpen(false)}
+              >
+                Admin CRM
+              </Link>
+            )}
             {profile.role === "chef" && (
               <>
                 <Link
