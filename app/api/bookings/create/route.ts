@@ -4,7 +4,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/utils";
 
 const schema = z.object({
-  chef_id: z.string().uuid(),
+  chef_id: z.string().min(1),
   booking_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   start_time: z.string().regex(/^\d{2}:\d{2}$/),
   guest_count: z.number().int().min(1).max(50),

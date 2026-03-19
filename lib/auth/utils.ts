@@ -13,10 +13,10 @@ type Chef = Database["public"]["Tables"]["chefs"]["Row"];
 const DEV_ROLE: "chef" | "viewer" | "admin" = "viewer";
 
 const DEV_CHEF: UserWithProfile = {
-  id: "00000000-0000-4000-8000-000000000001",
+  id: "00000000-0000-0000-0000-000000000001",
   email: "devchef@chefhub.local",
   profile: {
-    id: "00000000-0000-4000-8000-000000000001",
+    id: "00000000-0000-0000-0000-000000000001",
     role: "chef",
     username: "devchef",
     display_name: "Dev Chef",
@@ -25,7 +25,7 @@ const DEV_CHEF: UserWithProfile = {
     created_at: new Date().toISOString(),
   },
   chef: {
-    id: "00000000-0000-4000-8000-000000000001",
+    id: "00000000-0000-0000-0000-000000000001",
     slug: "dev-chef",
     tagline: "Cooking up great code",
     cuisines: ["American", "Italian"],
@@ -47,10 +47,10 @@ const DEV_CHEF: UserWithProfile = {
 };
 
 const DEV_VIEWER: UserWithProfile = {
-  id: "00000000-0000-4000-8000-000000000002",
+  id: "00000000-0000-0000-0000-000000000002",
   email: "devviewer@chefhub.local",
   profile: {
-    id: "00000000-0000-4000-8000-000000000002",
+    id: "00000000-0000-0000-0000-000000000002",
     role: "viewer",
     username: "devviewer",
     display_name: "Dev Viewer",
@@ -62,10 +62,10 @@ const DEV_VIEWER: UserWithProfile = {
 };
 
 const DEV_ADMIN: UserWithProfile = {
-  id: "00000000-0000-4000-8000-000000000001", // same as chef — admin sees everything
+  id: "00000000-0000-0000-0000-000000000001", // same as chef — admin sees everything
   email: "devadmin@chefhub.local",
   profile: {
-    id: "00000000-0000-4000-8000-000000000001",
+    id: "00000000-0000-0000-0000-000000000001",
     role: "admin",
     username: "devadmin",
     display_name: "Dev Admin",
