@@ -8,7 +8,7 @@ const schema = z.object({
   booking_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   start_time: z.string().regex(/^\d{2}:\d{2}$/),
   guest_count: z.number().int().min(1).max(50),
-  address: z.string().min(5).max(300),
+  address: z.string().min(3, "Please enter a valid address").max(300),
   menu_notes: z.string().max(1000).optional(),
   estimated_hours: z.number().min(1).max(8).default(2),
 });
