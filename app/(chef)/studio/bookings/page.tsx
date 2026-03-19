@@ -2,6 +2,7 @@ import { requireChef } from "@/lib/auth/utils";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { CalendarDays, Clock, MapPin, Users } from "lucide-react";
 import { BookingActions } from "@/components/studio/booking-actions";
+import Link from "next/link";
 
 export const metadata = { title: "Bookings — ChefHub Studio" };
 
@@ -135,7 +136,7 @@ function BookingCard({
   });
 
   return (
-    <div className="bg-panel border border-raised rounded-xl p-5">
+    <Link href={`/studio/bookings/${b.id}`} className="block bg-panel border border-raised rounded-xl p-5 hover:border-signal/40 transition-colors">
       <div className="flex items-start justify-between gap-4 mb-4">
         <div>
           <p className="text-ice font-medium">{viewerName}</p>
@@ -185,6 +186,6 @@ function BookingCard({
         </div>
         {showActions && <BookingActions bookingId={b.id} />}
       </div>
-    </div>
+    </Link>
   );
 }

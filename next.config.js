@@ -30,7 +30,7 @@ const nextConfig = {
               "default-src 'self'",
               // Stripe
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com",
-              "frame-src 'self' https://js.stripe.com https://hooks.stripe.com",
+              "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://maps.google.com https://www.google.com",
               "connect-src 'self' https://api.stripe.com https://*.supabase.co wss://*.supabase.co",
               // Mux video
               "media-src 'self' blob: https://stream.mux.com",
@@ -39,7 +39,7 @@ const nextConfig = {
               "font-src 'self' https://fonts.gstatic.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               // Images
-              "img-src 'self' data: blob: https://image.mux.com https://*.supabase.co https://lh3.googleusercontent.com",
+              "img-src 'self' data: blob: https://image.mux.com https://*.supabase.co https://lh3.googleusercontent.com https://maps.googleapis.com",
             ].join("; "),
           },
         ],

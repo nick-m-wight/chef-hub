@@ -506,6 +506,26 @@ export type Database = {
         Update: Partial<{ message: string | null }>
         Relationships: []
       }
+      booking_messages: {
+        Row: {
+          id: string
+          booking_id: string
+          sender_id: string
+          body: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          booking_id: string
+          sender_id: string
+          body: string
+          created_at?: string
+        }
+        Update: Partial<{
+          body: string
+        }>
+        Relationships: []
+      }
       bookings: {
         Row: {
           id: string
@@ -518,6 +538,11 @@ export type Database = {
           guest_count: number
           address: string
           menu_notes: string | null
+          dietary_notes: string | null
+          chef_notes: string | null
+          menu_items: Json | null
+          venue_photos: string[] | null
+          estimated_hours: number | null
           chef_rate_cents: number
           ingredient_est_cents: number | null
           deposit_cents: number
@@ -536,6 +561,11 @@ export type Database = {
           guest_count: number
           address: string
           menu_notes?: string | null
+          dietary_notes?: string | null
+          chef_notes?: string | null
+          menu_items?: Json | null
+          venue_photos?: string[] | null
+          estimated_hours?: number | null
           chef_rate_cents: number
           ingredient_est_cents?: number | null
           deposit_cents: number
@@ -546,7 +576,18 @@ export type Database = {
         Update: Partial<{
           stripe_payment_intent_id: string | null
           status: 'pending' | 'confirmed' | 'completed' | 'canceled'
+          booking_date: string
+          start_time: string
+          guest_count: number
+          address: string
           menu_notes: string | null
+          dietary_notes: string | null
+          chef_notes: string | null
+          menu_items: Json | null
+          venue_photos: string[] | null
+          estimated_hours: number | null
+          deposit_cents: number
+          total_cents: number
           noonlight_session_id: string | null
         }>
         Relationships: []

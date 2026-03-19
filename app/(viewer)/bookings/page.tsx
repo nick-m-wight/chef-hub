@@ -1,5 +1,5 @@
 import { requireAuth } from "@/lib/auth/utils";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { CalendarDays, Clock, MapPin, Users } from "lucide-react";
 import Link from "next/link";
 
@@ -31,7 +31,9 @@ const STATUS_STYLES: Record<string, { label: string; className: string }> = {
 
 export default async function ViewerBookingsPage() {
   const user = await requireAuth();
-  const supabase = await createClient();
+
+  const isDev = process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true";
+  const supabase = isDev ? createAdminClient() : await createClient();
 
   const { data: bookings } = await supabase
     .from("bookings")
@@ -115,7 +117,7 @@ function BookingCard({ booking: b }: { booking: BookingRow }) {
   });
 
   return (
-    <div className="bg-panel border border-raised rounded-xl p-5">
+    <Link href={`/bookings/${b.id}`} className="block bg-panel border border-raised rounded-xl p-5 hover:border-signal/40 transition-colors">
       <div className="flex items-start justify-between gap-4 mb-4">
         <div>
           {b.chef?.slug ? (
@@ -174,6 +176,6 @@ function BookingCard({ booking: b }: { booking: BookingRow }) {
           <p className="ml-auto text-xs text-muted">Chef will confirm within 24 hours</p>
         )}
       </div>
-    </div>
+    </Link>
   );
 }

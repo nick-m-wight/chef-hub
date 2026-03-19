@@ -36,7 +36,11 @@
       "Bash(mv \"app/\\(admin\\)/chefs/page.tsx\" \"app/\\(admin\\)/admin/chefs/page.tsx\")",
       "Bash(mv \"app/\\(admin\\)/chefs/[id]/page.tsx\" \"app/\\(admin\\)/admin/chefs/[id]/page.tsx\")",
       "Bash(rmdir \"app/\\(admin\\)/dashboard\")",
-      "Bash(rmdir \"app/\\(admin\\)/chefs/[id]\")"
+      "Bash(rmdir \"app/\\(admin\\)/chefs/[id]\")",
+      "Bash(npx tsc:*)",
+      "Bash(find /c/dev/chef-hub -name *booking* -type f)",
+      "Bash(xargs grep:*)",
+      "Bash(grep -v \"^$\")"
     ]
   }
 }
