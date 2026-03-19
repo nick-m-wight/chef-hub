@@ -27,6 +27,9 @@ export async function Header() {
           <Link href="/about" className="text-sm font-sans text-mid hover:text-ice transition-colors">
             About
           </Link>
+          <Link href="/subscribe" className="text-sm font-sans text-signal hover:text-sky transition-colors">
+            Premium
+          </Link>
         </nav>
 
         {/* Search */}

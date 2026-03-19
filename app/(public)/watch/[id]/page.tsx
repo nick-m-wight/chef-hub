@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/utils";
 import { checkVideoAccess } from "@/lib/data/access";
 import { VideoPlayerArea } from "@/components/stream/video-player-area";
 import { Badge, Button } from "@/components/ui";
+import { WatchActions } from "@/components/watch/watch-actions";
 import Link from "next/link";
 import { Calendar, Eye } from "lucide-react";
 import { formatNumber } from "@/lib/utils/slug";
@@ -148,9 +149,16 @@ export default async function VideoPage({ params }: VideoPageProps) {
                 {video.chef?.tagline && (
                   <p className="text-mid italic mb-3">{video.chef.tagline}</p>
                 )}
-                <Link href={`/chef/${video.chef?.slug}`}>
-                  <Button variant="primary" size="sm">View Chef Profile</Button>
-                </Link>
+                <div className="flex items-center gap-3 flex-wrap">
+                  <Link href={`/chef/${video.chef?.slug}`}>
+                    <Button variant="primary" size="sm">View Profile</Button>
+                  </Link>
+                  <WatchActions
+                    chefId={video.chef_id}
+                    chefName={chefName}
+                    chefStripeAccountId={video.chef?.stripe_account_id ?? null}
+                  />
+                </div>
               </div>
             </div>
           </div>
