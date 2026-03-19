@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/utils";
 
 const schema = z.object({
@@ -25,7 +25,8 @@ export async function POST(req: NextRequest) {
 
   const { chef_id, booking_date, start_time, guest_count, address, menu_notes, estimated_hours } = parsed.data;
 
-  const supabase = await createClient();
+  const isDev = process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true";
+  const supabase = isDev ? createAdminClient() : await createClient();
 
   // Get chef base rate
   const { data: chef } = await supabase
