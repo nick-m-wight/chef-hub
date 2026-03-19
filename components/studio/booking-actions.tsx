@@ -27,7 +27,7 @@ export function BookingActions({ bookingId }: { bookingId: string }) {
       return;
     }
     setDone(true);
-    router.refresh();
+    window.location.reload();
   }
 
   return (
