@@ -292,6 +292,7 @@ export type Database = {
           variants: Json | null
           tag_label: string | null
           is_featured: boolean
+          sales_count: number
           published_at: string | null
           created_at: string
         }
@@ -309,6 +310,7 @@ export type Database = {
           variants?: Json | null
           tag_label?: string | null
           is_featured?: boolean
+          sales_count?: number
           published_at?: string | null
           created_at?: string
         }
@@ -324,6 +326,7 @@ export type Database = {
           variants: Json | null
           tag_label: string | null
           is_featured: boolean
+          sales_count: number
           published_at: string | null
         }>
         Relationships: []

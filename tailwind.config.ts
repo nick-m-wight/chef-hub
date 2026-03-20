@@ -17,8 +17,8 @@ const config: Config = {
         signal: '#5B8FEF',  // primary accent (CTAs, active states)
         sky: '#A8C8FF',     // secondary blue
         ice: '#E8EFFF',     // primary text
-        mid: '#72748A',     // secondary text
-        muted: '#3A3A50',   // disabled/placeholder
+        mid: '#A8AABC',     // secondary text  (was #72748A — lifted for readability)
+        muted: '#686A84',   // disabled/placeholder (was #3A3A50 — lifted for readability)
         red: '#FF3355',     // live indicators, errors
         amber: '#FF8C42',   // tips, warm accents
         green: '#3DDB84',   // booking, success

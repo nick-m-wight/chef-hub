@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { X, ShoppingBag, Minus, Plus, Lock } from 'lucide-react'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js'
+
 let _stripePromise: ReturnType<typeof loadStripe> | null = null
 function getStripe() {
   if (!_stripePromise) {
@@ -44,6 +45,8 @@ interface CartDrawerProps {
   items: CartItem[]
   onUpdateQty: (id: string, qty: number) => void
   onClear: () => void
+  checkoutMode?: 'common' | 'chef'
+  chefId?: string
 }
 
 function CheckoutForm({
@@ -92,43 +95,34 @@ function CheckoutForm({
   )
 }
 
-export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear }: CartDrawerProps) {
+export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear, checkoutMode = 'common', chefId }: CartDrawerProps) {
   const [step, setStep] = useState<'cart' | 'payment' | 'success' | 'error'>('cart')
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   const totalCents = items.reduce((sum, i) => sum + i.price_cents * i.qty, 0)
-
-  // All POD items must be from one chef for a single Connect payout
-  const chefs = Array.from(new Set(items.map(i => i.chef?.id).filter(Boolean)))
-  const multiChef = chefs.length > 1
-
-  // Get chef stripe info from first item (single-chef cart)
-  const cartChef = items[0]?.chef ?? null
+  const cartCount = items.reduce((sum, i) => sum + i.qty, 0)
 
   async function handleCheckout() {
-    if (!cartChef || multiChef) return
     setLoading(true)
     setError(null)
 
     try {
-      // We need the chef's stripe_account_id — it's not on the ProductCardItem.
-      // Fetch it server-side via a lightweight endpoint.
-      const res = await fetch('/api/stripe/create-payment-intent', {
+      const payload =
+        checkoutMode === 'chef'
+          ? { mode: 'chef', chef_id: chefId, items: items.map(i => ({ merch_id: i.id, qty: i.qty })) }
+          : { mode: 'common', items: items.map(i => ({ merch_id: i.id, qty: i.qty })) }
+
+      const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode: 'merch',
-          amount_cents: totalCents,
-          chef_id: cartChef.id,
-          chef_stripe_account_id: await getChefStripeAccount(cartChef.id),
-        }),
+        body: JSON.stringify(payload),
       })
 
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Checkout failed')
-      if (!data.clientSecret) throw new Error('No client secret')
+      if (!data.clientSecret) throw new Error('No client secret returned')
 
       setClientSecret(data.clientSecret)
       setStep('payment')
@@ -168,7 +162,7 @@ export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear }: Car
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-4 h-4 text-mid" />
             <span className="font-sans font-medium text-ice">
-              Cart {items.length > 0 && <span className="text-mid">({items.length})</span>}
+              Cart {cartCount > 0 && <span className="text-mid">({cartCount})</span>}
             </span>
           </div>
           <button
@@ -191,11 +185,6 @@ export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear }: Car
                 </div>
               ) : (
                 <div className="p-4 space-y-3">
-                  {multiChef && (
-                    <div className="p-3 rounded-lg bg-amber/10 border border-amber/30 text-amber text-xs">
-                      Cart contains items from multiple chefs. Please keep items from one chef at a time for checkout.
-                    </div>
-                  )}
                   {items.map(item => (
                     <div key={item.id} className="flex gap-3 p-3 bg-panel border border-raised rounded-xl">
                       <div className="w-14 h-14 rounded-lg bg-raised overflow-hidden shrink-0">
@@ -266,7 +255,10 @@ export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear }: Car
               </div>
               <p className="text-ice font-medium">Order confirmed!</p>
               <p className="text-mid text-sm">Your items will ship via Printful.</p>
-              <button onClick={() => { reset(); onClose() }} className="mt-2 px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors">
+              <button
+                onClick={() => { reset(); onClose() }}
+                className="mt-2 px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors"
+              >
                 Continue shopping
               </button>
             </div>
@@ -279,7 +271,10 @@ export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear }: Car
               </div>
               <p className="text-ice font-medium">Something went wrong</p>
               <p className="text-mid text-sm">{error}</p>
-              <button onClick={reset} className="mt-2 px-4 py-2 bg-raised text-ice rounded-lg text-sm font-sans hover:bg-slate transition-colors">
+              <button
+                onClick={reset}
+                className="mt-2 px-4 py-2 bg-raised text-ice rounded-lg text-sm font-sans hover:bg-slate transition-colors"
+              >
                 Try again
               </button>
             </div>
@@ -287,7 +282,7 @@ export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear }: Car
         </div>
 
         {/* Footer */}
-        {step === 'cart' && items.length > 0 && !multiChef && (
+        {step === 'cart' && items.length > 0 && (
           <div className="border-t border-raised p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-mid text-sm">Total</span>
@@ -311,13 +306,4 @@ export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear }: Car
       </div>
     </>
   )
-}
-
-// Fetch the chef's Stripe account ID from the server
-async function getChefStripeAccount(chefId: string): Promise<string> {
-  const res = await fetch(`/api/chef/${chefId}/stripe-account`)
-  if (!res.ok) throw new Error('Could not load chef payment info')
-  const { stripe_account_id } = await res.json()
-  if (!stripe_account_id) throw new Error('Chef has not connected Stripe yet')
-  return stripe_account_id
 }

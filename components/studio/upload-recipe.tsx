@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
-import { Plus, Trash2, Loader2, Sparkles } from 'lucide-react'
+import { Plus, Trash2, Loader2, Sparkles, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { saveRecipe } from '@/lib/actions/studio'
 import { CUISINES } from '@/lib/constants/cuisines'
+import { calcPoints } from '@/lib/transform/points'
 
 const UNITS = ['cup', 'tbsp', 'tsp', 'oz', 'lb', 'g', 'kg', 'ml', 'L', 'pinch', 'clove', 'piece', 'slice', 'to taste', 'as needed']
 const TAGS = ['Quick', 'Vegetarian', 'Vegan', 'Gluten-free', 'Dairy-free', 'Beginner', 'Meal prep']
@@ -23,6 +24,13 @@ interface FormValues {
   access: 'free' | 'subscribers' | 'paid'
   price_dollars: string
   video_id: string
+  // Nutrition per serving (optional)
+  calories_per_serving: string
+  protein_g_per_serving: string
+  fat_g_per_serving: string
+  sat_fat_g_per_serving: string
+  sugar_g_per_serving: string
+  fiber_g_per_serving: string
 }
 
 interface UploadRecipeProps {
@@ -38,6 +46,7 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  const [showNutrition, setShowNutrition] = useState(false)
 
   const {
     register,
@@ -58,6 +67,12 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
       access: 'free',
       price_dollars: '',
       video_id: '',
+      calories_per_serving: '',
+      protein_g_per_serving: '',
+      fat_g_per_serving: '',
+      sat_fat_g_per_serving: '',
+      sugar_g_per_serving: '',
+      fiber_g_per_serving: '',
     },
   })
 
@@ -65,6 +80,15 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
   const { fields: stepFields, append: addStep, remove: removeStep } = useFieldArray({ control, name: 'steps' })
 
   const access = watch('access')
+  const cal = parseFloat(watch('calories_per_serving'))
+  const protein = parseFloat(watch('protein_g_per_serving'))
+  const satFat = parseFloat(watch('sat_fat_g_per_serving'))
+  const sugar = parseFloat(watch('sugar_g_per_serving'))
+  const pointsPreview =
+    !isNaN(cal) && cal > 0
+      ? calcPoints(Math.round(cal), satFat || 0, sugar || 0, protein || 0)
+      : null
+
   const toggleTag = (tag: string) =>
     setTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
 
@@ -116,6 +140,12 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
             ? Math.round(parseFloat(values.price_dollars) * 100)
             : null,
         video_id: values.video_id || null,
+        calories_per_serving:  values.calories_per_serving  ? parseInt(values.calories_per_serving)  : null,
+        protein_g_per_serving: values.protein_g_per_serving ? parseFloat(values.protein_g_per_serving) : null,
+        fat_g_per_serving:     values.fat_g_per_serving     ? parseFloat(values.fat_g_per_serving)     : null,
+        sat_fat_g_per_serving: values.sat_fat_g_per_serving ? parseFloat(values.sat_fat_g_per_serving) : null,
+        sugar_g_per_serving:   values.sugar_g_per_serving   ? parseFloat(values.sugar_g_per_serving)   : null,
+        fiber_g_per_serving:   values.fiber_g_per_serving   ? parseFloat(values.fiber_g_per_serving)   : null,
       },
       publish
     )
@@ -434,6 +464,63 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
           </select>
         </div>
       )}
+
+      {/* Nutrition per serving (optional — enables Transform points) */}
+      <div className="border border-raised rounded-xl overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowNutrition((v) => !v)}
+          className="w-full flex items-center justify-between px-4 py-3 text-sm text-mid hover:text-ice transition-colors"
+        >
+          <span className="font-mono text-xs uppercase tracking-wider">
+            Nutrition per serving
+            <span className="ml-2 text-muted normal-case font-sans">(optional — enables Transform points)</span>
+          </span>
+          <div className="flex items-center gap-2">
+            {pointsPreview !== null && (
+              <span className="text-xs font-mono text-signal">{pointsPreview} pts/serving</span>
+            )}
+            <ChevronDown className={cn('w-4 h-4 transition-transform', showNutrition && 'rotate-180')} />
+          </div>
+        </button>
+
+        {showNutrition && (
+          <div className="px-4 pb-4 border-t border-raised">
+            <div className="grid grid-cols-3 gap-3 mt-4">
+              {[
+                { field: 'calories_per_serving' as const,  label: 'Calories',   unit: 'kcal', step: '1' },
+                { field: 'protein_g_per_serving' as const, label: 'Protein',    unit: 'g',    step: '0.1' },
+                { field: 'fat_g_per_serving' as const,     label: 'Total fat',  unit: 'g',    step: '0.1' },
+                { field: 'sat_fat_g_per_serving' as const, label: 'Sat. fat',   unit: 'g',    step: '0.1' },
+                { field: 'sugar_g_per_serving' as const,   label: 'Sugar',      unit: 'g',    step: '0.1' },
+                { field: 'fiber_g_per_serving' as const,   label: 'Fiber',      unit: 'g',    step: '0.1' },
+              ].map(({ field, label, unit, step }) => (
+                <div key={field}>
+                  <label className="block text-[10px] font-mono text-muted uppercase tracking-wider mb-1">
+                    {label}
+                  </label>
+                  <div className="relative">
+                    <input
+                      {...register(field)}
+                      type="number"
+                      min="0"
+                      step={step}
+                      placeholder="0"
+                      className="w-full bg-panel border border-raised rounded-lg px-2 py-1.5 pr-8 text-ice text-sm placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-signal"
+                    />
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-muted text-[10px]">{unit}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {pointsPreview !== null && (
+              <p className="text-xs text-signal mt-3">
+                = <strong>{pointsPreview} Transform points</strong> per serving
+              </p>
+            )}
+          </div>
+        )}
+      </div>
 
       {saveError && <p className="text-red text-sm">{saveError}</p>}
 

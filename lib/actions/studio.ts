@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { requireChef } from '@/lib/auth/utils'
+import { calcPoints } from '@/lib/transform/points'
 
 // --- Schemas ---
 
@@ -23,6 +24,13 @@ const RecipeSchema = z.object({
   access: z.enum(['free', 'subscribers', 'paid']).default('free'),
   price_cents: z.number().int().positive().nullable().optional(),
   video_id: z.string().uuid().nullable().optional(),
+  // Nutrition (optional — enables points calculation)
+  calories_per_serving:  z.number().int().min(0).nullable().optional(),
+  protein_g_per_serving: z.number().min(0).nullable().optional(),
+  fat_g_per_serving:     z.number().min(0).nullable().optional(),
+  sat_fat_g_per_serving: z.number().min(0).nullable().optional(),
+  sugar_g_per_serving:   z.number().min(0).nullable().optional(),
+  fiber_g_per_serving:   z.number().min(0).nullable().optional(),
 })
 
 const ClassSchema = z.object({
@@ -111,11 +119,23 @@ export async function saveRecipe(
     const parsed = RecipeSchema.parse(input)
     const supabase = await createClient()
 
+    // Calculate points if nutrition data provided
+    const points_per_serving =
+      parsed.calories_per_serving != null
+        ? calcPoints(
+            parsed.calories_per_serving,
+            parsed.sat_fat_g_per_serving ?? 0,
+            parsed.sugar_g_per_serving ?? 0,
+            parsed.protein_g_per_serving ?? 0
+          )
+        : null
+
     const { data, error } = await supabase
       .from('recipes')
       .insert({
         chef_id: user.chef!.id,
         ...parsed,
+        points_per_serving,
         published_at: publish ? new Date().toISOString() : null,
       })
       .select('id')

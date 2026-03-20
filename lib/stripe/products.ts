@@ -6,7 +6,8 @@ export const REVENUE_SPLITS = {
   booking:      { chefBps: 8250, platformBps: 1750 }, // ~82.5% / 17.5%
   popup_ticket: { chefBps: 9300, platformBps:  700 }, // 93% / 7%
   class_ticket: { chefBps: 7000, platformBps: 3000 }, // 70% / 30%
-  merch:        { chefBps: 8500, platformBps: 1500 }, // 85% / 15%
+  merch:        { chefBps: 8500, platformBps: 1500 }, // 85% / 15% — chef's own shop
+  merch_common: { chefBps: 8000, platformBps: 2000 }, // 80% / 20% — ChefHub common store (discovery premium)
 } as const;
 
 export type RevenueSplitKey = keyof typeof REVENUE_SPLITS;

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe/client";
-import { createClient } from "@/lib/supabase/server";
+import { chefTransferAmount } from "@/lib/stripe/products";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -54,6 +55,107 @@ export async function POST(req: NextRequest) {
           // Class enrollment — insert a class ticket record
           // Full implementation: decrement max_students counter
           console.log("[stripe-webhook] class_ticket purchased", { class_id, viewer_id });
+        } else if (mode === "merch") {
+          const { merch_item_id } = pi.metadata;
+          if (merch_item_id) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            await (supabase.rpc as any)("increment_merch_sales", { item_id: merch_item_id });
+          }
+        } else if (mode === "cart_checkout") {
+          const { order_id } = pi.metadata;
+          if (!order_id) break;
+
+          const admin = createAdminClient();
+
+          // Fetch order items with chef stripe account
+          const { data: orderItems } = await admin
+            .from("order_items")
+            .select("id, merch_id, chef_id, qty, unit_price_cents, chef:chefs!order_items_chef_id_fkey(stripe_account_id)")
+            .eq("order_id", order_id);
+
+          if (!orderItems?.length) break;
+
+          // Get the charge ID to use as source_transaction for transfers
+          const piExpanded = await stripe.paymentIntents.retrieve(pi.id, {
+            expand: ["latest_charge"],
+          });
+          const chargeId = (piExpanded.latest_charge as Stripe.Charge)?.id;
+
+          // Group items by chef and create one transfer per chef
+          const byChef = new Map<string, { stripeAccountId: string; subtotalCents: number; itemIds: string[] }>();
+          for (const item of orderItems) {
+            const chef = item.chef as unknown as { stripe_account_id: string | null } | null;
+            if (!chef?.stripe_account_id) continue;
+
+            const existing = byChef.get(item.chef_id);
+            const itemTotal = item.unit_price_cents * item.qty;
+            if (existing) {
+              existing.subtotalCents += itemTotal;
+              existing.itemIds.push(item.id);
+            } else {
+              byChef.set(item.chef_id, {
+                stripeAccountId: chef.stripe_account_id,
+                subtotalCents: itemTotal,
+                itemIds: [item.id],
+              });
+            }
+          }
+
+          for (const [, chefData] of byChef) {
+            try {
+              const transfer = await stripe.transfers.create({
+                amount: chefTransferAmount(chefData.subtotalCents, 'merch_common'),
+                currency: "usd",
+                destination: chefData.stripeAccountId,
+                ...(chargeId ? { source_transaction: chargeId } : {}),
+                metadata: { order_id },
+              });
+
+              // Record transfer ID on each item
+              await admin
+                .from("order_items")
+                .update({ stripe_transfer_id: transfer.id })
+                .in("id", chefData.itemIds);
+
+              // Increment merch sales counts
+              for (const item of orderItems.filter(i => chefData.itemIds.includes(i.id))) {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                await (admin.rpc as any)("increment_merch_sales", { item_id: item.merch_id });
+              }
+            } catch (transferErr) {
+              console.error("[stripe-webhook] Transfer failed for chef", transferErr);
+            }
+          }
+
+          // Mark order as paid
+          await admin
+            .from("orders")
+            .update({ status: "paid" })
+            .eq("id", order_id);
+
+        } else if (mode === "cart_chef") {
+          // Single-chef direct charge — transfer handled by Stripe via transfer_data.
+          // Just mark order paid and increment sales counts.
+          const { order_id } = pi.metadata;
+          if (!order_id) break;
+
+          const admin = createAdminClient();
+          const { data: orderItems } = await admin
+            .from("order_items")
+            .select("merch_id")
+            .eq("order_id", order_id);
+
+          if (orderItems?.length) {
+            for (const item of orderItems) {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              await (admin.rpc as any)("increment_merch_sales", { item_id: item.merch_id });
+            }
+          }
+
+          await admin
+            .from("orders")
+            .update({ status: "paid" })
+            .eq("id", order_id);
         }
         break;
       }

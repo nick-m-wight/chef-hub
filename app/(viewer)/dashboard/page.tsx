@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { Avatar } from "@/components/ui";
-import { CheckCircle, Crown, ChefHat, Plus } from "lucide-react";
+import { CheckCircle, Crown, ChefHat, Plus, Flame, UtensilsCrossed } from "lucide-react";
 
 export const metadata = { title: "Dashboard — ChefHub" };
 
@@ -30,7 +30,10 @@ export default async function ViewerDashboard() {
 
   const supabase = await createClient();
 
-  const [{ data: platformSub }, { data: channelSubs }] = await Promise.all([
+  const adminClient = createAdminClient()
+  const today = new Date().toISOString().split('T')[0]
+
+  const [{ data: platformSub }, { data: channelSubs }, { data: healthProfile }, { data: todayLogs }] = await Promise.all([
     supabase
       .from("platform_subscriptions")
       .select("status, price_cents, current_period_end")
@@ -43,6 +46,16 @@ export default async function ViewerDashboard() {
       .eq("viewer_id", user.id)
       .eq("status", "active")
       .order("current_period_end", { ascending: true }) as Promise<{ data: ChannelSubRow[] | null }>,
+    adminClient
+      .from("user_health_profiles")
+      .select("daily_points_budget, current_weight_lbs, goal_weight_lbs")
+      .eq("viewer_id", user.id)
+      .single(),
+    adminClient
+      .from("food_logs")
+      .select("points")
+      .eq("viewer_id", user.id)
+      .eq("logged_date", today),
   ]);
 
   const handleSignOut = async () => {
@@ -55,16 +68,76 @@ export default async function ViewerDashboard() {
   const displayName = user.profile.display_name || user.profile.username;
 
   return (
-    <div className="min-h-screen py-12 px-4">
-      <div className="max-w-2xl mx-auto space-y-8">
+    <div className="min-h-screen pt-6 pb-12 px-4">
+      <div className="max-w-3xl mx-auto space-y-8">
 
         {/* Header */}
-        <div>
+        <div className="text-center">
           <h1 className="text-3xl font-serif font-bold text-ice">
             Welcome back, {displayName}.
           </h1>
           <p className="text-mid text-sm mt-1">Manage your subscriptions and account.</p>
         </div>
+
+
+        {/* Transform */}
+        <section>
+          <p className="text-xs font-mono text-muted uppercase tracking-wider mb-3">Transform</p>
+          {healthProfile ? (() => {
+            const pointsUsed = (todayLogs ?? []).reduce((s, l) => s + l.points, 0)
+            const budget = healthProfile.daily_points_budget
+            const remaining = budget - pointsUsed
+            const pct = Math.min(100, Math.round((pointsUsed / budget) * 100))
+            return (
+              <div className="p-5 bg-panel border border-raised rounded-2xl">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <Flame className="w-4 h-4 text-amber" />
+                    <span className="text-sm text-ice font-medium">Today&apos;s points</span>
+                  </div>
+                  <span className={`text-sm font-mono font-bold ${remaining >= 0 ? 'text-green' : 'text-red'}`}>
+                    {pointsUsed} / {budget}
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-raised overflow-hidden mb-3">
+                  <div
+                    className={`h-full rounded-full transition-all ${pct >= 100 ? 'bg-red' : pct >= 80 ? 'bg-amber' : 'bg-signal'}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Link
+                    href="/transform/log"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-signal text-white rounded-lg text-xs font-sans hover:bg-signal/90 transition-colors"
+                  >
+                    <UtensilsCrossed className="w-3.5 h-3.5" />
+                    Log food
+                  </Link>
+                  <Link
+                    href="/transform"
+                    className="flex items-center justify-center px-4 py-2 bg-raised border border-raised text-mid rounded-lg text-xs font-sans hover:text-ice hover:border-slate transition-colors"
+                  >
+                    Dashboard
+                  </Link>
+                </div>
+              </div>
+            )
+          })() : (
+            <div className="flex items-center justify-between p-5 bg-panel border border-dashed border-raised rounded-2xl">
+              <div>
+                <p className="text-ice text-sm font-medium">Track your nutrition</p>
+                <p className="text-muted text-xs mt-0.5">Set up your points budget and start logging meals</p>
+              </div>
+              <Link
+                href="/transform/setup"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-signal text-white rounded-lg text-xs font-sans hover:bg-signal/90 transition-colors shrink-0"
+              >
+                <Plus className="w-3 h-3" />
+                Set up
+              </Link>
+            </div>
+          )}
+        </section>
 
         {/* ChefHub Premium */}
         <section>

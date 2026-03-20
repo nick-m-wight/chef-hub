@@ -24,6 +24,12 @@ export async function Header() {
           <Link href="/watch?tab=chefs" className="text-sm font-sans text-mid hover:text-ice transition-colors">
             Chefs
           </Link>
+          <Link href="/shop" className="text-sm font-sans text-mid hover:text-ice transition-colors">
+            Shop
+          </Link>
+          <Link href="/transform" className="text-sm font-sans text-mid hover:text-ice transition-colors">
+            Transform
+          </Link>
           <Link href="/about" className="text-sm font-sans text-mid hover:text-ice transition-colors">
             About
           </Link>

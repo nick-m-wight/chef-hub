@@ -50,12 +50,13 @@ export default async function ViewerBookingsPage() {
   const past = rows.filter((b) => b.status === "completed" || b.status === "canceled");
 
   return (
-    <div className="min-h-screen py-10">
+    <div className="min-h-screen pt-6 pb-12">
       <div className="container mx-auto px-4 max-w-3xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-serif font-bold text-ice">My Bookings</h1>
-          <p className="text-mid text-sm mt-1">In-home dining experiences you&apos;ve requested</p>
+        <div className="mb-6 text-center">
+          <h1 className="text-3xl font-serif font-bold text-ice mb-1">My Bookings</h1>
+          <p className="text-mid text-sm">In-home dining experiences you&apos;ve requested</p>
         </div>
+
 
         {rows.length === 0 ? (
           <div className="bg-panel border border-raised rounded-2xl py-20 text-center space-y-4">
