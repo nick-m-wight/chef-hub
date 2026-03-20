@@ -5,7 +5,7 @@ import { checkRecipeAccess } from "@/lib/data/access";
 import { Badge } from "@/components/ui";
 import { CookThisButton } from "@/components/recipes/cook-this-button";
 import Link from "next/link";
-import { Clock, Users, Lock, ChefHat, ArrowLeft } from "lucide-react";
+import { Clock, Users, Lock, ChefHat, ArrowLeft, Flame } from "lucide-react";
 
 interface RecipePageProps {
   params: Promise<{ id: string }>;
@@ -26,6 +26,7 @@ type RecipeRow = {
   tags: string[] | null;
   access: string | null;
   price_cents: number | null;
+  points_per_serving: number | null;
   chef_id: string;
   published_at: string | null;
   chef: {
@@ -46,7 +47,7 @@ export default async function RecipePage({ params }: RecipePageProps) {
     .from("recipes")
     .select(`
       id, title, cuisine, prep_time_mins, cook_time_mins, servings,
-      ingredients, steps, tags, access, price_cents, chef_id, published_at,
+      ingredients, steps, tags, access, price_cents, points_per_serving, chef_id, published_at,
       chef:chefs(id, slug, profile:profiles!chefs_id_fkey(display_name, username))
     `)
     .eq("id", id)
@@ -143,6 +144,12 @@ export default async function RecipePage({ params }: RecipePageProps) {
               <div className="flex items-center gap-1.5">
                 <Users className="w-4 h-4" />
                 <span>Serves {recipe.servings}</span>
+              </div>
+            )}
+            {recipe.points_per_serving != null && (
+              <div className="flex items-center gap-1.5 text-amber">
+                <Flame className="w-4 h-4" />
+                <span className="font-medium">{recipe.points_per_serving} pts / serving</span>
               </div>
             )}
           </div>

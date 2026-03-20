@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { getChefBySlug } from '@/lib/data/chefs'
 import { getChefShopMerch } from '@/lib/data/shop'
+import { getCurrentUser } from '@/lib/auth/utils'
 import { ChefShopClient } from './chef-shop-client'
 
 interface Props {
@@ -39,11 +40,14 @@ export default async function ChefShopPage({ params }: Props) {
     avatar_url: chef.profile?.avatar_url ?? null,
   }
 
-  const items = await getChefShopMerch(chef.id, chefMeta)
+  const [items, user] = await Promise.all([
+    getChefShopMerch(chef.id, chefMeta),
+    getCurrentUser(),
+  ])
 
   return (
     <Suspense>
-      <ChefShopClient chef={chefMeta} items={items} />
+      <ChefShopClient chef={chefMeta} items={items} isAuthed={!!user} />
     </Suspense>
   )
 }

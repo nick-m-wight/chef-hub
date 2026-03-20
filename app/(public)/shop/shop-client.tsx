@@ -13,9 +13,10 @@ interface ShopClientProps {
   fresh: ShopMerchItem[]
   partners: ShopPartnerItem[]
   brands: { brand: string; brand_slug: string }[]
+  isAuthed: boolean
 }
 
-export function ShopClient({ featured, fresh, partners, brands }: ShopClientProps) {
+export function ShopClient({ featured, fresh, partners, brands, isAuthed }: ShopClientProps) {
   const searchParams = useSearchParams()
   const source = searchParams.get('source') ?? ''
   const category = searchParams.get('category') ?? ''
@@ -179,6 +180,7 @@ export function ShopClient({ featured, fresh, partners, brands }: ShopClientProp
 
       <CartDrawer
         checkoutMode="common"
+        isAuthed={isAuthed}
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         items={cartItems}

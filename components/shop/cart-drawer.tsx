@@ -47,6 +47,7 @@ interface CartDrawerProps {
   onClear: () => void
   checkoutMode?: 'common' | 'chef'
   chefId?: string
+  isAuthed?: boolean
 }
 
 function CheckoutForm({
@@ -95,7 +96,7 @@ function CheckoutForm({
   )
 }
 
-export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear, checkoutMode = 'common', chefId }: CartDrawerProps) {
+export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear, checkoutMode = 'common', chefId, isAuthed = true }: CartDrawerProps) {
   const [step, setStep] = useState<'cart' | 'payment' | 'success' | 'error'>('cart')
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -290,16 +291,25 @@ export function CartDrawer({ isOpen, onClose, items, onUpdateQty, onClear, check
                 ${(totalCents / 100).toFixed(2)}
               </span>
             </div>
-            <button
-              onClick={handleCheckout}
-              disabled={loading}
-              className="w-full py-3 bg-signal text-white rounded-lg font-sans text-sm font-medium hover:bg-signal/90 transition-colors disabled:opacity-50"
-            >
-              {loading ? 'Loading…' : 'Checkout'}
-            </button>
+            {isAuthed ? (
+              <button
+                onClick={handleCheckout}
+                disabled={loading}
+                className="w-full py-3 bg-signal text-white rounded-lg font-sans text-sm font-medium hover:bg-signal/90 transition-colors disabled:opacity-50"
+              >
+                {loading ? 'Loading…' : 'Checkout'}
+              </button>
+            ) : (
+              <a
+                href={`/sign-in?redirect=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/shop')}`}
+                className="w-full py-3 bg-signal text-white rounded-lg font-sans text-sm font-medium hover:bg-signal/90 transition-colors flex items-center justify-center"
+              >
+                Sign in to checkout
+              </a>
+            )}
             <div className="flex items-center justify-center gap-1.5 text-xs text-muted">
               <Lock className="w-3 h-3" />
-              <span>Chef products ship via Printful · Partner links open externally</span>
+              <span>Secured by Stripe</span>
             </div>
           </div>
         )}

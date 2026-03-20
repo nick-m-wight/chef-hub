@@ -15,9 +15,10 @@ interface ChefShopClientProps {
     avatar_url: string | null
   }
   items: ShopMerchItem[]
+  isAuthed: boolean
 }
 
-export function ChefShopClient({ chef, items }: ChefShopClientProps) {
+export function ChefShopClient({ chef, items, isAuthed }: ChefShopClientProps) {
   const [cartOpen, setCartOpen] = useState(false)
   const [cartItems, setCartItems] = useState<CartItem[]>([])
 
@@ -124,6 +125,7 @@ export function ChefShopClient({ chef, items }: ChefShopClientProps) {
       <CartDrawer
         checkoutMode="chef"
         chefId={chef.id}
+        isAuthed={isAuthed}
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         items={cartItems}
