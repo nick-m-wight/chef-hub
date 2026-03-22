@@ -44,14 +44,16 @@ export async function POST(req: Request) {
   if (action === 'set_level') {
     const targetXp = levelToXp(parsed.data.level)
     await admin.from('xp_ledger').delete().eq('viewer_id', viewerId).eq('source', 'dev_panel')
-    const { error } = await admin.from('xp_ledger').insert({
-      viewer_id: viewerId,
-      xp_type: 'platform',
-      chef_id: null,
-      amount: targetXp,
-      source: 'dev_panel',
-    })
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (targetXp > 0) {
+      const { error } = await admin.from('xp_ledger').insert({
+        viewer_id: viewerId,
+        xp_type: 'platform',
+        chef_id: null,
+        amount: targetXp,
+        source: 'dev_panel',
+      })
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    }
     return NextResponse.json({ ok: true, xp: targetXp, level: parsed.data.level })
   }
 
