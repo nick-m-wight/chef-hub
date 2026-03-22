@@ -140,7 +140,7 @@ export default async function QuestPage() {
 
   const level = xpToLevel(platformXp)
 
-  // Followed chefs (empty for guests)
+  // Followed + subscribed chefs (empty for guests)
   let guildChefs: {
     id: string
     slug: string
@@ -148,6 +148,8 @@ export default async function QuestPage() {
     avatar_url: string | null
     tagline: string | null
     is_live: boolean
+    is_followed: boolean
+    is_subscribed: boolean
     channelXp: number
     channelLevel: number
     questsCompleted: number
@@ -155,27 +157,28 @@ export default async function QuestPage() {
   }[] = []
 
   if (user) {
-    const { data: follows } = await supabase
-      .from('follows')
-      .select('chef_id')
-      .eq('viewer_id', user.id)
+    // Fetch both follows and active channel subscriptions in parallel
+    const [{ data: follows }, { data: subs }] = await Promise.all([
+      supabase.from('follows').select('chef_id').eq('viewer_id', user.id),
+      supabase.from('channel_subscriptions').select('chef_id').eq('viewer_id', user.id).eq('status', 'active'),
+    ])
 
-    const followedChefIds = (follows ?? []).map(f => f.chef_id)
+    const followedSet = new Set((follows ?? []).map(f => f.chef_id))
+    const subscribedSet = new Set((subs ?? []).map(s => s.chef_id))
+    const allChefIds = [...new Set([...followedSet, ...subscribedSet])]
 
-    if (followedChefIds.length > 0) {
+    if (allChefIds.length > 0) {
       const [{ data: chefRows }, { data: liveVideos }, { data: engagementRows }, { data: visibilityRows }] = await Promise.all([
-        supabase.from('chefs').select('id, slug, tagline').in('id', followedChefIds).eq('is_approved', true).limit(20),
-        supabase.from('videos').select('chef_id').in('chef_id', followedChefIds).eq('is_live', true),
-        // How many quests has this viewer completed for each chef
+        supabase.from('chefs').select('id, slug, tagline').in('id', allChefIds).eq('is_approved', true).limit(30),
+        supabase.from('videos').select('chef_id').in('chef_id', allChefIds).eq('is_live', true),
         supabase.from('chef_engagement_events')
           .select('chef_id')
           .eq('viewer_id', user.id)
-          .in('chef_id', followedChefIds)
+          .in('chef_id', allChefIds)
           .eq('event_type', 'quest_completed'),
-        // Platform-wide visibility scores for followed chefs
         supabase.from('chef_visibility_scores')
           .select('chef_id, engagement_score')
-          .in('chef_id', followedChefIds),
+          .in('chef_id', allChefIds),
       ])
 
       const liveChefIds = new Set((liveVideos ?? []).map(v => v.chef_id))
@@ -186,13 +189,11 @@ export default async function QuestPage() {
 
       const profileMap = Object.fromEntries((profileRows ?? []).map(p => [p.id, p]))
 
-      // Count viewer's quest completions per chef
       const questsCompletedMap: Record<string, number> = {}
       for (const e of engagementRows ?? []) {
         questsCompletedMap[e.chef_id] = (questsCompletedMap[e.chef_id] ?? 0) + 1
       }
 
-      // Visibility score per chef
       const visibilityMap: Record<string, number> = {}
       for (const v of visibilityRows ?? []) {
         visibilityMap[v.chef_id] = v.engagement_score
@@ -208,6 +209,8 @@ export default async function QuestPage() {
           avatar_url: p?.avatar_url ?? null,
           tagline: c.tagline,
           is_live: liveChefIds.has(c.id),
+          is_followed: followedSet.has(c.id),
+          is_subscribed: subscribedSet.has(c.id),
           channelXp: xp,
           channelLevel: xpToLevel(xp),
           questsCompleted: questsCompletedMap[c.id] ?? 0,

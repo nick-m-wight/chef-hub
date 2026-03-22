@@ -17,6 +17,8 @@ interface GuildChef {
   avatar_url: string | null
   tagline: string | null
   is_live: boolean
+  is_followed: boolean
+  is_subscribed: boolean
   channelXp: number
   channelLevel: number
   questsCompleted: number
