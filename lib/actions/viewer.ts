@@ -3,7 +3,15 @@
 import { requireAuth } from "@/lib/auth/utils";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-import { isRedirectError } from "next/dist/client/components/redirect";
+function isNextRedirect(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'digest' in err &&
+    typeof (err as { digest: unknown }).digest === 'string' &&
+    (err as { digest: string }).digest.startsWith('NEXT_REDIRECT')
+  )
+}
 
 export async function followChef(chefId: string): Promise<{ success: boolean; error?: string }> {
   try {
@@ -20,7 +28,7 @@ export async function followChef(chefId: string): Promise<{ success: boolean; er
     revalidatePath('/quest')
     return { success: true };
   } catch (err) {
-    if (isRedirectError(err)) throw err;
+    if (isNextRedirect(err)) throw err;
     return { success: false, error: 'Unexpected error' };
   }
 }
@@ -42,7 +50,7 @@ export async function unfollowChef(chefId: string): Promise<{ success: boolean; 
     revalidatePath('/quest')
     return { success: true };
   } catch (err) {
-    if (isRedirectError(err)) throw err;
+    if (isNextRedirect(err)) throw err;
     return { success: false, error: 'Unexpected error' };
   }
 }
