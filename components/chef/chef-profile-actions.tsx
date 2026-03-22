@@ -28,11 +28,11 @@ export function ChefProfileActions({
   function handleFollowToggle() {
     startTransition(async () => {
       if (isFollowing) {
-        await unfollowChef(chefId);
-        setIsFollowing(false);
+        const result = await unfollowChef(chefId);
+        if (result.success) setIsFollowing(false);
       } else {
-        await followChef(chefId);
-        setIsFollowing(true);
+        const result = await followChef(chefId);
+        if (result.success) setIsFollowing(true);
       }
     });
   }
