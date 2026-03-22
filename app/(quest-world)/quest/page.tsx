@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentUser } from '@/lib/auth/utils'
 import { QuestWorldClient } from './quest-world-client'
 import { QuestOptIn } from '@/components/quest/QuestOptIn'
 import type { Profile } from '@/types/database'
@@ -10,22 +11,20 @@ export const metadata = { title: 'Quest — ChefHub' }
 export default async function QuestPage() {
   const supabase = await createClient()
 
-  const { data: { user } } = await supabase.auth.getUser()
+  // Use getCurrentUser so DEV_BYPASS_AUTH works the same as on every other page
+  const currentUser = await getCurrentUser()
 
-  // DEV: guest fallback — skip auth, show page with seed quests and no progress
   const isDev = process.env.NODE_ENV === 'development'
-  if (!user && !isDev) redirect('/sign-in')
+  if (!currentUser && !isDev) redirect('/sign-in')
 
-  // Opt-in gate for real users
-  if (user) {
-    const { data: pref } = await supabase
-      .from('profiles')
-      .select('quest_opted_in')
-      .eq('id', user.id)
-      .single()
+  // Real user id for DB queries (null for unauthenticated dev guest)
+  const userId = currentUser?.id ?? null
 
-    if (pref?.quest_opted_in === false) redirect('/dashboard')
-    if (pref?.quest_opted_in === null || pref?.quest_opted_in === undefined) {
+  // Opt-in gate — use profile from getCurrentUser, fall back to DB if needed
+  if (currentUser) {
+    const optedIn = currentUser.profile.quest_opted_in
+    if (optedIn === false) redirect('/dashboard')
+    if (optedIn === null || optedIn === undefined) {
       return <QuestOptIn />
     }
   }
@@ -41,17 +40,8 @@ export default async function QuestPage() {
     created_at: new Date().toISOString(),
   }
 
-  // Profile
-  let profile: Profile = DEV_PROFILE
-  if (user) {
-    const { data } = await supabase
-      .from('profiles')
-      .select('id, role, username, display_name, avatar_url, bio, quest_opted_in, created_at')
-      .eq('id', user.id)
-      .single()
-    if (!data && !isDev) redirect('/sign-in')
-    if (data) profile = data
-  }
+  // Profile — use what getCurrentUser already loaded, no extra round-trip
+  const profile: Profile = currentUser ? currentUser.profile : DEV_PROFILE
 
   // Today's quests (public — no auth needed)
   const today = new Date().toISOString().slice(0, 10)
@@ -87,21 +77,21 @@ export default async function QuestPage() {
   const chefXpMap: Record<string, number> = {}
   let equipment: Equipment | null = null
 
-  if (user) {
+  if (userId) {
     const [{ data: progress }, { data: xpRows }, { data: equipmentRow }, { data: allItems }] = await Promise.all([
       supabase
         .from('quest_progress')
         .select('quest_key, xp_earned')
-        .eq('viewer_id', user.id)
+        .eq('viewer_id', userId)
         .eq('quest_date', today),
       supabase
         .from('xp_ledger')
         .select('amount, xp_type, chef_id')
-        .eq('viewer_id', user.id),
+        .eq('viewer_id', userId),
       supabase
         .from('player_equipment')
         .select('knife_item_id, cookware_item_id, tool_item_id, appliance_item_id, apron_item_id, seasonal_item_id')
-        .eq('viewer_id', user.id)
+        .eq('viewer_id', userId)
         .single(),
       supabase
         .from('items')
@@ -156,11 +146,11 @@ export default async function QuestPage() {
     visibilityScore: number
   }[] = []
 
-  if (user) {
+  if (userId) {
     // Fetch both follows and active channel subscriptions in parallel
     const [{ data: follows }, { data: subs }] = await Promise.all([
-      supabase.from('follows').select('chef_id').eq('viewer_id', user.id),
-      supabase.from('channel_subscriptions').select('chef_id').eq('viewer_id', user.id).eq('status', 'active'),
+      supabase.from('follows').select('chef_id').eq('viewer_id', userId),
+      supabase.from('channel_subscriptions').select('chef_id').eq('viewer_id', userId).eq('status', 'active'),
     ])
 
     const followedSet = new Set((follows ?? []).map(f => f.chef_id))
@@ -173,7 +163,7 @@ export default async function QuestPage() {
         supabase.from('videos').select('chef_id').in('chef_id', allChefIds).eq('is_live', true),
         supabase.from('chef_engagement_events')
           .select('chef_id')
-          .eq('viewer_id', user.id)
+          .eq('viewer_id', userId)
           .in('chef_id', allChefIds)
           .eq('event_type', 'quest_completed'),
         supabase.from('chef_visibility_scores')
