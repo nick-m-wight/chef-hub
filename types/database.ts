@@ -15,6 +15,7 @@ export type Database = {
           display_name: string | null
           avatar_url: string | null
           bio: string | null
+          quest_opted_in: boolean | null
           created_at: string
         }
         Insert: {
@@ -24,6 +25,7 @@ export type Database = {
           display_name?: string | null
           avatar_url?: string | null
           bio?: string | null
+          quest_opted_in?: boolean | null
           created_at?: string
         }
         Update: Partial<{
@@ -32,6 +34,7 @@ export type Database = {
           display_name: string | null
           avatar_url: string | null
           bio: string | null
+          quest_opted_in: boolean | null
         }>
         Relationships: []
       }

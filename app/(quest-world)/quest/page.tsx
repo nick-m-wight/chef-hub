@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { QuestWorldClient } from './quest-world-client'
+import { QuestOptIn } from '@/components/quest/QuestOptIn'
 import type { Profile } from '@/types/database'
 import type { Equipment, Item } from '@/lib/quest/items'
 
@@ -15,6 +16,20 @@ export default async function QuestPage() {
   const isDev = process.env.NODE_ENV === 'development'
   if (!user && !isDev) redirect('/sign-in')
 
+  // Opt-in gate for real users
+  if (user) {
+    const { data: pref } = await supabase
+      .from('profiles')
+      .select('quest_opted_in')
+      .eq('id', user.id)
+      .single()
+
+    if (pref?.quest_opted_in === false) redirect('/dashboard')
+    if (pref?.quest_opted_in === null || pref?.quest_opted_in === undefined) {
+      return <QuestOptIn />
+    }
+  }
+
   const DEV_PROFILE = {
     id: 'dev-guest',
     role: 'viewer' as const,
@@ -22,6 +37,7 @@ export default async function QuestPage() {
     display_name: 'Guest Player',
     avatar_url: null,
     bio: null,
+    quest_opted_in: true as const,
     created_at: new Date().toISOString(),
   }
 
@@ -84,7 +100,7 @@ export default async function QuestPage() {
         .eq('viewer_id', user.id),
       supabase
         .from('player_equipment')
-        .select('knife_item_id, cookware_item_id, tool_item_id, appliance_item_id')
+        .select('knife_item_id, cookware_item_id, tool_item_id, appliance_item_id, apron_item_id, seasonal_item_id')
         .eq('viewer_id', user.id)
         .single(),
       supabase
@@ -110,10 +126,14 @@ export default async function QuestPage() {
         cookware_item_id:   equipmentRow.cookware_item_id,
         tool_item_id:       equipmentRow.tool_item_id,
         appliance_item_id:  equipmentRow.appliance_item_id,
+        apron_item_id:      equipmentRow.apron_item_id,
+        seasonal_item_id:   equipmentRow.seasonal_item_id,
         knife:     equipmentRow.knife_item_id     ? itemMap[equipmentRow.knife_item_id]     as Item : null,
         cookware:  equipmentRow.cookware_item_id  ? itemMap[equipmentRow.cookware_item_id]  as Item : null,
         tool:      equipmentRow.tool_item_id      ? itemMap[equipmentRow.tool_item_id]      as Item : null,
         appliance: equipmentRow.appliance_item_id ? itemMap[equipmentRow.appliance_item_id] as Item : null,
+        apron:     equipmentRow.apron_item_id     ? itemMap[equipmentRow.apron_item_id]     as Item : null,
+        seasonal:  equipmentRow.seasonal_item_id  ? itemMap[equipmentRow.seasonal_item_id]  as Item : null,
       }
     }
   }

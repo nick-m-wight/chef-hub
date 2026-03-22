@@ -33,6 +33,11 @@ export async function Header() {
           <Link href="/about" className="text-sm font-sans text-mid hover:text-ice transition-colors">
             About
           </Link>
+          {user?.profile?.quest_opted_in === true && (
+            <Link href="/quest" className="text-sm font-sans text-quest-gold hover:text-amber transition-colors">
+              Quest
+            </Link>
+          )}
           <Link href="/subscribe" className="text-sm font-sans text-signal hover:text-sky transition-colors">
             Premium
           </Link>

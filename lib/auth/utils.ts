@@ -22,6 +22,7 @@ const DEV_CHEF: UserWithProfile = {
     display_name: "Dev Chef",
     avatar_url: null,
     bio: null,
+    quest_opted_in: true,
     created_at: new Date().toISOString(),
   },
   chef: {
@@ -56,6 +57,7 @@ const DEV_VIEWER: UserWithProfile = {
     display_name: "Dev Viewer",
     avatar_url: null,
     bio: null,
+    quest_opted_in: true,
     created_at: new Date().toISOString(),
   },
   chef: null,
@@ -71,6 +73,7 @@ const DEV_ADMIN: UserWithProfile = {
     display_name: "Dev Admin",
     avatar_url: null,
     bio: null,
+    quest_opted_in: true,
     created_at: new Date().toISOString(),
   },
   chef: null,
