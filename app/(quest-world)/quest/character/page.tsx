@@ -1,9 +1,12 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { CharacterCreatorClient } from './character-creator-client'
 import type { Item, Equipment } from '@/lib/quest/items'
 import type { Profile } from '@/types/database'
 import { xpToLevel } from '@/lib/quest/unlock-check'
+
+// Must match 20260322000005_dev_seed.sql
+const DEV_GUEST_ID = '00000000-0000-0000-0000-000000000099'
 
 export const metadata = { title: 'Character — ChefHub Quest' }
 
@@ -11,26 +14,48 @@ export default async function CharacterPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Dev guest fallback
+  // Dev guest fallback — load real inventory/equipment for the seeded dev-guest profile
   if (!user && process.env.NODE_ENV === 'development') {
+    const admin = createAdminClient()
     const DEV_PROFILE: Pick<Profile, 'id' | 'display_name' | 'username' | 'avatar_url'> = {
-      id: 'dev-guest',
+      id: DEV_GUEST_ID,
       display_name: 'Dev Guest',
       username: 'devguest',
       avatar_url: null,
     }
-    const { data: allItems } = await supabase
-      .from('items')
-      .select('id, slug, name, description, category, rarity, unlock_technique, unlock_xp_level, unlock_quest_streak, css_value, icon, sort_order')
-      .order('category').order('sort_order')
-
+    const [{ data: allItems }, { data: xpRows }, { data: inventoryRows }, { data: equipmentRow }] = await Promise.all([
+      supabase.from('items').select('id, slug, name, description, category, rarity, unlock_technique, unlock_xp_level, unlock_quest_streak, css_value, icon, sort_order').order('category').order('sort_order'),
+      admin.from('xp_ledger').select('amount').eq('viewer_id', DEV_GUEST_ID),
+      admin.from('player_inventory').select('item_id').eq('viewer_id', DEV_GUEST_ID),
+      admin.from('player_equipment').select('knife_item_id, cookware_item_id, tool_item_id, appliance_item_id, apron_item_id, seasonal_item_id').eq('viewer_id', DEV_GUEST_ID).single(),
+    ])
+    const totalXp = (xpRows ?? []).reduce((s, r) => s + (r.amount ?? 0), 0)
+    const inventoryItemIds = (inventoryRows ?? []).map(r => r.item_id)
+    let equipment: Equipment | null = null
+    if (equipmentRow && allItems) {
+      const itemMap = Object.fromEntries((allItems ?? []).map(i => [i.id, i]))
+      equipment = {
+        knife_item_id:      equipmentRow.knife_item_id,
+        cookware_item_id:   equipmentRow.cookware_item_id,
+        tool_item_id:       equipmentRow.tool_item_id,
+        appliance_item_id:  equipmentRow.appliance_item_id,
+        apron_item_id:      equipmentRow.apron_item_id,
+        seasonal_item_id:   equipmentRow.seasonal_item_id,
+        knife:     equipmentRow.knife_item_id     ? itemMap[equipmentRow.knife_item_id]     as Item : null,
+        cookware:  equipmentRow.cookware_item_id  ? itemMap[equipmentRow.cookware_item_id]  as Item : null,
+        tool:      equipmentRow.tool_item_id      ? itemMap[equipmentRow.tool_item_id]      as Item : null,
+        appliance: equipmentRow.appliance_item_id ? itemMap[equipmentRow.appliance_item_id] as Item : null,
+        apron:     equipmentRow.apron_item_id     ? itemMap[equipmentRow.apron_item_id]     as Item : null,
+        seasonal:  equipmentRow.seasonal_item_id  ? itemMap[equipmentRow.seasonal_item_id]  as Item : null,
+      }
+    }
     return (
       <CharacterCreatorClient
         profile={DEV_PROFILE}
         items={(allItems ?? []) as Item[]}
-        inventoryItemIds={[]}
-        equipment={null}
-        totalXp={0}
+        inventoryItemIds={inventoryItemIds}
+        equipment={equipment}
+        totalXp={totalXp}
         questStreak={0}
       />
     )

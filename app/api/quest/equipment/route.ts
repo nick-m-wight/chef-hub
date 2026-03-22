@@ -1,6 +1,8 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+
+const DEV_GUEST_ID = '00000000-0000-0000-0000-000000000099'
 
 // GET /api/quest/equipment — current viewer's equipped items
 export async function GET() {
@@ -61,9 +63,13 @@ export async function POST(req: Request) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (!user) {
+  const isDev = process.env.NODE_ENV === 'development'
+  if (!user && !isDev) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  const viewerId = user?.id ?? DEV_GUEST_ID
+  const db = user ? supabase : createAdminClient()
 
   const body = await req.json()
   const parsed = EquipSchema.safeParse(body)
@@ -74,10 +80,10 @@ export async function POST(req: Request) {
   // Verify viewer owns each item being equipped
   const itemIds = Object.values(parsed.data).filter(Boolean) as string[]
   if (itemIds.length > 0) {
-    const { data: owned } = await supabase
+    const { data: owned } = await db
       .from('player_inventory')
       .select('item_id')
-      .eq('viewer_id', user.id)
+      .eq('viewer_id', viewerId)
       .in('item_id', itemIds)
 
     const ownedSet = new Set((owned ?? []).map(r => r.item_id))
@@ -87,10 +93,10 @@ export async function POST(req: Request) {
     }
   }
 
-  const { error } = await supabase
+  const { error } = await db
     .from('player_equipment')
     .upsert(
-      { viewer_id: user.id, ...parsed.data, updated_at: new Date().toISOString() },
+      { viewer_id: viewerId, ...parsed.data, updated_at: new Date().toISOString() },
       { onConflict: 'viewer_id' }
     )
 

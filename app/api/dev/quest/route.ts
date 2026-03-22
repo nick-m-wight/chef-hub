@@ -1,11 +1,14 @@
 // DEV ONLY — never runs in production
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
 if (process.env.NODE_ENV === 'production') {
   throw new Error('Dev quest route loaded in production — this should never happen')
 }
+
+// Seeded in 20260322000005_dev_seed.sql — used when no auth session exists
+const DEV_GUEST_ID = '00000000-0000-0000-0000-000000000099'
 
 const Schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('set_level'), level: z.number().int().min(1).max(60) }),
@@ -24,9 +27,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
+  // Use service role client so we can write on behalf of the dev guest (no RLS)
+  const admin = createAdminClient()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  // In dev mode, fall back to the seeded dev-guest profile when not signed in
+  const viewerId = user?.id ?? DEV_GUEST_ID
 
   const body = await req.json()
   const parsed = Schema.safeParse(body)
@@ -36,10 +43,9 @@ export async function POST(req: Request) {
 
   if (action === 'set_level') {
     const targetXp = levelToXp(parsed.data.level)
-    // Clear existing XP and insert a single authoritative row
-    await supabase.from('xp_ledger').delete().eq('viewer_id', user.id).eq('source', 'dev_panel')
-    const { error } = await supabase.from('xp_ledger').insert({
-      viewer_id: user.id,
+    await admin.from('xp_ledger').delete().eq('viewer_id', viewerId).eq('source', 'dev_panel')
+    const { error } = await admin.from('xp_ledger').insert({
+      viewer_id: viewerId,
       xp_type: 'platform',
       chef_id: null,
       amount: targetXp,
@@ -50,7 +56,7 @@ export async function POST(req: Request) {
   }
 
   if (action === 'grant_items') {
-    const query = supabase.from('items').select('id')
+    const query = admin.from('items').select('id')
     if (parsed.data.category !== 'all') {
       query.eq('category', parsed.data.category)
     }
@@ -59,8 +65,8 @@ export async function POST(req: Request) {
 
     if (!items || items.length === 0) return NextResponse.json({ ok: true, granted: 0 })
 
-    const rows = items.map(i => ({ viewer_id: user.id, item_id: i.id }))
-    const { error } = await supabase
+    const rows = items.map(i => ({ viewer_id: viewerId, item_id: i.id }))
+    const { error } = await admin
       .from('player_inventory')
       .upsert(rows, { onConflict: 'viewer_id,item_id', ignoreDuplicates: true })
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -68,16 +74,16 @@ export async function POST(req: Request) {
   }
 
   if (action === 'clear_inventory') {
-    const { error } = await supabase.from('player_inventory').delete().eq('viewer_id', user.id)
+    const { error } = await admin.from('player_inventory').delete().eq('viewer_id', viewerId)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     return NextResponse.json({ ok: true })
   }
 
   if (action === 'clear_equipment') {
-    const { error } = await supabase
+    const { error } = await admin
       .from('player_equipment')
       .upsert({
-        viewer_id: user.id,
+        viewer_id: viewerId,
         knife_item_id: null,
         cookware_item_id: null,
         tool_item_id: null,
@@ -92,10 +98,10 @@ export async function POST(req: Request) {
 
   if (action === 'full_reset') {
     await Promise.all([
-      supabase.from('player_inventory').delete().eq('viewer_id', user.id),
-      supabase.from('player_equipment').delete().eq('viewer_id', user.id),
-      supabase.from('xp_ledger').delete().eq('viewer_id', user.id).eq('source', 'dev_panel'),
-      supabase.from('quest_progress').delete().eq('viewer_id', user.id),
+      admin.from('player_inventory').delete().eq('viewer_id', viewerId),
+      admin.from('player_equipment').delete().eq('viewer_id', viewerId),
+      admin.from('xp_ledger').delete().eq('viewer_id', viewerId).eq('source', 'dev_panel'),
+      admin.from('quest_progress').delete().eq('viewer_id', viewerId),
     ])
     return NextResponse.json({ ok: true })
   }
