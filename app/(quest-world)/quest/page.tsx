@@ -169,7 +169,7 @@ export default async function QuestPage() {
 
     if (allChefIds.length > 0) {
       const [{ data: chefRows }, { data: liveVideos }, { data: engagementRows }, { data: visibilityRows }] = await Promise.all([
-        supabase.from('chefs').select('id, slug, tagline').in('id', allChefIds).eq('is_approved', true).limit(30),
+        supabase.from('chefs').select('id, slug, tagline').in('id', allChefIds).limit(30),
         supabase.from('videos').select('chef_id').in('chef_id', allChefIds).eq('is_live', true),
         supabase.from('chef_engagement_events')
           .select('chef_id')
