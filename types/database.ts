@@ -822,6 +822,215 @@ export type Database = {
         Update: Partial<{ total_lbs_lost: number; last_updated: string }>
         Relationships: []
       }
+      daily_quests: {
+        Row: {
+          id: string
+          quest_key: string
+          title: string
+          description: string
+          xp_reward: number
+          platform_points: number
+          quest_date: string
+          is_active: boolean
+          quest_type: 'tutorial' | 'platform_skill' | 'chef_skill'
+          chef_id: string | null
+          technique_item_slug: string | null
+          ingredient_name: string | null
+          ingredient_tip: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          quest_key: string
+          title: string
+          description: string
+          xp_reward: number
+          platform_points?: number
+          quest_date: string
+          is_active?: boolean
+          quest_type?: 'tutorial' | 'platform_skill' | 'chef_skill'
+          chef_id?: string | null
+          technique_item_slug?: string | null
+          ingredient_name?: string | null
+          ingredient_tip?: string | null
+          created_at?: string
+        }
+        Update: Partial<{
+          title: string
+          description: string
+          xp_reward: number
+          platform_points: number
+          is_active: boolean
+          quest_type: 'tutorial' | 'platform_skill' | 'chef_skill'
+          chef_id: string | null
+          technique_item_slug: string | null
+          ingredient_name: string | null
+          ingredient_tip: string | null
+        }>
+        Relationships: []
+      }
+      chef_engagement_events: {
+        Row: {
+          id: string
+          chef_id: string
+          viewer_id: string
+          event_type: 'quest_completed' | 'skill_practiced' | 'recipe_cooked' | 'kit_ordered'
+          quest_id: string | null
+          item_slug: string | null
+          points: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          chef_id: string
+          viewer_id: string
+          event_type: 'quest_completed' | 'skill_practiced' | 'recipe_cooked' | 'kit_ordered'
+          quest_id?: string | null
+          item_slug?: string | null
+          points?: number
+          created_at?: string
+        }
+        Update: Record<string, never>
+        Relationships: []
+      }
+      chef_visibility_scores: {
+        Row: {
+          chef_id: string
+          engagement_score: number
+          quest_completions_30d: number
+          unique_learners_30d: number
+          skills_taught_30d: number
+          last_updated: string
+        }
+        Insert: {
+          chef_id: string
+          engagement_score?: number
+          quest_completions_30d?: number
+          unique_learners_30d?: number
+          skills_taught_30d?: number
+          last_updated?: string
+        }
+        Update: Partial<Omit<Database['public']['Tables']['chef_visibility_scores']['Insert'], 'chef_id'>>
+        Relationships: []
+      }
+      quest_progress: {
+        Row: {
+          id: string
+          viewer_id: string
+          quest_type: 'daily_platform' | 'chef_channel'
+          quest_key: string
+          quest_date: string
+          chef_id: string | null
+          completed_at: string
+          xp_earned: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          quest_type: 'daily_platform' | 'chef_channel'
+          quest_key: string
+          quest_date?: string
+          chef_id?: string | null
+          completed_at?: string
+          xp_earned?: number
+          created_at?: string
+        }
+        Update: Record<string, never>
+        Relationships: []
+      }
+      xp_ledger: {
+        Row: {
+          id: string
+          viewer_id: string
+          xp_type: 'platform' | 'chef_channel'
+          chef_id: string | null
+          amount: number
+          source: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          xp_type: 'platform' | 'chef_channel'
+          chef_id?: string | null
+          amount: number
+          source: string
+          created_at?: string
+        }
+        Update: Record<string, never>
+        Relationships: []
+      }
+      items: {
+        Row: {
+          id: string
+          slug: string
+          name: string
+          description: string
+          category: 'knife' | 'cookware' | 'tool' | 'appliance'
+          rarity: 'common' | 'uncommon' | 'rare' | 'legendary'
+          unlock_technique: string
+          unlock_xp_level: number | null
+          unlock_quest_streak: number | null
+          css_value: string
+          icon: string | null
+          sort_order: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          slug: string
+          name: string
+          description: string
+          category: 'knife' | 'cookware' | 'tool' | 'appliance'
+          rarity: 'common' | 'uncommon' | 'rare' | 'legendary'
+          unlock_technique: string
+          unlock_xp_level?: number | null
+          unlock_quest_streak?: number | null
+          css_value: string
+          icon?: string | null
+          sort_order?: number
+          created_at?: string
+        }
+        Update: Partial<Omit<Database['public']['Tables']['items']['Insert'], 'id'>>
+        Relationships: []
+      }
+      player_inventory: {
+        Row: {
+          id: string
+          viewer_id: string
+          item_id: string
+          unlocked_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          item_id: string
+          unlocked_at?: string
+        }
+        Update: Record<string, never>
+        Relationships: []
+      }
+      player_equipment: {
+        Row: {
+          viewer_id: string
+          knife_item_id:      string | null
+          cookware_item_id:   string | null
+          tool_item_id:       string | null
+          appliance_item_id:  string | null
+          updated_at: string
+        }
+        Insert: {
+          viewer_id: string
+          knife_item_id?:     string | null
+          cookware_item_id?:  string | null
+          tool_item_id?:      string | null
+          appliance_item_id?: string | null
+          updated_at?: string
+        }
+        Update: Partial<Omit<Database['public']['Tables']['player_equipment']['Insert'], 'viewer_id'>>
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: { [_ in never]: never }
@@ -857,6 +1066,12 @@ export type WeighIn = Tables<'weigh_ins'>
 export type TransformationTally = Tables<'transformation_tallies'>
 export type PartnerListing = Tables<'partner_listings'>
 export type PartnerClick = Tables<'partner_clicks'>
+export type DailyQuest = Tables<'daily_quests'>
+export type QuestProgress = Tables<'quest_progress'>
+export type XpLedger = Tables<'xp_ledger'>
+export type DbItem = Tables<'items'>
+export type PlayerInventory = Tables<'player_inventory'>
+export type PlayerEquipment = Tables<'player_equipment'>
 
 // Domain value types (stored as JSONB)
 export type Ingredient = { qty: string; unit: string; name: string }

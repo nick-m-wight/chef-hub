@@ -1,0 +1,216 @@
+import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+import { QuestWorldClient } from './quest-world-client'
+import type { Profile } from '@/types/database'
+import type { Equipment, Item } from '@/lib/quest/items'
+
+export const metadata = { title: 'Quest — ChefHub' }
+
+export default async function QuestPage() {
+  const supabase = await createClient()
+
+  const { data: { user } } = await supabase.auth.getUser()
+
+  // DEV: guest fallback — skip auth, show page with seed quests and no progress
+  const isDev = process.env.NODE_ENV === 'development'
+  if (!user && !isDev) redirect('/sign-in')
+
+  const DEV_PROFILE = {
+    id: 'dev-guest',
+    role: 'viewer' as const,
+    username: 'guest',
+    display_name: 'Guest Player',
+    avatar_url: null,
+    bio: null,
+    created_at: new Date().toISOString(),
+  }
+
+  // Profile
+  let profile: Profile = DEV_PROFILE
+  if (user) {
+    const { data } = await supabase
+      .from('profiles')
+      .select('id, role, username, display_name, avatar_url, bio, created_at')
+      .eq('id', user.id)
+      .single()
+    if (!data && !isDev) redirect('/sign-in')
+    if (data) profile = data
+  }
+
+  // Today's quests (public — no auth needed)
+  const today = new Date().toISOString().slice(0, 10)
+  const { data: quests } = await supabase
+    .from('daily_quests')
+    .select('id, quest_key, title, description, xp_reward, platform_points, quest_date, is_active, quest_type, chef_id, technique_item_slug, ingredient_name, ingredient_tip, created_at')
+    .eq('quest_date', today)
+    .eq('is_active', true)
+    .order('xp_reward', { ascending: false })
+
+  // Resolve chef info for any quest with chef_id (chef name/avatar shown on quest card)
+  const questChefIds = [...new Set((quests ?? []).map(q => q.chef_id).filter(Boolean))] as string[]
+  const questChefMap: Record<string, { id: string; slug: string; display_name: string; avatar_url: string | null }> = {}
+  if (questChefIds.length > 0) {
+    const [{ data: chefBasic }, { data: chefProfiles }] = await Promise.all([
+      supabase.from('chefs').select('id, slug').in('id', questChefIds),
+      supabase.from('profiles').select('id, display_name, avatar_url').in('id', questChefIds),
+    ])
+    const slugMap = Object.fromEntries((chefBasic ?? []).map(c => [c.id, c.slug]))
+    for (const p of chefProfiles ?? []) {
+      questChefMap[p.id] = {
+        id: p.id,
+        slug: slugMap[p.id] ?? '',
+        display_name: p.display_name ?? 'Chef',
+        avatar_url: p.avatar_url,
+      }
+    }
+  }
+
+  // Per-user data — empty for guests
+  let completedKeys = new Set<string>()
+  let platformXp = 0
+  const chefXpMap: Record<string, number> = {}
+  let equipment: Equipment | null = null
+
+  if (user) {
+    const [{ data: progress }, { data: xpRows }, { data: equipmentRow }, { data: allItems }] = await Promise.all([
+      supabase
+        .from('quest_progress')
+        .select('quest_key, xp_earned')
+        .eq('viewer_id', user.id)
+        .eq('quest_date', today),
+      supabase
+        .from('xp_ledger')
+        .select('amount, xp_type, chef_id')
+        .eq('viewer_id', user.id),
+      supabase
+        .from('player_equipment')
+        .select('knife_item_id, cookware_item_id, tool_item_id, appliance_item_id')
+        .eq('viewer_id', user.id)
+        .single(),
+      supabase
+        .from('items')
+        .select('id, slug, name, description, category, rarity, unlock_technique, unlock_xp_level, unlock_quest_streak, css_value, icon, sort_order'),
+    ])
+
+    completedKeys = new Set((progress ?? []).map(p => p.quest_key))
+    platformXp = (xpRows ?? [])
+      .filter(r => r.xp_type === 'platform')
+      .reduce((sum, r) => sum + r.amount, 0)
+
+    for (const r of xpRows ?? []) {
+      if (r.xp_type === 'chef_channel' && r.chef_id) {
+        chefXpMap[r.chef_id] = (chefXpMap[r.chef_id] ?? 0) + r.amount
+      }
+    }
+
+    if (equipmentRow && allItems) {
+      const itemMap = Object.fromEntries((allItems ?? []).map(i => [i.id, i]))
+      equipment = {
+        knife_item_id:      equipmentRow.knife_item_id,
+        cookware_item_id:   equipmentRow.cookware_item_id,
+        tool_item_id:       equipmentRow.tool_item_id,
+        appliance_item_id:  equipmentRow.appliance_item_id,
+        knife:     equipmentRow.knife_item_id     ? itemMap[equipmentRow.knife_item_id]     as Item : null,
+        cookware:  equipmentRow.cookware_item_id  ? itemMap[equipmentRow.cookware_item_id]  as Item : null,
+        tool:      equipmentRow.tool_item_id      ? itemMap[equipmentRow.tool_item_id]      as Item : null,
+        appliance: equipmentRow.appliance_item_id ? itemMap[equipmentRow.appliance_item_id] as Item : null,
+      }
+    }
+  }
+
+  const level = xpToLevel(platformXp)
+
+  // Followed chefs (empty for guests)
+  let guildChefs: {
+    id: string
+    slug: string
+    display_name: string
+    avatar_url: string | null
+    tagline: string | null
+    is_live: boolean
+    channelXp: number
+    channelLevel: number
+    questsCompleted: number
+    visibilityScore: number
+  }[] = []
+
+  if (user) {
+    const { data: follows } = await supabase
+      .from('follows')
+      .select('chef_id')
+      .eq('viewer_id', user.id)
+
+    const followedChefIds = (follows ?? []).map(f => f.chef_id)
+
+    if (followedChefIds.length > 0) {
+      const [{ data: chefRows }, { data: liveVideos }, { data: engagementRows }, { data: visibilityRows }] = await Promise.all([
+        supabase.from('chefs').select('id, slug, tagline').in('id', followedChefIds).eq('is_approved', true).limit(20),
+        supabase.from('videos').select('chef_id').in('chef_id', followedChefIds).eq('is_live', true),
+        // How many quests has this viewer completed for each chef
+        supabase.from('chef_engagement_events')
+          .select('chef_id')
+          .eq('viewer_id', user.id)
+          .in('chef_id', followedChefIds)
+          .eq('event_type', 'quest_completed'),
+        // Platform-wide visibility scores for followed chefs
+        supabase.from('chef_visibility_scores')
+          .select('chef_id, engagement_score')
+          .in('chef_id', followedChefIds),
+      ])
+
+      const liveChefIds = new Set((liveVideos ?? []).map(v => v.chef_id))
+      const profileIds = (chefRows ?? []).map(c => c.id)
+      const { data: profileRows } = profileIds.length > 0
+        ? await supabase.from('profiles').select('id, display_name, avatar_url').in('id', profileIds)
+        : { data: [] }
+
+      const profileMap = Object.fromEntries((profileRows ?? []).map(p => [p.id, p]))
+
+      // Count viewer's quest completions per chef
+      const questsCompletedMap: Record<string, number> = {}
+      for (const e of engagementRows ?? []) {
+        questsCompletedMap[e.chef_id] = (questsCompletedMap[e.chef_id] ?? 0) + 1
+      }
+
+      // Visibility score per chef
+      const visibilityMap: Record<string, number> = {}
+      for (const v of visibilityRows ?? []) {
+        visibilityMap[v.chef_id] = v.engagement_score
+      }
+
+      guildChefs = (chefRows ?? []).map(c => {
+        const p = profileMap[c.id]
+        const xp = chefXpMap[c.id] ?? 0
+        return {
+          id: c.id,
+          slug: c.slug,
+          display_name: p?.display_name ?? 'Chef',
+          avatar_url: p?.avatar_url ?? null,
+          tagline: c.tagline,
+          is_live: liveChefIds.has(c.id),
+          channelXp: xp,
+          channelLevel: xpToLevel(xp),
+          questsCompleted: questsCompletedMap[c.id] ?? 0,
+          visibilityScore: visibilityMap[c.id] ?? 0,
+        }
+      })
+    }
+  }
+
+  return (
+    <QuestWorldClient
+      profile={profile}
+      quests={quests ?? []}
+      completedKeys={completedKeys}
+      platformXp={platformXp}
+      level={level}
+      guildChefs={guildChefs}
+      equipment={equipment}
+      questChefMap={questChefMap}
+    />
+  )
+}
+
+function xpToLevel(xp: number): number {
+  return Math.min(60, Math.floor(Math.sqrt(xp / 100)) + 1)
+}

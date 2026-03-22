@@ -1,0 +1,102 @@
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { CharacterCreatorClient } from './character-creator-client'
+import type { Item, Equipment } from '@/lib/quest/items'
+import type { Profile } from '@/types/database'
+import { xpToLevel } from '@/lib/quest/unlock-check'
+
+export const metadata = { title: 'Character — ChefHub Quest' }
+
+export default async function CharacterPage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  // Dev guest fallback
+  if (!user && process.env.NODE_ENV === 'development') {
+    const DEV_PROFILE: Pick<Profile, 'id' | 'display_name' | 'username' | 'avatar_url'> = {
+      id: 'dev-guest',
+      display_name: 'Dev Guest',
+      username: 'devguest',
+      avatar_url: null,
+    }
+    const { data: allItems } = await supabase
+      .from('items')
+      .select('id, slug, name, description, category, rarity, unlock_technique, unlock_xp_level, unlock_quest_streak, css_value, icon, sort_order')
+      .order('category').order('sort_order')
+
+    return (
+      <CharacterCreatorClient
+        profile={DEV_PROFILE}
+        items={(allItems ?? []) as Item[]}
+        inventoryItemIds={[]}
+        equipment={null}
+        totalXp={0}
+        questStreak={0}
+      />
+    )
+  }
+
+  if (!user) redirect('/sign-in')
+
+  const [
+    { data: profile },
+    { data: allItems },
+    { data: xpRows },
+    { data: inventoryRows },
+    { data: equipmentRow },
+    { data: streakRows },
+  ] = await Promise.all([
+    supabase.from('profiles').select('id, display_name, username, avatar_url').eq('id', user.id).single(),
+    supabase.from('items').select('id, slug, name, description, category, rarity, unlock_technique, unlock_xp_level, unlock_quest_streak, css_value, icon, sort_order').order('category').order('sort_order'),
+    supabase.from('xp_ledger').select('amount').eq('viewer_id', user.id),
+    supabase.from('player_inventory').select('item_id').eq('viewer_id', user.id),
+    supabase.from('player_equipment').select('knife_item_id, cookware_item_id, tool_item_id, appliance_item_id').eq('viewer_id', user.id).single(),
+    supabase.from('quest_progress').select('quest_date').eq('viewer_id', user.id).order('quest_date', { ascending: false }).limit(30),
+  ])
+
+  if (!profile) redirect('/sign-in')
+
+  const totalXp = (xpRows ?? []).reduce((s, r) => s + (r.amount ?? 0), 0)
+  const inventoryItemIds = (inventoryRows ?? []).map(r => r.item_id)
+
+  // Compute streak
+  const dates = [...new Set((streakRows ?? []).map(r => r.quest_date))].sort().reverse()
+  let streak = 0
+  const today = new Date().toISOString().split('T')[0]
+  let cursor = today
+  for (const d of dates) {
+    if (d === cursor) {
+      streak++
+      const prev = new Date(cursor)
+      prev.setDate(prev.getDate() - 1)
+      cursor = prev.toISOString().split('T')[0]
+    } else break
+  }
+
+  // Resolve equipment items
+  let equipment: Equipment | null = null
+  if (equipmentRow) {
+    const itemsMap = Object.fromEntries((allItems ?? []).map(i => [i.id, i]))
+    equipment = {
+      knife_item_id:      equipmentRow.knife_item_id,
+      cookware_item_id:   equipmentRow.cookware_item_id,
+      tool_item_id:       equipmentRow.tool_item_id,
+      appliance_item_id:  equipmentRow.appliance_item_id,
+      knife:     equipmentRow.knife_item_id     ? itemsMap[equipmentRow.knife_item_id]     as Item : null,
+      cookware:  equipmentRow.cookware_item_id  ? itemsMap[equipmentRow.cookware_item_id]  as Item : null,
+      tool:      equipmentRow.tool_item_id      ? itemsMap[equipmentRow.tool_item_id]      as Item : null,
+      appliance: equipmentRow.appliance_item_id ? itemsMap[equipmentRow.appliance_item_id] as Item : null,
+    }
+  }
+
+  return (
+    <CharacterCreatorClient
+      profile={profile}
+      items={(allItems ?? []) as Item[]}
+      inventoryItemIds={inventoryItemIds}
+      equipment={equipment}
+      totalXp={totalXp}
+      questStreak={streak}
+    />
+  )
+}
