@@ -45,13 +45,16 @@ export async function POST(req: Request) {
     const targetXp = levelToXp(parsed.data.level)
     await admin.from('xp_ledger').delete().eq('viewer_id', viewerId).eq('source', 'dev_panel')
     if (targetXp > 0) {
-      const { error } = await admin.from('xp_ledger').insert({
-        viewer_id: viewerId,
-        xp_type: 'platform',
-        chef_id: null,
-        amount: targetXp,
-        source: 'dev_panel',
-      })
+      // xp_ledger has CHECK (amount > 0 AND amount <= 1000) — chunk large values
+      const MAX_PER_ROW = 1000
+      const rows = []
+      let remaining = targetXp
+      while (remaining > 0) {
+        const chunk = Math.min(remaining, MAX_PER_ROW)
+        rows.push({ viewer_id: viewerId, xp_type: 'platform', chef_id: null, amount: chunk, source: 'dev_panel' })
+        remaining -= chunk
+      }
+      const { error } = await admin.from('xp_ledger').insert(rows)
       if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     }
     return NextResponse.json({ ok: true, xp: targetXp, level: parsed.data.level })
