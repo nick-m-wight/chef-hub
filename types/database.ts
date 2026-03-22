@@ -967,7 +967,7 @@ export type Database = {
           slug: string
           name: string
           description: string
-          category: 'knife' | 'cookware' | 'tool' | 'appliance'
+          category: 'knife' | 'cookware' | 'tool' | 'appliance' | 'apron' | 'seasonal'
           rarity: 'common' | 'uncommon' | 'rare' | 'legendary'
           unlock_technique: string
           unlock_xp_level: number | null
@@ -975,6 +975,8 @@ export type Database = {
           css_value: string
           icon: string | null
           sort_order: number
+          is_purchasable: boolean
+          purchase_price_cents: number | null
           created_at: string
         }
         Insert: {
@@ -982,7 +984,7 @@ export type Database = {
           slug: string
           name: string
           description: string
-          category: 'knife' | 'cookware' | 'tool' | 'appliance'
+          category: 'knife' | 'cookware' | 'tool' | 'appliance' | 'apron' | 'seasonal'
           rarity: 'common' | 'uncommon' | 'rare' | 'legendary'
           unlock_technique: string
           unlock_xp_level?: number | null
@@ -990,6 +992,8 @@ export type Database = {
           css_value: string
           icon?: string | null
           sort_order?: number
+          is_purchasable?: boolean
+          purchase_price_cents?: number | null
           created_at?: string
         }
         Update: Partial<Omit<Database['public']['Tables']['items']['Insert'], 'id'>>
@@ -1018,6 +1022,8 @@ export type Database = {
           cookware_item_id:   string | null
           tool_item_id:       string | null
           appliance_item_id:  string | null
+          apron_item_id:      string | null
+          seasonal_item_id:   string | null
           updated_at: string
         }
         Insert: {
@@ -1026,6 +1032,8 @@ export type Database = {
           cookware_item_id?:  string | null
           tool_item_id?:      string | null
           appliance_item_id?: string | null
+          apron_item_id?:     string | null
+          seasonal_item_id?:  string | null
           updated_at?: string
         }
         Update: Partial<Omit<Database['public']['Tables']['player_equipment']['Insert'], 'viewer_id'>>

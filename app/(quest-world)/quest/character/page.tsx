@@ -50,7 +50,7 @@ export default async function CharacterPage() {
     supabase.from('items').select('id, slug, name, description, category, rarity, unlock_technique, unlock_xp_level, unlock_quest_streak, css_value, icon, sort_order').order('category').order('sort_order'),
     supabase.from('xp_ledger').select('amount').eq('viewer_id', user.id),
     supabase.from('player_inventory').select('item_id').eq('viewer_id', user.id),
-    supabase.from('player_equipment').select('knife_item_id, cookware_item_id, tool_item_id, appliance_item_id').eq('viewer_id', user.id).single(),
+    supabase.from('player_equipment').select('knife_item_id, cookware_item_id, tool_item_id, appliance_item_id, apron_item_id, seasonal_item_id').eq('viewer_id', user.id).single(),
     supabase.from('quest_progress').select('quest_date').eq('viewer_id', user.id).order('quest_date', { ascending: false }).limit(30),
   ])
 
@@ -82,10 +82,14 @@ export default async function CharacterPage() {
       cookware_item_id:   equipmentRow.cookware_item_id,
       tool_item_id:       equipmentRow.tool_item_id,
       appliance_item_id:  equipmentRow.appliance_item_id,
+      apron_item_id:      equipmentRow.apron_item_id,
+      seasonal_item_id:   equipmentRow.seasonal_item_id,
       knife:     equipmentRow.knife_item_id     ? itemsMap[equipmentRow.knife_item_id]     as Item : null,
       cookware:  equipmentRow.cookware_item_id  ? itemsMap[equipmentRow.cookware_item_id]  as Item : null,
       tool:      equipmentRow.tool_item_id      ? itemsMap[equipmentRow.tool_item_id]      as Item : null,
       appliance: equipmentRow.appliance_item_id ? itemsMap[equipmentRow.appliance_item_id] as Item : null,
+      apron:     equipmentRow.apron_item_id     ? itemsMap[equipmentRow.apron_item_id]     as Item : null,
+      seasonal:  equipmentRow.seasonal_item_id  ? itemsMap[equipmentRow.seasonal_item_id]  as Item : null,
     }
   }
 

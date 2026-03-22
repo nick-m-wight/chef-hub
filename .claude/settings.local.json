@@ -40,7 +40,13 @@
       "Bash(npx tsc:*)",
       "Bash(find /c/dev/chef-hub -name *booking* -type f)",
       "Bash(xargs grep:*)",
-      "Bash(grep -v \"^$\")"
+      "Bash(grep -v \"^$\")",
+      "Bash(ls \"C:\\\\dev\\\\chef-hub\\\\app\\\\\\(chef\\)\\\\studio\\\\connect\")",
+      "Bash(grep -l \"TODO\\\\|STUB\\\\|NOT IMPLEMENTED\" /c/dev/chef-hub/app/\\\\\\(public\\\\\\)/shop/page.tsx /c/dev/chef-hub/app/\\\\\\(public\\\\\\)/chef/[slug]/shop/page.tsx)",
+      "Bash(npx supabase:*)",
+      "Bash(node:*)",
+      "Bash(npx playwright:*)",
+      "Bash(npm test:*)"
     ]
   }
 }

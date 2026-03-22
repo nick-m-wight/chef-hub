@@ -20,6 +20,8 @@ const SLOT_KEY: Record<ItemCategory, keyof Equipment> = {
   cookware:  'cookware_item_id',
   tool:      'tool_item_id',
   appliance: 'appliance_item_id',
+  apron:     'apron_item_id',
+  seasonal:  'seasonal_item_id',
 }
 
 export function ItemGrid({

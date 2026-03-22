@@ -2,7 +2,7 @@
 // ALL css_value strings that can be stored in DB must be listed in CSS_VALUES
 // so Tailwind JIT includes them in the build output.
 
-export type ItemCategory = 'knife' | 'cookware' | 'tool' | 'appliance'
+export type ItemCategory = 'knife' | 'cookware' | 'tool' | 'appliance' | 'apron' | 'seasonal'
 export type ItemRarity = 'common' | 'uncommon' | 'rare' | 'legendary'
 
 export interface Item {
@@ -31,10 +31,14 @@ export interface Equipment {
   cookware_item_id:   string | null
   tool_item_id:       string | null
   appliance_item_id:  string | null
+  apron_item_id:      string | null
+  seasonal_item_id:   string | null
   knife?:     Item | null
   cookware?:  Item | null
   tool?:      Item | null
   appliance?: Item | null
+  apron?:     Item | null
+  seasonal?:  Item | null
 }
 
 export const CATEGORY_COLOR: Record<ItemCategory, string> = {
@@ -42,6 +46,8 @@ export const CATEGORY_COLOR: Record<ItemCategory, string> = {
   cookware:  'text-amber',
   tool:      'text-green',
   appliance: 'text-sky',
+  apron:     'text-sky',
+  seasonal:  'text-gold',
 }
 
 export const CATEGORY_LABEL: Record<ItemCategory, string> = {
@@ -49,6 +55,8 @@ export const CATEGORY_LABEL: Record<ItemCategory, string> = {
   cookware:  'Cookware',
   tool:      'Tool',
   appliance: 'Appliance',
+  apron:     'Apron',
+  seasonal:  'Seasonal',
 }
 
 export const RARITY_COLOR: Record<ItemRarity, string> = {
@@ -86,4 +94,10 @@ export const CSS_VALUES = [
   'bg-sky/20 border-sky/40 text-sky',
   // Legendary (shared)
   'bg-gold/10 border-gold/30 text-gold',
+  // Apron
+  'bg-sky/10 border-sky/25 text-sky',
+  'bg-sky/15 border-sky/35 text-sky',
+  'bg-sky/20 border-sky/40 text-sky',
+  // Seasonal
+  'bg-gold/15 border-gold/35 text-gold',
 ] as const

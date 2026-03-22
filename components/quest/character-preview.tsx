@@ -5,6 +5,7 @@ import type { Equipment, ItemCategory } from '@/lib/quest/items'
 import { CATEGORY_LABEL } from '@/lib/quest/items'
 import type { Profile } from '@/types/database'
 import { xpToLevel } from '@/lib/quest/unlock-check'
+import { CharacterCanvas } from '@/components/quest/character-art/CharacterCanvas'
 
 interface CharacterPreviewProps {
   profile: Pick<Profile, 'display_name' | 'username' | 'avatar_url'>
@@ -12,13 +13,15 @@ interface CharacterPreviewProps {
   totalXp: number
 }
 
-const SLOT_ORDER: ItemCategory[] = ['knife', 'cookware', 'tool', 'appliance']
+const SLOT_ORDER: ItemCategory[] = ['knife', 'cookware', 'tool', 'appliance', 'apron', 'seasonal']
 
 const SLOT_EMPTY_ICON: Record<ItemCategory, string> = {
   knife:     '🔪',
   cookware:  '🍳',
   tool:      '🥄',
   appliance: '⚙️',
+  apron:     '🥼',
+  seasonal:  '✨',
 }
 
 export function CharacterPreview({ profile, equipment, totalXp }: CharacterPreviewProps) {
@@ -27,6 +30,18 @@ export function CharacterPreview({ profile, equipment, totalXp }: CharacterPrevi
 
   return (
     <div className="flex flex-col items-center gap-3">
+
+      {/* Character art */}
+      <CharacterCanvas
+        size="md"
+        apronSlug={equipment?.apron_item_id ?? null}
+        knifeSlug={equipment?.knife_item_id ?? null}
+        cookwareSlug={equipment?.cookware_item_id ?? null}
+        toolSlug={equipment?.tool_item_id ?? null}
+        applianceSlug={equipment?.appliance_item_id ?? null}
+        seasonalSlug={equipment?.seasonal_item_id ?? null}
+        className="drop-shadow-lg"
+      />
 
       {/* Name + level card */}
       <div className="w-52 bg-panel border border-raised rounded-xl p-4 flex items-center gap-3">

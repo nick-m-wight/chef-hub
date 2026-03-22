@@ -47,7 +47,7 @@ const navSections: NavSection[] = [
     items: [
       { label: 'Merch', href: '/studio/merch', icon: ShoppingBag },
       { label: 'Classes', href: '/studio/classes', icon: Users },
-      { label: 'Recipes', href: '/studio/recipes', icon: BookOpen },
+      { label: 'Provisions', href: '/studio/recipes', icon: BookOpen },
     ],
   },
   {

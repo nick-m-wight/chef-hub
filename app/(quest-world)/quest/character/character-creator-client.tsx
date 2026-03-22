@@ -22,6 +22,8 @@ const TABS: { key: ItemCategory; label: string; icon: string }[] = [
   { key: 'cookware',  label: 'Cookware',   icon: '🍳' },
   { key: 'tool',      label: 'Tools',      icon: '🥄' },
   { key: 'appliance', label: 'Appliances', icon: '⚙️' },
+  { key: 'apron',     label: 'Aprons',     icon: '🥼' },
+  { key: 'seasonal',  label: 'Seasonal',   icon: '✨' },
 ]
 
 const SLOT_ID_KEY: Record<ItemCategory, keyof Equipment> = {
@@ -29,6 +31,8 @@ const SLOT_ID_KEY: Record<ItemCategory, keyof Equipment> = {
   cookware:  'cookware_item_id',
   tool:      'tool_item_id',
   appliance: 'appliance_item_id',
+  apron:     'apron_item_id',
+  seasonal:  'seasonal_item_id',
 }
 
 export function CharacterCreatorClient({
@@ -50,7 +54,7 @@ export function CharacterCreatorClient({
   const equip = useCallback((item: Item) => {
     const slotId = SLOT_ID_KEY[item.category]
     setEquipment(prev => ({
-      ...(prev ?? { knife_item_id: null, cookware_item_id: null, tool_item_id: null, appliance_item_id: null }),
+      ...(prev ?? { knife_item_id: null, cookware_item_id: null, tool_item_id: null, appliance_item_id: null, apron_item_id: null, seasonal_item_id: null }),
       [slotId]: item.id,
       [item.category]: item,
     }))
@@ -77,6 +81,8 @@ export function CharacterCreatorClient({
           cookware_item_id:   equipment?.cookware_item_id   ?? null,
           tool_item_id:       equipment?.tool_item_id       ?? null,
           appliance_item_id:  equipment?.appliance_item_id  ?? null,
+          apron_item_id:      equipment?.apron_item_id      ?? null,
+          seasonal_item_id:   equipment?.seasonal_item_id   ?? null,
         }),
       })
       setSaved(true)

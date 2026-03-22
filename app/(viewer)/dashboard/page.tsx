@@ -25,6 +25,9 @@ type PlatformSubRow = {
 };
 
 export default async function ViewerDashboard() {
+  // Quest world is the primary viewer landing page
+  redirect("/quest");
+
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
 

@@ -75,29 +75,36 @@ export function ShopClient({ featured, fresh, partners, brands, isAuthed }: Shop
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <div className="relative overflow-hidden bg-deep border-b border-raised">
-        <div className="absolute inset-0 bg-gradient-to-br from-amber/[0.04] via-transparent to-signal/[0.04] pointer-events-none" />
-        <div className="container mx-auto px-4 py-12 max-w-6xl relative">
+      <div className="relative overflow-hidden bg-gradient-to-b from-deep to-bg border-b border-quest-gold/15">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(201,168,76,0.06)_0%,transparent_60%)] pointer-events-none" />
+        <div className="container mx-auto px-4 py-14 max-w-6xl relative">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-mono text-signal uppercase tracking-widest mb-2">ChefHub</p>
+              <p className="font-mono text-xs text-quest-gold tracking-widest uppercase mb-3">
+                🏺 &nbsp;The Market
+              </p>
               <h1 className="text-4xl md:text-5xl font-serif font-bold text-ice leading-tight">
-                The Shop
+                The Market
               </h1>
-              <p className="text-mid mt-2 text-sm max-w-md">
+              <p className="text-mid mt-2 text-base max-w-md font-sans">
                 Chef-curated gear, pantry essentials, and the products that actually live in professional kitchens.
               </p>
+              <div className="mt-5 flex items-center gap-4">
+                <div className="h-px w-12 bg-gradient-to-r from-transparent to-quest-gold/40" />
+                <span className="font-mono text-xs text-quest-gold/50 tracking-widest">THE HEARTH</span>
+                <div className="h-px w-12 bg-gradient-to-l from-transparent to-quest-gold/40" />
+              </div>
             </div>
 
             {/* Cart button */}
             <button
               onClick={() => setCartOpen(true)}
-              className="relative flex items-center gap-2 px-4 py-2 bg-panel border border-raised rounded-xl text-ice hover:border-slate transition-colors"
+              className="relative flex items-center gap-2 px-4 py-2.5 bg-quest-panel border border-quest-gold/25 rounded-xl text-ice hover:border-quest-gold/50 transition-colors"
             >
-              <ShoppingBag className="w-4 h-4" />
-              <span className="text-sm font-sans">Cart</span>
+              <ShoppingBag className="w-4 h-4 text-quest-gold" />
+              <span className="text-sm font-sans">Satchel</span>
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 flex items-center justify-center rounded-full bg-signal text-white text-[10px] font-mono">
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 flex items-center justify-center rounded-full bg-quest-gold text-quest-panel text-[10px] font-mono font-bold">
                   {cartCount}
                 </span>
               )}
@@ -115,11 +122,7 @@ export function ShopClient({ featured, fresh, partners, brands, isAuthed }: Shop
         {/* Fresh Drops strip */}
         {!hasFilters && filteredFresh.length > 0 && (
           <section>
-            <div className="flex items-center gap-2 mb-6">
-              <Sparkles className="w-4 h-4 text-signal" />
-              <h2 className="text-lg font-serif font-bold text-ice">Fresh Drops</h2>
-              <span className="text-xs font-mono text-muted ml-1">New in the last 14 days</span>
-            </div>
+            <MarketSectionHeader icon={<Sparkles className="w-4 h-4" />} label="Fresh Arrivals" sub="New in the last 14 days" />
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {filteredFresh.map((item) => (
                 <ProductCard key={item.id} item={item} onAddToCart={addToCart} />
@@ -131,15 +134,12 @@ export function ShopClient({ featured, fresh, partners, brands, isAuthed }: Shop
         {/* Chef bestsellers */}
         {filteredFeatured.length > 0 && (
           <section>
-            <div className="flex items-center gap-2 mb-6">
-              <Flame className="w-4 h-4 text-amber" />
-              <h2 className="text-lg font-serif font-bold text-ice">
-                {hasFilters ? "Chef Merch" : "Chef Bestsellers"}
-              </h2>
-              {!hasFilters && (
-                <span className="text-xs font-mono text-muted ml-1">Top product per chef</span>
-              )}
-            </div>
+            <MarketSectionHeader
+              icon={<Flame className="w-4 h-4" />}
+              label={hasFilters ? "Chef Merch" : "Chef Bestsellers"}
+              sub={hasFilters ? "From the guild" : "Top product per chef"}
+              warm
+            />
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {filteredFeatured.map((item) => (
                 <ProductCard key={item.id} item={item} onAddToCart={addToCart} />
@@ -151,11 +151,7 @@ export function ShopClient({ featured, fresh, partners, brands, isAuthed }: Shop
         {/* Partner listings */}
         {filteredPartners.length > 0 && (
           <section>
-            <div className="flex items-center gap-2 mb-6">
-              <ShoppingBag className="w-4 h-4 text-sky" />
-              <h2 className="text-lg font-serif font-bold text-ice">Partner Brands</h2>
-              <span className="text-xs font-mono text-muted ml-1">Curated by ChefHub</span>
-            </div>
+            <MarketSectionHeader icon={<ShoppingBag className="w-4 h-4" />} label="Curated Provisions" sub="Partner brands, trusted by chefs" />
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {filteredPartners.map((item) => (
                 <ProductCard key={item.id} item={item} />
@@ -167,12 +163,12 @@ export function ShopClient({ featured, fresh, partners, brands, isAuthed }: Shop
         {/* Empty state */}
         {filteredFeatured.length === 0 && filteredPartners.length === 0 && filteredFresh.length === 0 && (
           <div className="flex flex-col items-center justify-center py-32 text-center">
-            <ShoppingBag className="w-12 h-12 text-muted mb-4" />
-            <p className="text-ice font-medium mb-1">Nothing here yet</p>
-            <p className="text-mid text-sm max-w-xs">
+            <div className="text-5xl mb-4 opacity-30">🏺</div>
+            <p className="text-ice font-sans text-lg font-medium mb-2">The market stalls are empty</p>
+            <p className="text-mid font-sans text-base max-w-xs">
               {hasFilters
-                ? 'No products match your current filters.'
-                : 'The shop opens when chefs start listing products.'}
+                ? 'No provisions match your current filters.'
+                : 'The market opens when chefs start listing products.'}
             </p>
           </div>
         )}
@@ -187,6 +183,35 @@ export function ShopClient({ featured, fresh, partners, brands, isAuthed }: Shop
         onUpdateQty={updateQty}
         onClear={() => setCartItems([])}
       />
+    </div>
+  )
+}
+
+function MarketSectionHeader({
+  icon,
+  label,
+  sub,
+  warm,
+}: {
+  icon: React.ReactNode
+  label: string
+  sub: string
+  warm?: boolean
+}) {
+  return (
+    <div className="flex items-center gap-3 mb-8">
+      <div className={`w-8 h-8 rounded-lg flex items-center justify-center
+        ${warm
+          ? 'bg-amber/10 border border-amber/25 text-amber'
+          : 'bg-quest-gold/10 border border-quest-gold/25 text-quest-gold'
+        }`}>
+        {icon}
+      </div>
+      <div>
+        <h2 className="text-xl font-serif font-bold text-ice leading-none">{label}</h2>
+        <p className="font-mono text-xs text-mid mt-0.5">{sub}</p>
+      </div>
+      <div className="flex-1 h-px bg-gradient-to-r from-quest-gold/20 to-transparent ml-2" />
     </div>
   )
 }
