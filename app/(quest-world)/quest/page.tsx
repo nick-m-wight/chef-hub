@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth/utils'
 import { QuestWorldClient } from './quest-world-client'
 import { QuestOptIn } from '@/components/quest/QuestOptIn'
@@ -9,10 +9,12 @@ import type { Equipment, Item } from '@/lib/quest/items'
 export const metadata = { title: 'Quest — ChefHub' }
 
 export default async function QuestPage() {
-  const supabase = await createClient()
-
   // Use getCurrentUser so DEV_BYPASS_AUTH works the same as on every other page
   const currentUser = await getCurrentUser()
+  const isDevBypass = process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS_AUTH === 'true'
+  // In dev bypass there's no real Supabase session, so RLS blocks all user-scoped reads.
+  // Use admin client so follows/xp/equipment are actually readable.
+  const supabase = isDevBypass ? createAdminClient() : await createClient()
 
   const isDev = process.env.NODE_ENV === 'development'
   if (!currentUser && !isDev) redirect('/sign-in')
