@@ -44,6 +44,7 @@ export const mockViewer = {
     display_name: 'Dev Viewer',
     avatar_url: null,
     bio: null,
+    quest_opted_in: null,
     created_at: '2026-01-01T00:00:00Z',
   },
   chef: null,
@@ -59,6 +60,7 @@ export const mockChef = {
     display_name: 'Dev Chef',
     avatar_url: null,
     bio: null,
+    quest_opted_in: null,
     created_at: '2026-01-01T00:00:00Z',
   },
   chef: {

@@ -27,9 +27,9 @@ export async function GET() {
     // Get first weigh-in per viewer
     const { data: firstWeighIns } = await supabase
       .from('weigh_ins')
-      .select('viewer_id, weight_lbs, logged_date')
+      .select('viewer_id, weight_lbs')
       .in('viewer_id', viewerIds)
-      .order('logged_date', { ascending: true })
+      .order('created_at', { ascending: true })
 
     if (firstWeighIns) {
       // One record per viewer (earliest)

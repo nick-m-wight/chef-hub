@@ -13,7 +13,8 @@ export async function followChef(chefId: string): Promise<{ success: boolean }> 
       .from("follows")
       .upsert({ viewer_id: user.id, chef_id: chefId });
 
-    revalidatePath(`/chef`);
+    revalidatePath('/chef')
+    revalidatePath('/quest')
     return { success: true };
   } catch {
     return { success: false };
@@ -31,7 +32,8 @@ export async function unfollowChef(chefId: string): Promise<{ success: boolean }
       .eq("viewer_id", user.id)
       .eq("chef_id", chefId);
 
-    revalidatePath(`/chef`);
+    revalidatePath('/chef')
+    revalidatePath('/quest')
     return { success: true };
   } catch {
     return { success: false };

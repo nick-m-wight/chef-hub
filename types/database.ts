@@ -167,6 +167,13 @@ export type Database = {
           price_cents: number | null
           is_competition: boolean
           caloric_reviewed: boolean
+          calories_per_serving: number | null
+          protein_g_per_serving: number | null
+          fat_g_per_serving: number | null
+          sat_fat_g_per_serving: number | null
+          sugar_g_per_serving: number | null
+          fiber_g_per_serving: number | null
+          points_per_serving: number | null
           published_at: string | null
           created_at: string
         }
@@ -186,6 +193,13 @@ export type Database = {
           price_cents?: number | null
           is_competition?: boolean
           caloric_reviewed?: boolean
+          calories_per_serving?: number | null
+          protein_g_per_serving?: number | null
+          fat_g_per_serving?: number | null
+          sat_fat_g_per_serving?: number | null
+          sugar_g_per_serving?: number | null
+          fiber_g_per_serving?: number | null
+          points_per_serving?: number | null
           published_at?: string | null
           created_at?: string
         }
@@ -203,6 +217,13 @@ export type Database = {
           price_cents: number | null
           is_competition: boolean
           caloric_reviewed: boolean
+          calories_per_serving: number | null
+          protein_g_per_serving: number | null
+          fat_g_per_serving: number | null
+          sat_fat_g_per_serving: number | null
+          sugar_g_per_serving: number | null
+          fiber_g_per_serving: number | null
+          points_per_serving: number | null
           published_at: string | null
         }>
         Relationships: []
@@ -1040,6 +1061,134 @@ export type Database = {
           updated_at?: string
         }
         Update: Partial<Omit<Database['public']['Tables']['player_equipment']['Insert'], 'viewer_id'>>
+        Relationships: []
+      }
+      user_health_profiles: {
+        Row: {
+          id: string
+          viewer_id: string
+          current_weight_lbs: number
+          goal_weight_lbs: number | null
+          daily_points_budget: number
+          is_challenge_participant: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          current_weight_lbs: number
+          goal_weight_lbs?: number | null
+          daily_points_budget?: number
+          is_challenge_participant?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: Partial<{
+          current_weight_lbs: number
+          goal_weight_lbs: number | null
+          daily_points_budget: number
+          is_challenge_participant: boolean
+          updated_at: string
+        }>
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          id: string
+          viewer_id: string
+          total_cents: number
+          stripe_payment_intent_id: string | null
+          status: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          total_cents: number
+          stripe_payment_intent_id?: string | null
+          status?: string
+          created_at?: string
+        }
+        Update: Partial<{
+          stripe_payment_intent_id: string | null
+          status: string
+        }>
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          id: string
+          order_id: string
+          merch_id: string
+          chef_id: string
+          qty: number
+          unit_price_cents: number
+          stripe_transfer_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          order_id: string
+          merch_id: string
+          chef_id: string
+          qty: number
+          unit_price_cents: number
+          stripe_transfer_id?: string | null
+          created_at?: string
+        }
+        Update: Partial<{ stripe_transfer_id: string | null }>
+        Relationships: []
+      }
+      food_logs: {
+        Row: {
+          id: string
+          viewer_id: string
+          logged_date: string
+          meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack'
+          food_name: string | null
+          recipe_id: string | null
+          usda_fdc_id: string | null
+          servings: number
+          calories: number | null
+          protein_g: number | null
+          fat_g: number | null
+          sat_fat_g: number | null
+          sugar_g: number | null
+          fiber_g: number | null
+          points: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          viewer_id: string
+          logged_date: string
+          meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack'
+          food_name?: string | null
+          recipe_id?: string | null
+          usda_fdc_id?: string | null
+          servings?: number
+          calories?: number | null
+          protein_g?: number | null
+          fat_g?: number | null
+          sat_fat_g?: number | null
+          sugar_g?: number | null
+          fiber_g?: number | null
+          points: number
+          created_at?: string
+        }
+        Update: Partial<{
+          meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack'
+          food_name: string
+          servings: number
+          calories: number | null
+          protein_g: number | null
+          fat_g: number | null
+          sat_fat_g: number | null
+          sugar_g: number | null
+          fiber_g: number | null
+          points: number
+        }>
         Relationships: []
       }
     }

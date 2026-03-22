@@ -27,7 +27,7 @@ const chefUpdateSchema = z.object({
   is_verified: z.coerce.boolean().optional(),
   servsafe_verified: z.coerce.boolean().optional(),
   background_check_status: z.enum(["pending", "clear", "consider", "suspended"]).optional(),
-  restream_add_on: z.string().nullable().optional(),
+  restream_add_on: z.enum(['starter', 'pro', 'max']).nullable().optional(),
 });
 
 export async function updateChef(chefId: string, formData: FormData) {

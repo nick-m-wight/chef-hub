@@ -49,10 +49,10 @@ function xpProgressPct(xp: number, level: number): number {
   return Math.min(100, Math.round(((xp - floor) / (ceil - floor)) * 100))
 }
 
-const SLOT_ORDER: ItemCategory[] = ['knife', 'cookware', 'tool', 'appliance']
+const SLOT_ORDER: ItemCategory[] = ['knife', 'cookware', 'tool', 'appliance', 'apron', 'seasonal']
 
 const SLOT_EMPTY: Record<ItemCategory, string> = {
-  knife: '🔪', cookware: '🍳', tool: '🥄', appliance: '⚙️',
+  knife: '🔪', cookware: '🍳', tool: '🥄', appliance: '⚙️', apron: '👕', seasonal: '✨',
 }
 
 export function PlayerHud({ profile, platformXp, level, equipment }: PlayerHudProps) {

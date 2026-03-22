@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ChefHat, Users, ShoppingBag, ChevronLeft } from "lucide-react";
+import { LayoutDashboard, ChefHat, Users, ShoppingBag, ChevronLeft, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -10,6 +10,7 @@ const NAV = [
   { label: "Chefs",     href: "/admin/chefs",            icon: ChefHat },
   { label: "Viewers",   href: "/admin/viewers",          icon: Users },
   { label: "Listings",  href: "/admin/listings",         icon: ShoppingBag },
+  { label: "Controls",  href: "/admin/controls",         icon: SlidersHorizontal },
 ];
 
 export function AdminSidebar() {

@@ -51,7 +51,7 @@ export async function POST(req: Request) {
       let remaining = targetXp
       while (remaining > 0) {
         const chunk = Math.min(remaining, MAX_PER_ROW)
-        rows.push({ viewer_id: viewerId, xp_type: 'platform', chef_id: null, amount: chunk, source: 'dev_panel' })
+        rows.push({ viewer_id: viewerId, xp_type: 'platform' as const, chef_id: null, amount: chunk, source: 'dev_panel' })
         remaining -= chunk
       }
       const { error } = await admin.from('xp_ledger').insert(rows)

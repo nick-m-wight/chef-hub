@@ -223,10 +223,10 @@ export default function AboutPage() {
             {[
               { label: "Tips", pct: "88%" },
               { label: "Channel subs", pct: "70%" },
+              { label: "Merch", pct: "85%" },
               { label: "Bookings", pct: "80–85%" },
               { label: "Popup tickets", pct: "92–94%" },
-              { label: "Classes", pct: "70%" },
-              { label: "Content unlocks", pct: "70%" },
+              { label: "Classes", pct: "88–92%" },
             ].map(({ label, pct }) => (
               <div
                 key={label}

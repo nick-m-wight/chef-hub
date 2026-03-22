@@ -46,7 +46,7 @@ export default async function QuestPage() {
   if (user) {
     const { data } = await supabase
       .from('profiles')
-      .select('id, role, username, display_name, avatar_url, bio, created_at')
+      .select('id, role, username, display_name, avatar_url, bio, quest_opted_in, created_at')
       .eq('id', user.id)
       .single()
     if (!data && !isDev) redirect('/sign-in')

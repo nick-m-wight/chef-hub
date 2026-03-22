@@ -39,13 +39,13 @@ export default async function ViewerDashboard() {
       .select("status, price_cents, current_period_end")
       .eq("viewer_id", user.id)
       .eq("status", "active")
-      .maybeSingle() as Promise<{ data: PlatformSubRow | null }>,
+      .maybeSingle() as unknown as Promise<{ data: PlatformSubRow | null }>,
     supabase
       .from("channel_subscriptions")
       .select("status, price_cents, current_period_end, chef_id, chef:chefs(slug, profile:profiles!chefs_id_fkey(display_name, username, avatar_url))")
       .eq("viewer_id", user.id)
       .eq("status", "active")
-      .order("current_period_end", { ascending: true }) as Promise<{ data: ChannelSubRow[] | null }>,
+      .order("current_period_end", { ascending: true }) as unknown as Promise<{ data: ChannelSubRow[] | null }>,
     adminClient
       .from("user_health_profiles")
       .select("daily_points_budget, current_weight_lbs, goal_weight_lbs")
