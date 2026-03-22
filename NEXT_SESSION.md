@@ -6,26 +6,48 @@ schema, security rules, and conventions. Read CLAUDE.md first, then execute thes
 
 ---
 
-## Summary of what changed last session
+## What's been built (do not rebuild)
 
-1. **Merch fee corrected to 15%** — was 30%, now 15%. Chef keeps 85%. Use `Math.round(price_cents * 0.85)` in all Stripe `transfer_data.amount` for merch. Do NOT use 30% anywhere.
-2. **Merch store designed** — new `/shop` public route. Full spec in research folder.
-3. **Partner listing import** — lives in Studio → Merch only. Never on public `/shop`.
-4. **Business Control Panel designed** — new `/admin/controls` route. UI only, no DB persistence yet. Full interactive reference in research folder.
-5. **New DB tables** — `partner_listings`, `partner_clicks`. Two new columns on `merch`.
+### Quest World — COMPLETE ✅
+- `/quest` — fullscreen 3-column RPG layout: Guild Hall / World Map / Quest Log
+- `/quest/character` — Equipment Rack with 4-tab item grid (Knives/Cookware/Tools/Appliances)
+- 20 XP-unlockable cooking items seeded in DB (common → legendary)
+- Real cooking skill quests replace passive quests (dice onion, sear protein, build pan sauce, etc.)
+- Chef-tagged quests drive `chef_engagement_events` → `chef_visibility_scores`
+- Guild Hall shows followed chefs sorted by viewer engagement, trending bar from visibility score
+- Player HUD strip shows equipped item icons
+- XP toasts on quest completion
+- `GameNav` shared site nav — Kitchen link, active state per page
+- DB: `items`, `player_inventory`, `player_equipment`, `chef_engagement_events`, `chef_visibility_scores`
+- DB: `quest_progress`, `xp_ledger`, `daily_quests` (with `quest_type`, `chef_id`, `technique_item_slug`)
+- All API routes: `/api/quest/complete`, `/api/quest/daily`, `/api/quest/progress`,
+  `/api/quest/equipment`, `/api/quest/inventory`, `/api/quest/items`, `/api/quest/unlock-check`
+
+### Merch Store — COMPLETE ✅
+- `/shop` public page with product grid, filter bar, cart drawer
+- `partner_listings` and `partner_clicks` tables (pending DB migration — see Task 1 below)
+- Studio merch import modal (`import-listing.tsx`)
 
 ---
 
-## Task 1 — Database migrations
+## ⚠️ CORE PRINCIPLE — Security first, always
 
-Run in Supabase SQL editor before writing any application code.
+Quest XP is server-validated. Never trust client for XP amounts.
+RLS on every table. Service role key in API routes only, never client-side.
+15% merch fee — use `Math.round(price_cents * 0.85)` in all Stripe transfer_data.
+
+---
+
+## Remaining Tasks
+
+### Task 1 — Partner listing DB migrations (run in Supabase SQL editor)
+
+These tables have NOT been migrated yet:
 
 ```sql
--- Add to merch table
 ALTER TABLE merch ADD COLUMN IF NOT EXISTS tag_label text;
 ALTER TABLE merch ADD COLUMN IF NOT EXISTS is_featured boolean NOT NULL DEFAULT false;
 
--- Partner listings (curated external brand products — imported via Studio, not public store)
 CREATE TABLE IF NOT EXISTS partner_listings (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   imported_by     uuid REFERENCES profiles(id) NOT NULL,
@@ -55,7 +77,6 @@ CREATE TABLE IF NOT EXISTS partner_clicks (
   clicked_at  timestamptz NOT NULL DEFAULT now()
 );
 
--- RLS
 ALTER TABLE partner_listings ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Active listings public" ON partner_listings FOR SELECT USING (status = 'active');
 CREATE POLICY "Admins manage all" ON partner_listings FOR ALL USING (
@@ -69,129 +90,48 @@ CREATE POLICY "Admins read clicks" ON partner_clicks FOR SELECT USING (
   EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
 ```
 
----
-
-## Task 2 — Update `types/database.ts`
-
-Add `partner_listings` and `partner_clicks` tables to the Database type.
-Add `tag_label: string | null` and `is_featured: boolean` to the `merch` Row type.
-
----
-
-## Task 3 — Public merch store `/shop`
+### Task 2 — Public merch store `/shop`
 
 Visual reference: `C:\Users\wight\Desktop\mcp\chefhub\files\research\chefhub_merch_store.html`
-Full spec: `C:\Users\wight\Desktop\mcp\chefhub\files\research\merch_store_spec.md`
 
-### New files:
-- `app/api/shop/route.ts` — GET merged product list (merch + partner_listings)
+Files needed:
+- `app/api/shop/route.ts` — GET paginated merged product list (chef merch + active partner listings)
 - `app/api/shop/click/[id]/route.ts` — POST click tracking (anon ok)
 - `components/shop/product-card.tsx` — unified card for chef merch + partner listings
 - `components/shop/shop-filter-bar.tsx` — source + category + sort filters
-- `components/shop/cart-drawer.tsx` — slide-in cart, chef merch only, Stripe 85/15 split
-- `components/shop/click-tracker.tsx` — fires click POST on external link clicks
-- `app/(public)/shop/page.tsx` — viewer-facing store (NO import UI on this page)
-- `app/(public)/shop/loading.tsx` — skeleton grid
+- `components/shop/cart-drawer.tsx` — chef merch only, Stripe 85/15 split
+- `app/(public)/shop/page.tsx` — viewer-facing only, no import UI
+- `app/(public)/shop/loading.tsx`
 
-### Product card action logic:
-- Chef POD merch (fulfillment='printful', no external_url) → `+` add to cart → Stripe
-- Chef external merch (external_url set) → `↗` open URL, log click
-- Partner listing → `↗` open product_url, log click to partner_clicks
+SSRF allowlist (server-side only): amazon.com, shopify.com, myshopify.com, etsy.com,
+williams-sonoma.com, madeincookware.com, hedleyandbennett.com, allclad.com, staub-online.com,
+wusthof.com, global-knife.com, brightlandolive.com, diasporaco.com, burlapandbarrel.com, instantpot.com.
+Block private IPs: 10.x, 172.16–31.x, 192.168.x, 127.0.0.1, 169.254.x.
 
-### Stripe transfer for merch checkout:
-```typescript
-transfer_data: {
-  destination: chef.stripe_account_id,
-  amount: Math.round(price_cents * 0.85),  // chef keeps 85%
-}
-```
+### Task 3 — Studio Merch import
 
-### SSRF protection — validate partner listing URLs server-side:
-```typescript
-const ALLOWED_DOMAINS = [
-  'amazon.com','amazon.co.uk','amazon.ca','shopify.com','myshopify.com',
-  'etsy.com','williams-sonoma.com','madeincookware.com','hedleyandbennett.com',
-  'allclad.com','staub-online.com','wusthof.com','global-knife.com',
-  'brightlandolive.com','diasporaco.com','burlapandbarrel.com','instantpot.com',
-]
-// Also block private IPs: 10.x, 172.16-31.x, 192.168.x, 127.0.0.1, 169.254.x
-```
+- `components/studio/import-listing.tsx` — URL + CSV import modal (Studio only, never public)
+- `app/api/studio/import-listing/url/route.ts` — chef/admin only
+- `app/api/studio/import-listing/csv/route.ts` — admin only
+- Update `app/(chef)/studio/merch/page.tsx` — add import button + partner listings section
 
-### Add `/shop` to public header nav (after "About").
-
----
-
-## Task 4 — Update Studio Merch page
-
-### New files:
-- `components/studio/import-listing.tsx` — modal with URL tab + CSV tab
-- `app/api/studio/import-listing/url/route.ts` — POST, requires role IN ('chef','admin')
-- `app/api/studio/import-listing/csv/route.ts` — POST, requires role = 'admin'
-
-### Update `app/(chef)/studio/merch/page.tsx`:
-Add "Import a partner listing" button to page header.
-Add second section below existing merch grid: partner listings imported by this chef,
-with status badges (pending_review = amber, active = green, archived = grey).
-
----
-
-## Task 5 — Business Control Panel `/admin/controls`
+### Task 4 — Business Control Panel `/admin/controls`
 
 Visual reference: `C:\Users\wight\Desktop\mcp\chefhub\files\research\chefhub_control_panel.html`
-Open this file in a browser to see the exact design. Re-implement using Tailwind + app tokens.
 
-### New files:
-- `app/(admin)/layout.tsx` — calls `await requireRole('admin')`, renders children
-- `app/(admin)/dashboard/page.tsx` — stub: "Admin dashboard coming soon"
-- `app/(admin)/controls/page.tsx` — renders `<BusinessControlPanel />`
-- `components/admin/business-control-panel.tsx` — full client component
+UI only for now — no DB persistence yet.
+Base projections: BASE_CHEFS=[80,300,750,1500,3000], BASE_VIEWERS=[5000,25000,80000,200000,450000]
 
-### BusinessControlPanel is a 'use client' component with 7 sidebar sections:
+### Task 5 — Fix About page earnings grid
 
-1. **Fee Schedule** — fee inputs for merch (15%), tips (12%), channel subs (30%), bookings (15-20%), classes (8-12%), popup tickets (6-8%), kit fee ($5.99), kit royalty ($0.90), delivery referral ranges. Each shows derived math (e.g. "Chef keeps 85% of $40 = $32.54").
-
-2. **Pricing** — Premium subscription prices ($9/$13), chef channel sub range ($5-$9), Restream add-on tiers ($49/$69/$129), Restream wholesale cost ($199 — shows break-even calc), smart scale retail ($129) + landed cost ($75 — shows margin), booking floor ($150), popup floor ($25), max tip ($500).
-
-3. **Payouts** — standard hold period (7 days), booking hold (3 days), post-event buffer (3 days), minimum payout ($50), MFA required above ($500).
-
-4. **Challenge** — weight floor (80 lbs), max weekly loss flag (3 lbs), top % review (1%), days active before eligible (30), min recipes posted (3), passive liveness cost ($0.20), active liveness cost ($0.35).
-
-5. **Onboarding** — toggles for: background check, identity verify, food safety cert, liability insurance COI, Stripe Connect required. COI minimums: per-occurrence ($1M), aggregate ($2M). COI reminder (60 days).
-
-6. **Feature Flags** — live features: streaming, VOD, shop, bookings, popups. Beta: Transformation Challenge (off), smart scale sales (off), Restream add-on (off), cook-along kits (off), partner imports (off), AI recipe parsing (on). Change log at bottom.
-
-7. **Projections** — interactive sliders: chefs (20-500), viewers (500-50000), channel sub % (10-50), tip % (0-30), booking % (5-30). Two Chart.js charts (grouped bar + stacked bar). Year cards × 5. Sensitivity grid × 6. Impact note vs base model.
-
-### Projections base data (from ChefHub_Financials_Final.xlsx — do not change):
-```typescript
-const BASE_CHEFS   = [80, 300, 750, 1500, 3000]
-const BASE_VIEWERS = [5000, 25000, 80000, 200000, 450000]
-// See chefhub_control_panel.html for full BASE object
-```
-
-### Save behavior (UI only for now):
-Track dirty state → show "Unsaved changes" badge → "Save changes" button clears dirty + shows toast.
-No database writes yet. Backend persistence comes in a future session.
-
-### Access: `requireRole('admin')` in layout.tsx redirects anyone who isn't role='admin'.
-Do NOT add admin controls link to public header or studio sidebar.
-
----
-
-## Task 6 — Fix About page
-
-`app/(public)/about/page.tsx` chef earnings grid needs updating:
-- Remove duplicate tip entry
-- Add "Merch 85%" to the grid
-- Updated array:
 ```typescript
 [
-  { label: "Tips", pct: "88%" },
-  { label: "Channel subs", pct: "70%" },
-  { label: "Merch", pct: "85%" },
-  { label: "Bookings", pct: "80–85%" },
+  { label: "Tips",          pct: "88%" },
+  { label: "Channel subs",  pct: "70%" },
+  { label: "Merch",         pct: "85%" },
+  { label: "Bookings",      pct: "80–85%" },
   { label: "Popup tickets", pct: "92–94%" },
-  { label: "Classes", pct: "88–92%" },
+  { label: "Classes",       pct: "88–92%" },
 ]
 ```
 
@@ -199,21 +139,34 @@ Do NOT add admin controls link to public header or studio sidebar.
 
 ## Build order
 
-1. DB migrations → 2. types/database.ts → 3. /api/shop routes → 4. shop components →
-5. /shop page + loading → 6. header nav update → 7. import-listing modal →
-8. import API routes → 9. studio/merch update → 10. admin layout + dashboard stub →
-11. business-control-panel component → 12. /admin/controls page → 13. about page fix
+1. Task 1 — Run partner listing DB migrations in Supabase
+2. Task 2 — `/shop` public merch store
+3. Task 3 — Studio merch import
+4. Task 4 — Admin control panel (UI only)
+5. Task 5 — About page earnings fix
+
+---
+
+## Brand naming (do not rename code)
+
+- Code stays as **ChefHub** until finalized
+- **Chef's Quest** — BLOCKED (iOS trademark conflict, NextGen Reality Pty. Ltd., since 2016)
+- **Provision** = confirmed section name for Recipes
+- **The Gathering Fire** = confirmed homepage name
 
 ---
 
 ## DO NOT
-- Use 30% for merch — it is 15%
-- Add import UI to the public /shop page
-- Expose pending_review or archived partner listings via /api/shop
-- Fetch URLs not on the SSRF allowlist without server-side validation
-- Wire control panel save to any database yet
+
+- Trust client for XP amounts — always validate server-side
+- Skip RLS on any quest or XP table
+- Use service role key in client-side code
+- Use 30% for merch — it is **15%**
+- Use "Chef's Quest" as any name — trademark conflict
+- Rename ChefHub in code until brand name is finalized
+- Add import UI to public `/shop`
+- Expose pending/archived partner listings via `/api/shop`
+- Fetch URLs outside SSRF allowlist without server-side validation
+- Implement in-game currency without legal review
+- Wire control panel to database yet
 - Show admin routes in public nav or studio sidebar
-
----
-
-*Delete this file after the session tasks are complete.*
