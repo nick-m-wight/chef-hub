@@ -1,7 +1,34 @@
 -- Dev-only seed: create a guest profile so the DevPanel can operate
 -- without a real auth session in development.
--- This row is safe to keep in production — it has no auth.users entry,
--- no stripe data, no personal info. RLS prevents any public access to it.
+-- Must insert into auth.users first to satisfy the profiles FK.
+
+INSERT INTO auth.users (
+  id,
+  aud,
+  role,
+  email,
+  encrypted_password,
+  created_at,
+  updated_at,
+  raw_app_meta_data,
+  raw_user_meta_data,
+  is_super_admin,
+  confirmed_at
+)
+VALUES (
+  '00000000-0000-0000-0000-000000000099',
+  'authenticated',
+  'authenticated',
+  'devguest@chefhub.local',
+  '',
+  now(),
+  now(),
+  '{"provider":"email","providers":["email"]}',
+  '{}',
+  false,
+  now()
+)
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO profiles (id, role, username, display_name, quest_opted_in)
 VALUES ('00000000-0000-0000-0000-000000000099', 'viewer', 'dev-guest', 'Dev Guest', true)
