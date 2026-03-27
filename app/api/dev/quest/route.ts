@@ -3,9 +3,6 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
-if (process.env.NODE_ENV === 'production') {
-  throw new Error('Dev quest route loaded in production — this should never happen')
-}
 
 // Seeded in 20260322000005_dev_seed.sql — used when no auth session exists
 const DEV_GUEST_ID = '00000000-0000-0000-0000-000000000099'

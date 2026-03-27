@@ -5,6 +5,118 @@ import { useState } from 'react'
 type SeedType = 'videos' | 'merch' | 'partner_listings' | 'recipes'
 type ClearType = SeedType | 'all'
 
+// ─── Recruitment dev section ──────────────────────────────────────────────────
+
+function RecruitmentSection() {
+  const [appId, setAppId] = useState('')
+  const [status, setStatus] = useState<Record<string, { ok: boolean; msg: string }>>({})
+
+  async function call(type: string, id?: string) {
+    const key = id ? `${type}_${id}` : type
+    setStatus(s => ({ ...s, [key]: { ok: true, msg: 'Loading…' } }))
+    try {
+      const res = await fetch('/api/dev/recruitment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, id }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Failed')
+      setStatus(s => ({ ...s, [key]: { ok: true, msg: data.message ?? 'Done' } }))
+    } catch (err) {
+      setStatus(s => ({ ...s, [key]: { ok: false, msg: err instanceof Error ? err.message : 'Error' } }))
+    }
+  }
+
+  const inputClass = "w-full h-8 px-2.5 bg-bg border border-raised rounded-lg text-xs text-ice placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-signal font-mono"
+  const labelClass = "block text-[10px] font-mono text-muted uppercase tracking-wider mb-1"
+
+  function Msg({ k }: { k: string }) {
+    const s = status[k]
+    if (!s) return null
+    return <span className={`text-xs font-mono ml-2 ${s.ok ? 'text-green' : 'text-red'}`}>{s.msg}</span>
+  }
+
+  return (
+    <div className="bg-panel border border-signal/20 rounded-xl p-4 space-y-4">
+      <p className="text-ice font-medium text-sm">Recruitment pipeline</p>
+      <p className="text-muted text-xs -mt-2">
+        Seed test applications and simulate external API webhooks. All scoring/calls/checks use dev stubs — no real API keys needed.
+      </p>
+
+      {/* Seed */}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => call('seed')}
+          className="px-3 py-1.5 bg-signal/10 text-signal border border-signal/30 rounded-lg text-xs font-sans hover:bg-signal/20 transition-colors"
+        >
+          + Seed 3 applicants
+        </button>
+        <Msg k="seed" />
+      </div>
+
+      {/* Per-application actions */}
+      <div className="space-y-2">
+        <label className={labelClass}>Application ID (from /admin/recruitment)</label>
+        <input
+          className={inputClass}
+          value={appId}
+          onChange={e => setAppId(e.target.value.trim())}
+          placeholder="uuid…"
+        />
+        <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => call('simulate_call_complete', appId)}
+              disabled={!appId}
+              className="px-3 py-1.5 bg-amber/10 text-amber border border-amber/30 rounded-lg text-xs font-sans hover:bg-amber/20 transition-colors disabled:opacity-40"
+            >
+              Simulate call → qualified
+            </button>
+            <Msg k={`simulate_call_complete_${appId}`} />
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => call('simulate_checkr_clear', appId)}
+              disabled={!appId}
+              className="px-3 py-1.5 bg-green/10 text-green border border-green/30 rounded-lg text-xs font-sans hover:bg-green/20 transition-colors disabled:opacity-40"
+            >
+              Simulate Checkr → clear
+            </button>
+            <Msg k={`simulate_checkr_clear_${appId}`} />
+          </div>
+        </div>
+        <p className="text-muted text-[10px] font-mono pt-1">
+          Scoring runs automatically on apply. Use Score button in /admin/recruitment/[id] to re-run dev score.
+        </p>
+      </div>
+
+      {/* Clear */}
+      <div className="flex items-center gap-3 pt-2 border-t border-raised">
+        <button
+          type="button"
+          onClick={() => call('clear')}
+          className="px-3 py-1.5 bg-red/10 text-red border border-red/30 rounded-lg text-xs font-sans hover:bg-red/20 transition-colors"
+        >
+          Clear all applications
+        </button>
+        <Msg k="clear" />
+      </div>
+
+      {/* Quick link */}
+      <a
+        href="/admin/recruitment"
+        className="inline-block px-3 py-1.5 bg-raised border border-raised rounded-lg text-xs text-mid hover:text-ice hover:border-slate transition-colors font-mono"
+      >
+        /admin/recruitment →
+      </a>
+    </div>
+  )
+}
+
 const CUISINE_OPTIONS = ['American','Italian','French','Thai','Japanese','Mexican','Indian','Mediterranean','Chinese','Korean']
 
 function CreateChefSection() {
@@ -286,6 +398,12 @@ export function DevPanel() {
               Clear all
             </button>
           </div>
+        </div>
+
+        {/* Recruitment */}
+        <div className="space-y-2">
+          <p className="text-xs font-mono text-muted uppercase tracking-wider">Recruitment</p>
+          <RecruitmentSection />
         </div>
 
         {/* Quick links */}

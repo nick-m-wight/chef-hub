@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
-if (process.env.NODE_ENV === 'production') {
-  throw new Error('Dev promote-chef route loaded in production — this should never happen')
-}
 
 export async function POST(req: NextRequest) {
   if (process.env.NODE_ENV === 'production') {

@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 
-if (process.env.NODE_ENV === 'production') {
-  throw new Error('Dev create-chef route loaded in production — this should never happen')
-}
 
 const Schema = z.object({
   display_name: z.string().min(1).max(80),

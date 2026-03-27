@@ -1191,6 +1191,102 @@ export type Database = {
         }>
         Relationships: []
       }
+      chef_applications: {
+        Row: {
+          id: string
+          full_name: string
+          email: string
+          location: string
+          cuisine_types: string[]
+          offers_streaming: boolean
+          offers_in_home: boolean
+          offers_popup: boolean
+          instagram_handle: string | null
+          tiktok_handle: string | null
+          youtube_handle: string | null
+          instagram_access_token: string | null
+          tiktok_access_token: string | null
+          youtube_access_token: string | null
+          social_stats: Json | null
+          fit_score: number | null
+          fit_score_breakdown: Json | null
+          bland_call_id: string | null
+          bland_call_status: 'pending' | 'completed' | 'no_answer' | 'failed' | null
+          bland_call_transcript: string | null
+          bland_call_outcome: 'qualified' | 'unqualified' | 'needs_review' | null
+          checkr_candidate_id: string | null
+          checkr_report_id: string | null
+          checkr_status: 'pending' | 'clear' | 'consider' | 'suspended' | 'dispute' | null
+          stage: 'discovered' | 'applied' | 'scored' | 'called' | 'checked' | 'approved' | 'declined'
+          decline_reason: string | null
+          reviewed_by: string | null
+          reviewed_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          full_name: string
+          email: string
+          location: string
+          cuisine_types: string[]
+          offers_streaming?: boolean
+          offers_in_home?: boolean
+          offers_popup?: boolean
+          instagram_handle?: string | null
+          tiktok_handle?: string | null
+          youtube_handle?: string | null
+          instagram_access_token?: string | null
+          tiktok_access_token?: string | null
+          youtube_access_token?: string | null
+          social_stats?: Json | null
+          fit_score?: number | null
+          fit_score_breakdown?: Json | null
+          bland_call_id?: string | null
+          bland_call_status?: 'pending' | 'completed' | 'no_answer' | 'failed' | null
+          bland_call_transcript?: string | null
+          bland_call_outcome?: 'qualified' | 'unqualified' | 'needs_review' | null
+          checkr_candidate_id?: string | null
+          checkr_report_id?: string | null
+          checkr_status?: 'pending' | 'clear' | 'consider' | 'suspended' | 'dispute' | null
+          stage?: 'discovered' | 'applied' | 'scored' | 'called' | 'checked' | 'approved' | 'declined'
+          decline_reason?: string | null
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: Partial<{
+          full_name: string
+          email: string
+          location: string
+          cuisine_types: string[]
+          offers_streaming: boolean
+          offers_in_home: boolean
+          offers_popup: boolean
+          instagram_handle: string | null
+          tiktok_handle: string | null
+          youtube_handle: string | null
+          instagram_access_token: string | null
+          tiktok_access_token: string | null
+          youtube_access_token: string | null
+          social_stats: Json | null
+          fit_score: number | null
+          fit_score_breakdown: Json | null
+          bland_call_id: string | null
+          bland_call_status: 'pending' | 'completed' | 'no_answer' | 'failed' | null
+          bland_call_transcript: string | null
+          bland_call_outcome: 'qualified' | 'unqualified' | 'needs_review' | null
+          checkr_candidate_id: string | null
+          checkr_report_id: string | null
+          checkr_status: 'pending' | 'clear' | 'consider' | 'suspended' | 'dispute' | null
+          stage: 'discovered' | 'applied' | 'scored' | 'called' | 'checked' | 'approved' | 'declined'
+          decline_reason: string | null
+          reviewed_by: string | null
+          reviewed_at: string | null
+        }>
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: { [_ in never]: never }
@@ -1232,6 +1328,7 @@ export type XpLedger = Tables<'xp_ledger'>
 export type DbItem = Tables<'items'>
 export type PlayerInventory = Tables<'player_inventory'>
 export type PlayerEquipment = Tables<'player_equipment'>
+export type ChefApplication = Tables<'chef_applications'>
 
 // Domain value types (stored as JSONB)
 export type Ingredient = { qty: string; unit: string; name: string }
