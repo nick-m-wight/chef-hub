@@ -1,15 +1,19 @@
-import { createClient } from "@/lib/supabase/server";
+export const dynamic = "force-dynamic";
+import { createAdminClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Viewers — Admin" };
 
 export default async function AdminViewersPage() {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
-  const { data: viewers } = await supabase
+  const { data: viewersRaw } = await supabase
     .from("profiles")
     .select("id, username, display_name, avatar_url, created_at")
-    .eq("role", "viewer")
-    .order("created_at", { ascending: false });
+    .eq("role", "viewer");
+
+  const viewers = (viewersRaw ?? []).sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
 
   return (
     <main className="p-8">

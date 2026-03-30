@@ -1,4 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
+export const dynamic = "force-dynamic";
+import { createAdminClient } from "@/lib/supabase/server";
 import { CheckCircle, Clock, Archive } from "lucide-react";
 
 export const metadata = { title: "Partner Listings — Admin" };
@@ -10,12 +11,15 @@ const STATUS_STYLE: Record<string, { label: string; icon: typeof Clock; color: s
 };
 
 export default async function AdminListingsPage() {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
-  const { data: listings } = await supabase
+  const { data: listingsRaw } = await supabase
     .from("partner_listings")
-    .select("id, title, brand, category, price_cents, status, click_count, imported_at, product_url")
-    .order("imported_at", { ascending: false });
+    .select("id, title, brand, category, price_cents, status, click_count, imported_at, product_url");
+
+  const listings = (listingsRaw ?? []).sort(
+    (a, b) => new Date(b.imported_at ?? 0).getTime() - new Date(a.imported_at ?? 0).getTime()
+  );
 
   return (
     <main className="p-8">

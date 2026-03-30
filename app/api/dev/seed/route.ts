@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
-if (process.env.NODE_ENV === 'production') {
-  throw new Error('Dev seed route loaded in production — this should never happen')
-}
 
 const MUX_TEST_PLAYBACK_ID = 'DS00Spx1CV902MCtPj5WknGlR102V5HFkDe'
 

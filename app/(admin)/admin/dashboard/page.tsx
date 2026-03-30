@@ -1,10 +1,11 @@
-import { createClient } from "@/lib/supabase/server";
+export const dynamic = "force-dynamic";
+import { createAdminClient } from "@/lib/supabase/server";
 import { Users, ChefHat, Clock, CheckCircle } from "lucide-react";
 
 export const metadata = { title: "Admin — ChefHub" };
 
 export default async function AdminDashboardPage() {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const [
     { count: totalChefs },

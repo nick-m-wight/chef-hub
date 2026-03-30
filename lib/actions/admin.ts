@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { z } from "zod";
 
@@ -27,7 +27,7 @@ const chefUpdateSchema = z.object({
   is_verified: z.coerce.boolean().optional(),
   servsafe_verified: z.coerce.boolean().optional(),
   background_check_status: z.enum(["pending", "clear", "consider", "suspended"]).optional(),
-  restream_add_on: z.enum(['starter', 'pro', 'max']).nullable().optional(),
+  restream_add_on: z.preprocess(v => (v === "" ? null : v), z.enum(['starter', 'pro', 'max']).nullable().optional()),
 });
 
 export async function updateChef(chefId: string, formData: FormData) {
@@ -41,7 +41,7 @@ export async function updateChef(chefId: string, formData: FormData) {
 
   const { display_name, bio, cuisines: cuisinesRaw, ...chefFields } = parsed.data;
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   // Parse cuisines from comma-separated string
   if (cuisinesRaw !== undefined) {

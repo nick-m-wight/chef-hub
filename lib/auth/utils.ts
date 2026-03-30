@@ -10,7 +10,8 @@ type Chef = Database["public"]["Tables"]["chefs"]["Row"];
 //   "chef"   → Dev Chef  (studio, bookings mgmt, popups)
 //   "viewer" → Dev Viewer (book chefs, browse, watch)
 //   "admin"  → Dev Admin  (CRM, listings review)
-const DEV_ROLE: "chef" | "viewer" | "admin" = "viewer";
+// Change to "chef" | "viewer" | "admin" to switch dev persona
+const DEV_ROLE = "admin" as "chef" | "viewer" | "admin";
 
 const DEV_CHEF: UserWithProfile = {
   id: "00000000-0000-0000-0000-000000000001",
