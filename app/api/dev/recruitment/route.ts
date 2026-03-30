@@ -98,16 +98,18 @@ export async function POST(req: NextRequest) {
       // Mark a pending background check as clear + advance stage
       if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
 
-      await admin
+      const { data: simData, error: simError } = await admin
         .from("chef_applications")
         .update({
           checkr_status: "clear",
           stage: "checked",
           updated_at: new Date().toISOString(),
         })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id, stage, checkr_status");
 
-      return NextResponse.json({ ok: true, message: "Background check marked clear" });
+      if (simError) return NextResponse.json({ error: simError.message }, { status: 500 });
+      return NextResponse.json({ ok: true, message: "Background check marked clear", updated: simData });
     }
 
     case "clear": {

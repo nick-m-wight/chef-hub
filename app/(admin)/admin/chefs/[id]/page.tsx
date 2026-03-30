@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import { ChefEditForm } from "@/components/admin/chef-edit-form";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 
@@ -8,7 +8,7 @@ interface Props { params: Promise<{ id: string }> }
 
 export default async function AdminChefDetailPage({ params }: Props) {
   const { id } = await params;
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { data } = await supabase
     .from("chefs")

@@ -81,6 +81,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to submit application" }, { status: 500 });
   }
 
+  console.log(`[apply] Application inserted: ${inserted.id} (${body.full_name})`);
+
   // Fire-and-forget: scoring + admin notification
   scoreApplication(inserted.id).catch((err) =>
     console.error("[apply] Background scoring failed", err)

@@ -1,21 +1,25 @@
+export const dynamic = "force-dynamic";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import { CheckCircle, XCircle, Clock } from "lucide-react";
 
 export const metadata = { title: "Chefs — Admin" };
 
 export default async function AdminChefsPage() {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
-  const { data: chefs } = await supabase
+  const { data: chefsRaw } = await supabase
     .from("chefs")
     .select(`
       id, slug, is_approved, is_verified, stripe_account_id,
       background_check_status, servsafe_verified, rating, follower_count,
       location, created_at,
       profile:profiles!chefs_id_fkey(display_name, username, avatar_url, email:id)
-    `)
-    .order("created_at", { ascending: false });
+    `);
+
+  const chefs = (chefsRaw ?? []).sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
 
   return (
     <main className="p-8">
