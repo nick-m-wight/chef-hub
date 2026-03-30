@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireChef } from '@/lib/auth/utils'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { endLiveStream } from '@/lib/mux/client'
 
 const Schema = z.object({
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
     await endLiveStream(stream_id)
 
-    const supabase = await createClient()
+    const supabase = createAdminClient()
 
     // Mark video as no longer live
     await supabase

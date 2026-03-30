@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { createClient } from '@/lib/supabase/client'
 import {
   Radio,
   Eye,
@@ -59,6 +60,7 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
   const [accessLevel, setAccessLevel] = useState<AccessLevel>('public')
   const [streamKey, setStreamKey] = useState(initialStreamKey ?? '')
   const [streamId, setStreamId] = useState(initialStreamId ?? '')
+  const [videoId, setVideoId] = useState<string | null>(null)
   const [keyVisible, setKeyVisible] = useState(false)
   const [copied, setCopied] = useState(false)
   const [regenerating, setRegenerating] = useState(false)
@@ -83,6 +85,7 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
   const [elapsed, setElapsed] = useState(0)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const chatEndRef = useRef<HTMLDivElement>(null)
+  const channelRef = useRef<ReturnType<ReturnType<typeof createClient>['channel']> | null>(null)
 
   useEffect(() => {
     if (mode === 'live') {
@@ -90,6 +93,27 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
     }
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
   }, [mode])
+
+  useEffect(() => {
+    if (mode !== 'live' || !videoId) return
+    const supabase = createClient()
+    const channel = supabase.channel(`live-chat:${videoId}`, {
+      config: { broadcast: { self: true } },
+    })
+    channel
+      .on('broadcast', { event: 'message' }, ({ payload }) => {
+        const msg = payload as { id: string; username: string; text: string; isChef: boolean; ts: number }
+        setChatMessages(prev => [...prev.slice(-199), {
+          id: msg.id,
+          username: msg.username,
+          message: msg.text,
+          timestamp: new Date(msg.ts),
+        }])
+      })
+      .subscribe()
+    channelRef.current = channel
+    return () => { supabase.removeChannel(channel) }
+  }, [mode, videoId])
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -132,9 +156,10 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
         body: JSON.stringify({ title: streamTitle, access: accessLevel }),
       })
       if (res.ok) {
-        const { stream_key, stream_id } = await res.json()
+        const { stream_key, stream_id, video_id } = await res.json()
         setStreamKey(stream_key)
         setStreamId(stream_id)
+        setVideoId(video_id)
         setMode('live')
       }
     } finally {
@@ -153,17 +178,26 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
       setMode('setup')
       setElapsed(0)
       setChatMessages([])
+      setVideoId(null)
     } finally {
       setEndingStream(false)
     }
   }
 
   function sendChatMessage() {
-    if (!chatInput.trim()) return
-    setChatMessages((prev) => [
-      ...prev,
-      { id: Date.now().toString(), username: 'You (Chef)', message: chatInput.trim(), timestamp: new Date() },
-    ])
+    const text = chatInput.trim()
+    if (!text || !channelRef.current) return
+    channelRef.current.send({
+      type: 'broadcast',
+      event: 'message',
+      payload: {
+        id: crypto.randomUUID(),
+        username: 'Chef',
+        text,
+        isChef: true,
+        ts: Date.now(),
+      },
+    })
     setChatInput('')
   }
 

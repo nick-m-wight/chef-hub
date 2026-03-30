@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireChef } from '@/lib/auth/utils'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { createLiveStream } from '@/lib/mux/client'
 
 export async function POST() {
@@ -9,7 +9,7 @@ export async function POST() {
 
     // Create a fresh Mux live stream (new stream = new key)
     const stream = await createLiveStream()
-    const supabase = await createClient()
+    const supabase = createAdminClient()
 
     await supabase
       .from('chefs')

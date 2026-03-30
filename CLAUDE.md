@@ -111,10 +111,9 @@ NEXT_PUBLIC_APP_URL=https://chefhub.com
 
 ## What's Built
 
-Phase 1 foundation · Phase 2 Chef Studio (all pages) · Phase 3+4 video/Stripe · Phase 5 monetization · Phase 6 bookings/popups/recipes · Phase 7 viewer pages + merch store + test suite · Quest World (full) · Admin controls panel
+Phase 1 foundation · Phase 2 Chef Studio (all pages) · Phase 3+4 video/Stripe · Phase 5 monetization · Phase 6 bookings/popups/recipes · Phase 7 viewer pages + merch store + test suite · Quest World (full) · Admin controls panel · Chef recruitment pipeline (apply → score → call → background check → approve)
 
-**DB schema is finalized and migrated** — see git history for full schema. Do not re-run migrations.  
-**Pending migration:** `partner_listings` + `partner_clicks` — see NEXT_SESSION.md Task 1.
+**DB schema is finalized and migrated** — see git history for full schema. Do not re-run migrations.
 
 ---
 

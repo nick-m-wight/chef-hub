@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireChef } from '@/lib/auth/utils'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { createLiveStream } from '@/lib/mux/client'
 
 const Schema = z.object({
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     const { title, access } = Schema.parse(body)
 
     const stream = await createLiveStream()
-    const supabase = await createClient()
+    const supabase = createAdminClient()
 
     // Save stream to videos table (is_live = true, no asset yet)
     const { data: video, error: videoError } = await supabase

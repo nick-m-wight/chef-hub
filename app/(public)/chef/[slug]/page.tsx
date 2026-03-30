@@ -9,7 +9,7 @@ import { ChefProfileActions } from "@/components/chef/chef-profile-actions"
 import { ChefProfileTabs } from "@/components/chef/chef-profile-tabs"
 import { BookButton } from "@/components/chef/book-button"
 import { formatNumber } from "@/lib/utils/slug"
-import { MapPin, Star, Users, Video, Check } from "lucide-react"
+import { MapPin, Star, Check, Radio } from "lucide-react"
 import type { Tables } from "@/types/database"
 
 interface ChefProfilePageProps {
@@ -78,6 +78,7 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
   const isOwnProfile = user?.id === chef.id
   const displayName = chef.profile?.display_name ?? chef.profile?.username ?? "Chef"
   const totalViews = videos.reduce((sum, v) => sum + (v.view_count ?? 0), 0)
+  const liveVideo = videos.find(v => v.is_live)
 
   return (
     <div className="min-h-screen">
@@ -89,14 +90,22 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
 
         <div className="container mx-auto px-4 pt-14 pb-16 max-w-5xl relative">
           <div className="flex flex-col sm:flex-row items-start gap-8">
-            {/* Avatar — slightly larger, softer ring */}
-            <div className="shrink-0">
+            {/* Avatar — live ring pulses red when streaming */}
+            <div className="shrink-0 relative">
               <Avatar
                 src={chef.profile?.avatar_url ?? null}
                 alt={displayName}
                 size="xl"
-                className="ring-[3px] ring-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+                className={liveVideo
+                  ? "ring-[3px] ring-red shadow-[0_8px_32px_rgba(255,51,85,0.35)] animate-pulse"
+                  : "ring-[3px] ring-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+                }
               />
+              {liveVideo && (
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-red text-white text-[10px] font-mono font-bold uppercase rounded-full tracking-widest">
+                  Live
+                </span>
+              )}
             </div>
 
             {/* Info */}
@@ -109,6 +118,12 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
                   <span className="mt-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-signal/10 text-signal text-xs font-mono">
                     <Check className="w-3 h-3" />
                     Verified
+                  </span>
+                )}
+                {liveVideo && (
+                  <span className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red/15 text-red text-xs font-mono font-bold animate-pulse">
+                    <Radio className="w-3 h-3" />
+                    Live Now
                   </span>
                 )}
               </div>
@@ -158,11 +173,20 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
 
               {/* Actions */}
               <div className="flex flex-wrap items-center gap-3">
+                {liveVideo && (
+                  <a
+                    href={`/watch/${liveVideo.id}`}
+                    className="inline-flex items-center gap-2 px-5 py-2 bg-red text-white rounded-full text-sm font-sans font-semibold hover:bg-red/90 transition-colors shadow-[0_0_20px_rgba(255,51,85,0.3)]"
+                  >
+                    <Radio className="w-4 h-4" />
+                    Watch Live
+                  </a>
+                )}
                 {!isOwnProfile && (
                   <ChefProfileActions
                     chefId={chef.id}
                     chefName={displayName}
-                    chefStripeAccountId={chef.stripe_account_id}
+                    chefStripeAccountId={chef.stripe_account_id ?? (process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true" ? "acct_dev_fake_stripe" : null)}
                     isFollowing={isFollowing}
                   />
                 )}

@@ -1,7 +1,7 @@
 "use server";
 
 import { requireAuth } from "@/lib/auth/utils";
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 function isNextRedirect(err: unknown): boolean {
   return (
@@ -15,11 +15,15 @@ function isNextRedirect(err: unknown): boolean {
 
 export async function followChef(chefId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const user = await requireAuth();
-    // In dev bypass mode there's no real Supabase session, so auth.uid() is null
-    // and the RLS INSERT policy blocks the write. Use admin client to bypass.
-    const isDev = process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS_AUTH === 'true'
-    const supabase = isDev ? createAdminClient() : await createClient();
+    await requireAuth();
+    // Dev viewer UUID has no profiles row — skip DB write, just return success for UI testing
+    if (process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS_AUTH === 'true') {
+      return { success: true };
+    }
+
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { success: false, error: 'Not authenticated' };
 
     const { error } = await supabase
       .from("follows")
@@ -38,9 +42,15 @@ export async function followChef(chefId: string): Promise<{ success: boolean; er
 
 export async function unfollowChef(chefId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const user = await requireAuth();
-    const isDev = process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS_AUTH === 'true'
-    const supabase = isDev ? createAdminClient() : await createClient();
+    await requireAuth();
+    // Dev viewer UUID has no profiles row — skip DB write, just return success for UI testing
+    if (process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS_AUTH === 'true') {
+      return { success: true };
+    }
+
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { success: false, error: 'Not authenticated' };
 
     const { error } = await supabase
       .from("follows")
