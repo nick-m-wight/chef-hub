@@ -2,10 +2,17 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ShoppingBag, ArrowLeft, Flame } from 'lucide-react'
+import { ShoppingBag, ArrowLeft, Flame, X, Maximize2 } from 'lucide-react'
 import { ProductCard } from '@/components/shop/product-card'
 import { CartDrawer, CartItem } from '@/components/shop/cart-drawer'
+import { MuxVideoPlayer } from '@/components/stream/mux-player'
 import type { ShopMerchItem } from '@/lib/data/shop'
+
+interface MiniPlayerContext {
+  videoId: string
+  playbackId: string | null
+  isLive: boolean
+}
 
 interface ChefShopClientProps {
   chef: {
@@ -16,11 +23,13 @@ interface ChefShopClientProps {
   }
   items: ShopMerchItem[]
   isAuthed: boolean
+  miniPlayer?: MiniPlayerContext
 }
 
-export function ChefShopClient({ chef, items, isAuthed }: ChefShopClientProps) {
+export function ChefShopClient({ chef, items, isAuthed, miniPlayer }: ChefShopClientProps) {
   const [cartOpen, setCartOpen] = useState(false)
   const [cartItems, setCartItems] = useState<CartItem[]>([])
+  const [miniDismissed, setMiniDismissed] = useState(false)
 
   function addToCart(item: CartItem) {
     setCartItems((prev) => {
@@ -121,6 +130,53 @@ export function ChefShopClient({ chef, items, isAuthed }: ChefShopClientProps) {
           </>
         )}
       </div>
+
+      {/* Floating mini player */}
+      {miniPlayer && !miniDismissed && (
+        <div className="fixed bottom-6 right-6 z-50 w-72 shadow-2xl rounded-xl overflow-hidden border border-raised bg-deep">
+          {/* Toolbar */}
+          <div className="flex items-center gap-2 px-3 py-2 bg-deep border-b border-raised">
+            {miniPlayer.isLive && (
+              <span className="flex items-center gap-1.5 text-xs font-mono text-red font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-red animate-pulse inline-block" />
+                Live
+              </span>
+            )}
+            <span className="text-xs text-muted font-mono truncate flex-1">{chef.display_name ?? chef.slug}</span>
+            <Link
+              href={`/watch/${miniPlayer.videoId}`}
+              className="text-muted hover:text-ice transition-colors shrink-0"
+              title="Go back to full player"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+            </Link>
+            <button
+              onClick={() => setMiniDismissed(true)}
+              className="text-muted hover:text-ice transition-colors shrink-0"
+              title="Dismiss"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Player or fallback */}
+          {miniPlayer.playbackId ? (
+            <MuxVideoPlayer
+              playbackId={miniPlayer.playbackId}
+              isLive={miniPlayer.isLive}
+              autoPlay
+            />
+          ) : (
+            <Link
+              href={`/watch/${miniPlayer.videoId}`}
+              className="flex items-center justify-center gap-2 h-16 bg-panel hover:bg-raised transition-colors text-sm text-mid hover:text-ice"
+            >
+              <Maximize2 className="w-4 h-4" />
+              Back to watching
+            </Link>
+          )}
+        </div>
+      )}
 
       <CartDrawer
         checkoutMode="chef"

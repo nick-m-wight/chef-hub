@@ -11,7 +11,7 @@ type Chef = Database["public"]["Tables"]["chefs"]["Row"];
 //   "viewer" → Dev Viewer (book chefs, browse, watch)
 //   "admin"  → Dev Admin  (CRM, listings review)
 // Change to "chef" | "viewer" | "admin" to switch dev persona
-const DEV_ROLE = "admin" as "chef" | "viewer" | "admin";
+const DEV_ROLE = "viewer" as "chef" | "viewer" | "admin";
 
 const DEV_CHEF: UserWithProfile = {
   id: "00000000-0000-0000-0000-000000000001",
@@ -35,7 +35,7 @@ const DEV_CHEF: UserWithProfile = {
     base_rate: 25000,
     is_verified: true,
     is_approved: true,
-    stripe_account_id: null,
+    stripe_account_id: "acct_dev_fake_stripe", // allows Tip/Subscribe UI in dev
     mux_stream_key: null,
     mux_stream_id: null,
     background_check_status: "clear",
