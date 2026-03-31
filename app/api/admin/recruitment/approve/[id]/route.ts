@@ -58,22 +58,30 @@ export async function POST(
     ? `${slug}-${Math.random().toString(36).slice(2, 6)}`
     : slug;
 
-  // Invite the chef — the auth trigger auto-creates profiles + chefs rows
-  const { data: authData, error: authError } = await admin.auth.admin.inviteUserByEmail(
-    app.email,
-    {
-      data: {
-        role: "chef",
-        display_name: app.full_name,
-        username: finalSlug,
-      },
-    }
-  );
+  // Create the auth user without triggering Supabase's own invite email.
+  // email_confirm: true marks the email as verified so they can sign in immediately.
+  // The auth trigger auto-creates profiles + chefs rows from the user metadata.
+  const { data: authData, error: authError } = await admin.auth.admin.createUser({
+    email: app.email,
+    email_confirm: true,
+    user_metadata: {
+      role: "chef",
+      display_name: app.full_name,
+      username: finalSlug,
+    },
+  });
 
   if (authError || !authData.user) {
-    console.error("[approve] Auth invite failed", authError);
+    console.error("[approve] Auth user creation failed", authError);
     return NextResponse.json({ error: "Failed to create chef account" }, { status: 500 });
   }
+
+  // Generate a magic link so the chef can sign in from our welcome email
+  const { data: linkData } = await admin.auth.admin.generateLink({
+    type: "magiclink",
+    email: app.email,
+  });
+  const signInLink = linkData?.properties?.action_link ?? `${process.env.NEXT_PUBLIC_APP_URL}/sign-in`;
 
   // Update the auto-created chefs row with recruitment fields
   await admin
@@ -102,6 +110,7 @@ export async function POST(
     name: app.full_name,
     email: app.email,
     slug: finalSlug,
+    signInLink,
   }).catch((err) => console.error("[approve] Notify failed", err));
 
   return NextResponse.json({ ok: true, slug: finalSlug });

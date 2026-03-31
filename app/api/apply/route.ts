@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/server";
 import { scoreApplication } from "@/lib/recruitment/score-application";
 import { notifyNewApplication } from "@/lib/recruitment/notify";
+import { isRateLimited } from "@/lib/utils/rate-limit";
 
 const BodySchema = z.object({
   full_name: z.string().min(2).max(100),
@@ -18,6 +19,12 @@ const BodySchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  // Rate limit: 5 applications per hour per IP
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (isRateLimited(`apply:${ip}`, 5, 3_600_000)) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+
   let body: z.infer<typeof BodySchema>;
   try {
     body = BodySchema.parse(await req.json());

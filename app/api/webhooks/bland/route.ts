@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "crypto";
 import { createAdminClient } from "@/lib/supabase/server";
 import { notifyCallComplete } from "@/lib/recruitment/notify";
 
@@ -10,9 +11,16 @@ interface BlandWebhookPayload {
 }
 
 export async function POST(req: NextRequest) {
-  // Verify webhook secret
+  // Verify webhook secret using timing-safe comparison
   const secret = req.headers.get("bland-webhook-secret");
-  if (!secret || secret !== process.env.BLAND_AI_WEBHOOK_SECRET) {
+  const expected = process.env.BLAND_AI_WEBHOOK_SECRET;
+  if (!secret || !expected) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+  try {
+    const match = timingSafeEqual(Buffer.from(secret), Buffer.from(expected));
+    if (!match) return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  } catch {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 

@@ -8,49 +8,52 @@
 - Phase 1–7, Quest World, Admin controls panel ✅
 - Merch store + partner listings + studio import ✅
 - Chef recruitment pipeline (apply → score → call → background check → approve) ✅
+- Live streaming polish (indicators, watch page actions, broadcast chat, mini player) ✅
+- Pre-launch hardening (security audit, rate limiting, error boundaries, env validation) ✅
+- Notifications system (bell, fan-out, Realtime, triggered by Mux webhook) ✅
+- Double email fix on chef approval ✅
 
 ---
 
-## Current Sprint — Live Streaming Polish (`feature/live-streaming-polish`)
+## Remaining Before MVP Launch
 
-### Task 1 — Live indicator on chef profile
-When a chef is actively streaming (`videos` row with `is_live=true` and no `ended_at`), show a live badge on their profile page and in any chef card/list components.
-- Query for active live video in `getChefBySlug` or the profile page
-- Show "LIVE NOW" badge + link to `/watch/[id]`
+### 1 — Viewer onboarding
+New viewers sign up but land with no guidance. Need a simple welcome state:
+- After sign-up, redirect to an onboarding screen (pick cuisines you like → auto-follow 2-3 matching chefs)
+- Or at minimum a non-empty "Following" feed placeholder that nudges them to follow chefs
+- Check: does `/watch` or the homepage show useful content to a brand-new viewer with 0 follows?
 
-### Task 2 — Watch page live stream support
-The `/watch/[id]` page likely handles VOD. Confirm it handles live Mux streams correctly:
-- Uses `mux_playback_id` with Mux's live stream player config
-- Shows live indicator / viewer count
-- Handles stream ended state gracefully (fallback to VOD replay if recording kept)
+### 2 — Stripe price IDs (config, not code)
+Before any platform subscriptions work in production:
+- Create two products in Stripe dashboard: "ChefHub Monthly $9" and "ChefHub Monthly $13"
+- Set `STRIPE_PLATFORM_MONTHLY_9_PRICE_ID` and `STRIPE_PLATFORM_MONTHLY_13_PRICE_ID` in Vercel env
 
-### Task 3 — Go-live flow polish
-Review `/studio/go-live` for any rough edges:
-- Stream key copy UX
-- Start/end stream actions wire up correctly to Mux API + DB
-- Stream status reflected in real time (polling or Supabase realtime)
+### 3 — Terms of Service + Privacy Policy pages
+Legally required before public launch. Simple static pages at `/terms` and `/privacy`.
+Add links in the footer.
 
-### Task 4 — Mux webhook completeness
-Review `app/api/webhooks/mux/route.ts` — confirm these events are handled:
-- `video.live_stream.active` → mark video `is_live=true`
-- `video.live_stream.idle` → mark `is_live=false`, set `ended_at`
-- `video.asset.ready` → mark VOD as published with `mux_playback_id`
-- Reject unverified signatures with 400
+### 4 — Supabase PostgREST max-rows (investigate)
+`.order(ascending: false)` silently drops rows — workaround (JS sort) is in place everywhere.
+Root cause: likely `max-rows` project setting in Supabase dashboard (Settings → API).
+Check and raise the limit before launch so we can remove the workarounds.
 
 ---
 
-## Known Issues (fix before production)
+## Upcoming (post-MVP)
 
-- **PostgREST DESC ordering bug** — `.order(ascending: false)` silently drops rows on this Supabase project. Workaround in place (JS sort). Check project `max-rows` setting in Supabase dashboard.
-- **Double invite email** — `inviteUserByEmail` sends a Supabase system email AND `notifyChefApproved` sends a Resend welcome email. Chef gets two emails on approval. Suppress the Supabase one before launch.
+1. Search — chef/video search (the input in the header is currently disabled)
+2. Error monitoring — Sentry or similar
+3. Mobile audit — full pass on small screens
+4. Booking confirmation emails
+5. Chef payout dashboard
 
 ---
 
-## Upcoming Sprints
+## Known Issues
 
-1. ~~Live streaming polish~~ ← current
-2. Pre-launch hardening (security audit, rate limiting, error boundaries, env checklist)
-3. Notifications system (in-app alerts for viewers — new video from followed chef, etc.)
+- **PostgREST DESC ordering bug** — workaround in place (JS sort). Check Supabase Settings → API → `max-rows`.
+- **Supabase Realtime on notifications** — must be enabled in Supabase dashboard: Database → Publications → supabase_realtime → add `notifications` table.
+- **Dev viewer has no DB row** — `00000000-0000-0000-0000-000000000002` doesn't exist in `profiles`. Follow/unfollow skip DB in dev. Use a real account to test notifications.
 
 ---
 
@@ -73,3 +76,4 @@ Review `app/api/webhooks/mux/route.ts` — confirm these events are handled:
 - Show admin/recruitment routes in public nav or studio sidebar
 - Use `createClient()` in admin routes — always `createAdminClient()` to bypass RLS
 - Use `.order(ascending: false)` with Supabase until PostgREST ordering bug is resolved
+- Use `inviteUserByEmail` for chef approval — use `createUser` + `generateLink` instead

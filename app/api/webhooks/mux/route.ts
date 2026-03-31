@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createHmac, timingSafeEqual } from 'crypto'
 import { createAdminClient } from '@/lib/supabase/server'
+import { notifyFollowers } from '@/lib/notifications/fan-out'
 
 // Mux webhook signature verification
 // Docs: https://docs.mux.com/guides/receive-webhooks#check-the-webhook-signature
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
 
         const publicPlayback = asset.playback_ids?.find((p) => p.policy === 'public')
 
-        await supabase
+        const { data: updatedVideo } = await supabase
           .from('videos')
           .update({
             mux_asset_id: asset.id,
@@ -84,6 +85,21 @@ export async function POST(req: NextRequest) {
             published_at: new Date().toISOString(),
           })
           .eq('id', videoId)
+          .select('chef_id, title, chef:chefs(profile:profiles!chefs_id_fkey(display_name, username))')
+          .single()
+
+        if (updatedVideo) {
+          const chefName = (updatedVideo.chef as unknown as { profile: { display_name: string | null; username: string } } | null)?.profile?.display_name
+            ?? (updatedVideo.chef as unknown as { profile: { display_name: string | null; username: string } } | null)?.profile?.username
+            ?? 'A chef'
+          notifyFollowers({
+            chefId: updatedVideo.chef_id,
+            type: 'new_video',
+            title: `${chefName} posted a new video`,
+            body: updatedVideo.title,
+            link: `/watch/${videoId}`,
+          }).catch((err) => console.error('[mux-webhook] notify failed', err))
+        }
 
         console.log('[mux-webhook] video.asset.ready', { videoId, assetId: asset.id })
         break
@@ -116,6 +132,29 @@ export async function POST(req: NextRequest) {
             .is('published_at', null)
             .order('created_at', { ascending: false })
             // Only the most recent unpublished video for this chef
+
+          // Look up chef name and live video for notification
+          const { data: liveVideo } = await supabase
+            .from('videos')
+            .select('id, title, chef:chefs(profile:profiles!chefs_id_fkey(display_name, username))')
+            .eq('chef_id', chef.id)
+            .eq('is_live', true)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle()
+
+          if (liveVideo) {
+            const chefName = (liveVideo.chef as unknown as { profile: { display_name: string | null; username: string } } | null)?.profile?.display_name
+              ?? (liveVideo.chef as unknown as { profile: { display_name: string | null; username: string } } | null)?.profile?.username
+              ?? 'A chef'
+            notifyFollowers({
+              chefId: chef.id,
+              type: 'chef_live',
+              title: `${chefName} is live now`,
+              body: liveVideo.title,
+              link: `/watch/${liveVideo.id}`,
+            }).catch((err) => console.error('[mux-webhook] notify failed', err))
+          }
         }
 
         console.log('[mux-webhook] video.live_stream.active', { streamId: stream.id })

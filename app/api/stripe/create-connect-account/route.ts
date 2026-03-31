@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe/client";
 import { getCurrentUser } from "@/lib/auth/utils";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
       metadata: { supabase_id: user.id },
     });
 
-    const supabase = await createClient();
+    const supabase = createAdminClient();
     await supabase
       .from("chefs")
       .update({ stripe_account_id: account.id })
