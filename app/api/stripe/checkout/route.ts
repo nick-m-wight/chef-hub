@@ -4,6 +4,7 @@ import { stripe } from '@/lib/stripe/client'
 import { chefTransferAmount, platformFeeAmount } from '@/lib/stripe/products'
 import { getCurrentUser } from '@/lib/auth/utils'
 import { createAdminClient } from '@/lib/supabase/server'
+import { isRateLimited } from '@/lib/utils/rate-limit'
 
 const itemSchema = z.object({
   merch_id: z.string().uuid(),
@@ -25,6 +26,10 @@ const schema = z.discriminatedUnion('mode', [
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  if (isRateLimited(`stripe-checkout:${user.id}`, 20, 60_000)) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
+  }
 
   let body: unknown
   try { body = await req.json() } catch {

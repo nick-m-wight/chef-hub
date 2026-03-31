@@ -47,7 +47,20 @@
       "Bash(node:*)",
       "Bash(npx playwright:*)",
       "Bash(npm test:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(npm run:*)",
+      "Bash(git -C C:/dev/chef-hub log --oneline -1 -- app/api/dev/quest/route.ts)",
+      "Bash(git -C C:/dev/chef-hub log --oneline -1 -- \"app/api/dev/quest/route.ts\")",
+      "Bash(grep:*)",
+      "Bash(for f:*)",
+      "Bash(do)",
+      "Bash(sed -i '1s/^/export const dynamic = \"\"force-dynamic\"\";\\\\n/' \"$f\")",
+      "Bash(done)",
+      "Bash(gh pr:*)",
+      "Bash(git checkout:*)",
+      "Bash(git pull:*)",
+      "Bash(/tmp/audit_notes.txt:*)",
+      "Read(//tmp/**)"
     ]
   }
 }

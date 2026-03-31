@@ -138,9 +138,10 @@ export async function notifyChefApproved(opts: {
   name: string;
   email: string;
   slug: string;
+  signInLink: string;
 }) {
   if (isDev) {
-    console.log("[notify] Chef approved:", opts.name, opts.email);
+    console.log("[notify] Chef approved:", opts.name, opts.email, "sign-in:", opts.signInLink);
     return;
   }
 
@@ -150,8 +151,13 @@ export async function notifyChefApproved(opts: {
     subject: "You've been approved for ChefHub!",
     html: wrap(`<h2 style="color:#E8EFFF;margin-top:0">Welcome to ChefHub, ${opts.name}!</h2>
 <p>Great news — you've been approved to join ChefHub as a chef in the Twin Cities.</p>
-<p>Your profile is being set up now. We'll reach out shortly with next steps to complete your onboarding, set up your studio, and go live.</p>
-<p>In the meantime, if you have questions, reply to this email and we'll get back to you.</p>
+<p>Click the button below to sign in and set up your studio:</p>
+<p style="text-align:center;margin:28px 0">
+  <a href="${opts.signInLink}" style="background:#5B8FEF;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;display:inline-block">
+    Get Started
+  </a>
+</p>
+<p style="color:#72748A;font-size:13px">This link expires in 24 hours. If you have questions, reply to this email.</p>
 <p style="color:#72748A;font-size:13px">ChefHub Team</p>`),
   });
 }

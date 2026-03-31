@@ -111,7 +111,7 @@ NEXT_PUBLIC_APP_URL=https://chefhub.com
 
 ## What's Built
 
-Phase 1 foundation · Phase 2 Chef Studio (all pages) · Phase 3+4 video/Stripe · Phase 5 monetization · Phase 6 bookings/popups/recipes · Phase 7 viewer pages + merch store + test suite · Quest World (full) · Admin controls panel · Chef recruitment pipeline (apply → score → call → background check → approve)
+Phase 1 foundation · Phase 2 Chef Studio (all pages) · Phase 3+4 video/Stripe · Phase 5 monetization · Phase 6 bookings/popups/recipes · Phase 7 viewer pages + merch store + test suite · Quest World (full) · Admin controls panel · Chef recruitment pipeline (apply → score → call → background check → approve) · Live streaming polish (indicators, watch page, broadcast chat, mini player) · Pre-launch hardening (security, rate limiting, error boundaries, env validation) · Notifications system (bell, fan-out, Realtime)
 
 **DB schema is finalized and migrated** — see git history for full schema. Do not re-run migrations.
 

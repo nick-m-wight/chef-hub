@@ -1,12 +1,26 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/utils";
+import { createAdminClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui";
 import { UserMenu } from "./user-menu";
+import { NotificationBell } from "./notification-bell";
 import { Search, Tv2 } from "lucide-react";
 
 export async function Header() {
   const user = await getCurrentUser();
   const isChef = user?.profile?.role === "chef";
+
+  let notifications: { id: string; type: "chef_live" | "new_video"; title: string; body: string | null; link: string | null; read: boolean; created_at: string }[] = [];
+  if (user) {
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from("notifications")
+      .select("id, type, title, body, link, read, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    notifications = (data ?? []) as typeof notifications;
+  }
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-raised bg-bg/80 backdrop-blur-sm">
@@ -69,6 +83,7 @@ export async function Header() {
                   Studio
                 </Link>
               )}
+              <NotificationBell userId={user.id} initialNotifications={notifications} />
               <UserMenu profile={user.profile} chefSlug={user.chef?.slug ?? null} />
             </>
           ) : (

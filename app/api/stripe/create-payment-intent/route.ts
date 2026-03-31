@@ -3,6 +3,7 @@ import { z } from "zod";
 import { stripe } from "@/lib/stripe/client";
 import { platformFeeAmount } from "@/lib/stripe/products";
 import { getCurrentUser } from "@/lib/auth/utils";
+import { isRateLimited } from "@/lib/utils/rate-limit";
 
 const schema = z.object({
   mode: z.enum(["tip", "unlock", "ticket", "class_ticket", "merch"]),
@@ -28,6 +29,10 @@ export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (isRateLimited(`stripe-pi:${user.id}`, 20, 60_000)) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
   let body: unknown;
