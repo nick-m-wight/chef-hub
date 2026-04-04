@@ -34,6 +34,11 @@ export function Footer() {
                   Safety
                 </Link>
               </li>
+              <li>
+                <Link href="/feedback" className="hover:text-ice transition-colors">
+                  Send Feedback
+                </Link>
+              </li>
             </ul>
           </div>
 

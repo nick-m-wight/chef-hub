@@ -39,6 +39,8 @@ export default async function QuestPage() {
     avatar_url: null,
     bio: null,
     quest_opted_in: true as const,
+    onboarding_complete: true,
+    preferred_cuisines: [] as string[],
     created_at: new Date().toISOString(),
   }
 

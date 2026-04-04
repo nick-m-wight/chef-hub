@@ -16,6 +16,8 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           quest_opted_in: boolean | null
+          onboarding_complete: boolean
+          preferred_cuisines: string[]
           created_at: string
         }
         Insert: {
@@ -26,6 +28,8 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           quest_opted_in?: boolean | null
+          onboarding_complete?: boolean
+          preferred_cuisines?: string[]
           created_at?: string
         }
         Update: Partial<{
@@ -35,6 +39,8 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           quest_opted_in: boolean | null
+          onboarding_complete: boolean
+          preferred_cuisines: string[]
         }>
         Relationships: []
       }
@@ -1310,6 +1316,32 @@ export type Database = {
         }
         Update: Partial<{
           read: boolean
+        }>
+        Relationships: []
+      }
+      feedback: {
+        Row: {
+          id: string
+          user_id: string | null
+          user_role: string | null
+          type: 'bug' | 'feature' | 'praise'
+          subject: string
+          body: string
+          status: 'open' | 'resolved'
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string | null
+          user_role?: string | null
+          type: 'bug' | 'feature' | 'praise'
+          subject: string
+          body: string
+          status?: 'open' | 'resolved'
+          created_at?: string
+        }
+        Update: Partial<{
+          status: 'open' | 'resolved'
         }>
         Relationships: []
       }

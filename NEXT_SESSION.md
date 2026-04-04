@@ -17,11 +17,10 @@
 
 ## Remaining Before MVP Launch
 
-### 1 — Viewer onboarding
-New viewers sign up but land with no guidance. Need a simple welcome state:
-- After sign-up, redirect to an onboarding screen (pick cuisines you like → auto-follow 2-3 matching chefs)
-- Or at minimum a non-empty "Following" feed placeholder that nudges them to follow chefs
-- Check: does `/watch` or the homepage show useful content to a brand-new viewer with 0 follows?
+### 1 — Viewer onboarding ✅
+- Auth callback redirects new viewers to `/onboarding` (cuisine picker → auto-follow up to 3 matching chefs → `/dashboard`)
+- `onboarding_complete` + `preferred_cuisines` columns added to profiles
+- Migration: `20260403000001_onboarding_feedback.sql`
 
 ### 2 — Stripe price IDs (config, not code)
 Before any platform subscriptions work in production:
@@ -38,6 +37,14 @@ Root cause: likely `max-rows` project setting in Supabase dashboard (Settings �
 Check and raise the limit before launch so we can remove the workarounds.
 
 ---
+
+### 5 — Feedback system ✅
+- `/feedback` public page (all user types, anonymous OK)
+- `/api/feedback` POST route (Zod validated)
+- `/admin/feedback` admin view with status management (open → reviewed → resolved)
+- Footer "Send Feedback" link added
+- Admin sidebar "Feedback" nav item added
+- Migration: `20260403000001_onboarding_feedback.sql`
 
 ## Upcoming (post-MVP)
 

@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
       if (user) {
         const { data: profile } = await supabase
           .from("profiles")
-          .select("role")
+          .select("role, onboarding_complete")
           .eq("id", user.id)
           .single();
 
@@ -29,6 +29,8 @@ export async function GET(request: NextRequest) {
             return NextResponse.redirect(`${origin}/studio`);
           } else if (profile.role === "admin") {
             return NextResponse.redirect(`${origin}/admin/dashboard`);
+          } else if (!profile.onboarding_complete) {
+            return NextResponse.redirect(`${origin}/onboarding`);
           } else {
             return NextResponse.redirect(`${origin}/dashboard`);
           }

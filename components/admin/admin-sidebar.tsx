@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ChefHat, Users, ShoppingBag, ChevronLeft, SlidersHorizontal, ClipboardList } from "lucide-react";
+import { LayoutDashboard, ChefHat, Users, ShoppingBag, ChevronLeft, SlidersHorizontal, ClipboardList, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -11,6 +11,7 @@ const NAV = [
   { label: "Viewers",     href: "/admin/viewers",       icon: Users },
   { label: "Listings",    href: "/admin/listings",      icon: ShoppingBag },
   { label: "Recruitment", href: "/admin/recruitment",   icon: ClipboardList },
+  { label: "Feedback",    href: "/admin/feedback",      icon: MessageSquare },
   { label: "Controls",    href: "/admin/controls",      icon: SlidersHorizontal },
 ];
 

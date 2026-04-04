@@ -11,7 +11,7 @@ type Chef = Database["public"]["Tables"]["chefs"]["Row"];
 //   "viewer" → Dev Viewer (book chefs, browse, watch)
 //   "admin"  → Dev Admin  (CRM, listings review)
 // Change to "chef" | "viewer" | "admin" to switch dev persona
-const DEV_ROLE = "viewer" as "chef" | "viewer" | "admin";
+const DEV_ROLE = "admin" as "chef" | "viewer" | "admin";
 
 const DEV_CHEF: UserWithProfile = {
   id: "00000000-0000-0000-0000-000000000001",
@@ -24,6 +24,8 @@ const DEV_CHEF: UserWithProfile = {
     avatar_url: null,
     bio: null,
     quest_opted_in: true,
+    onboarding_complete: true,
+    preferred_cuisines: ["American", "Italian"],
     created_at: new Date().toISOString(),
   },
   chef: {
@@ -59,6 +61,8 @@ const DEV_VIEWER: UserWithProfile = {
     avatar_url: null,
     bio: null,
     quest_opted_in: true,
+    onboarding_complete: true,
+    preferred_cuisines: [] as string[],
     created_at: new Date().toISOString(),
   },
   chef: null,
@@ -75,6 +79,8 @@ const DEV_ADMIN: UserWithProfile = {
     avatar_url: null,
     bio: null,
     quest_opted_in: true,
+    onboarding_complete: true,
+    preferred_cuisines: [] as string[],
     created_at: new Date().toISOString(),
   },
   chef: null,
