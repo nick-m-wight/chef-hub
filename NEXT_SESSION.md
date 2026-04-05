@@ -12,15 +12,28 @@
 - Pre-launch hardening (security audit, rate limiting, error boundaries, env validation) ✅
 - Notifications system (bell, fan-out, Realtime, triggered by Mux webhook) ✅
 - Double email fix on chef approval ✅
+- Viewer onboarding (cuisine picker → auto-follow → /dashboard) ✅
+- Feedback system (/feedback, /api/feedback, /admin/feedback, footer link) ✅
 
 ---
 
 ## Remaining Before MVP Launch
 
-### 1 — Viewer onboarding ✅
-- Auth callback redirects new viewers to `/onboarding` (cuisine picker → auto-follow up to 3 matching chefs → `/dashboard`)
-- `onboarding_complete` + `preferred_cuisines` columns added to profiles
-- Migration: `20260403000001_onboarding_feedback.sql`
+### 1 — Quest Mode: feature-flag off for MVP
+
+**Decision:** Quest mode is deferred to post-MVP. Code stays in the repo. DO NOT delete migrations.
+
+**Strategy:** Gate everything behind `NEXT_PUBLIC_QUEST_ENABLED=false` env var.
+
+**What Claude Code must do:**
+- Add `NEXT_PUBLIC_QUEST_ENABLED` to `.env.local` (false) and `env.ts` validation
+- `app/(quest-world)/quest/quest-world-client.tsx` — return early with null if flag is false
+- All routes under `app/api/quest/*` — return `{ error: 'Coming soon' }` with 503 if flag is false
+- `app/api/dev/quest` — same 503 gate
+- `components/quest/quest-log.tsx` — render null if flag is false
+- Remove any quest nav links from viewer dashboard, chef studio sidebar, and public nav
+- Remind Nick to add `NEXT_PUBLIC_QUEST_ENABLED=false` to Vercel env manually
+- Do NOT delete any quest files, migrations, or DB tables
 
 ### 2 — Stripe price IDs (config, not code)
 Before any platform subscriptions work in production:
@@ -36,23 +49,20 @@ Add links in the footer.
 Root cause: likely `max-rows` project setting in Supabase dashboard (Settings → API).
 Check and raise the limit before launch so we can remove the workarounds.
 
----
+### 5 — MVP QA pass
+Run the full manual QA checklist before any public launch:
+`C:\dev\chef-hub\QA_CHECKLIST.md`
 
-### 5 — Feedback system ✅
-- `/feedback` public page (all user types, anonymous OK)
-- `/api/feedback` POST route (Zod validated)
-- `/admin/feedback` admin view with status management (open → reviewed → resolved)
-- Footer "Send Feedback" link added
-- Admin sidebar "Feedback" nav item added
-- Migration: `20260403000001_onboarding_feedback.sql`
+---
 
 ## Upcoming (post-MVP)
 
-1. Search — chef/video search (the input in the header is currently disabled)
-2. Error monitoring — Sentry or similar
-3. Mobile audit — full pass on small screens
-4. Booking confirmation emails
-5. Chef payout dashboard
+1. Quest mode re-enable — flip `NEXT_PUBLIC_QUEST_ENABLED=true`, QA quest flows, announce as Season 1
+2. Search — chef/video search (header input currently disabled)
+3. Error monitoring — Sentry or similar
+4. Mobile audit — full pass on small screens
+5. Booking confirmation emails
+6. Chef payout dashboard
 
 ---
 
@@ -67,9 +77,11 @@ Check and raise the limit before launch so we can remove the workarounds.
 ## Brand
 
 - **Chef's Quest** — BLOCKED (iOS trademark conflict, NextGen Reality Pty. Ltd., 2016)
+- **ChefHub** — name is not final; Nick is uncomfortable with similarity to "PornHub"
 - **Provision** = confirmed section name for Recipes
 - **The Gathering Fire** = confirmed homepage name
-- Code stays as **ChefHub** until brand is finalized
+- Candidates: Hearthside, The Hearth, The Mise, Gathrd, Kindl, Bráise, Commune Table
+- Code stays as **ChefHub** until brand is finalized — do a trademark search before committing
 
 ---
 
@@ -84,3 +96,4 @@ Check and raise the limit before launch so we can remove the workarounds.
 - Use `createClient()` in admin routes — always `createAdminClient()` to bypass RLS
 - Use `.order(ascending: false)` with Supabase until PostgREST ordering bug is resolved
 - Use `inviteUserByEmail` for chef approval — use `createUser` + `generateLink` instead
+- Delete quest files, components, or migrations — they are deferred, not removed

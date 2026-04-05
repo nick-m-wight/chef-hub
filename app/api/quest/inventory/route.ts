@@ -3,6 +3,9 @@ import { NextResponse } from 'next/server'
 
 // GET /api/quest/inventory — current viewer's unlocked items
 export async function GET() {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') {
+    return NextResponse.json({ error: 'Coming soon' }, { status: 503 })
+  }
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

@@ -34,6 +34,8 @@ function getQuestStyle(qt: string | null) {
 }
 
 export function QuestLog({ quests, completedKeys, chefMap, onComplete, loading }: QuestLogProps) {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') return null
+
   const [completing, setCompleting] = useState<string | null>(null)
 
   async function handleComplete(quest: DailyQuest) {

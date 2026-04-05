@@ -6,14 +6,11 @@ export const metadata = { title: "Viewers — Admin" };
 export default async function AdminViewersPage() {
   const supabase = createAdminClient();
 
-  const { data: viewersRaw } = await supabase
+  const { data: viewers } = await supabase
     .from("profiles")
     .select("id, username, display_name, avatar_url, created_at")
-    .eq("role", "viewer");
-
-  const viewers = (viewersRaw ?? []).sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-  );
+    .eq("role", "viewer")
+    .order("created_at", { ascending: false });
 
   return (
     <main className="p-8">

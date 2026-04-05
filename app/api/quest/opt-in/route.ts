@@ -5,6 +5,9 @@ import { z } from 'zod'
 const Schema = z.object({ opted_in: z.boolean() })
 
 export async function POST(req: Request) {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') {
+    return NextResponse.json({ error: 'Coming soon' }, { status: 503 })
+  }
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

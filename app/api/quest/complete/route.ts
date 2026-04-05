@@ -13,6 +13,9 @@ const bodySchema = z.object({
 })
 
 export async function POST(req: NextRequest) {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') {
+    return NextResponse.json({ error: 'Coming soon' }, { status: 503 })
+  }
   const supabase = await createClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) {

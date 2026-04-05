@@ -11,6 +11,8 @@ const DEV_GUEST_ID = '00000000-0000-0000-0000-000000000099'
 export const metadata = { title: 'Character — ChefHub Quest' }
 
 export default async function CharacterPage() {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') redirect('/dashboard')
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

@@ -6,6 +6,9 @@ const DEV_GUEST_ID = '00000000-0000-0000-0000-000000000099'
 
 // GET /api/quest/equipment — current viewer's equipped items
 export async function GET() {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') {
+    return NextResponse.json({ error: 'Coming soon' }, { status: 503 })
+  }
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -60,6 +63,9 @@ const EquipSchema = z.object({
 
 // POST /api/quest/equipment — upsert equipment slots
 export async function POST(req: Request) {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') {
+    return NextResponse.json({ error: 'Coming soon' }, { status: 503 })
+  }
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

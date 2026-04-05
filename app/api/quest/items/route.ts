@@ -3,6 +3,9 @@ import { NextResponse } from 'next/server'
 
 // GET /api/quest/items — full items catalog (public, no auth required)
 export async function GET() {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') {
+    return NextResponse.json({ error: 'Coming soon' }, { status: 503 })
+  }
   const supabase = await createClient()
 
   const { data, error } = await supabase

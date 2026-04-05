@@ -61,6 +61,7 @@ export function QuestWorldClient({
   equipment,
   questChefMap,
 }: Props) {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') return null
   const [completedKeys, setCompletedKeys] = useState<Set<string>>(new Set(initialCompleted))
   const [platformXp, setPlatformXp] = useState(initialXp)
   const [level, setLevel] = useState(initialLevel)

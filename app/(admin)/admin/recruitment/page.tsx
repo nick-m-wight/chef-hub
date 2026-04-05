@@ -46,16 +46,16 @@ export default async function RecruitmentPage({
     .from("chef_applications")
     .select("id, full_name, location, cuisine_types, fit_score, stage, bland_call_outcome, checkr_status, created_at");
 
+  const orderedQuery = appQuery.order("created_at", { ascending: false });
   const result = activeStage
-    ? await appQuery.eq("stage", activeStage)
-    : await appQuery;
+    ? await orderedQuery.eq("stage", activeStage)
+    : await orderedQuery;
 
   if (result.error) {
     console.error("[recruitment/list] Query error:", result.error);
   }
 
-  const applications = ((result.data ?? []) as unknown as AppRow[])
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  const applications = (result.data ?? []) as unknown as AppRow[];
 
   return (
     <main className="p-8">

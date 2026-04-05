@@ -9,6 +9,8 @@ import type { Equipment, Item } from '@/lib/quest/items'
 export const metadata = { title: 'Quest — ChefHub' }
 
 export default async function QuestPage() {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') redirect('/dashboard')
+
   // Use getCurrentUser so DEV_BYPASS_AUTH works the same as on every other page
   const currentUser = await getCurrentUser()
   const isDevBypass = process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS_AUTH === 'true'

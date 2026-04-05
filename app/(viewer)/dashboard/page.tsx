@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { Avatar } from "@/components/ui";
-import { CheckCircle, Crown, ChefHat, Plus, Flame, UtensilsCrossed, Swords } from "lucide-react";
+import { CheckCircle, Crown, ChefHat, Plus, Flame, UtensilsCrossed } from "lucide-react";
 
 export const metadata = { title: "Dashboard — ChefHub" };
 
@@ -138,41 +138,6 @@ export default async function ViewerDashboard() {
             </div>
           )}
         </section>
-
-        {/* Quest World */}
-        {user.profile.quest_opted_in !== false && (
-          <section>
-            <p className="text-xs font-mono text-muted uppercase tracking-wider mb-3">Quest</p>
-            {user.profile.quest_opted_in === true ? (
-              <Link
-                href="/quest"
-                className="flex items-center gap-4 p-5 bg-panel border border-quest-gold/20 rounded-2xl hover:border-quest-gold/40 transition-colors group"
-              >
-                <div className="w-10 h-10 rounded-xl bg-quest-gold/10 flex items-center justify-center shrink-0">
-                  <Swords className="w-5 h-5 text-quest-gold" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-ice font-medium text-sm">Quest World</p>
-                  <p className="text-muted text-xs mt-0.5">Complete daily challenges, earn gear</p>
-                </div>
-                <span className="text-quest-gold text-sm group-hover:translate-x-0.5 transition-transform">→</span>
-              </Link>
-            ) : (
-              <div className="flex items-center justify-between p-5 bg-panel border border-dashed border-raised rounded-2xl">
-                <div>
-                  <p className="text-ice text-sm font-medium">Level up your cooking</p>
-                  <p className="text-muted text-xs mt-0.5">Daily quests, gear unlocks, chef leaderboards</p>
-                </div>
-                <Link
-                  href="/quest"
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-quest-gold/10 border border-quest-gold/30 text-quest-gold rounded-lg text-xs font-sans hover:bg-quest-gold/20 transition-colors shrink-0"
-                >
-                  Try it
-                </Link>
-              </div>
-            )}
-          </section>
-        )}
 
         {/* ChefHub Premium */}
         <section>

@@ -57,6 +57,7 @@ In Vercel → Project Settings → **Environment Variables**, add the following:
 | Variable | Value |
 |---|---|
 | `NEXT_PUBLIC_APP_URL` | `https://yourdomain.com` |
+| `NEXT_PUBLIC_QUEST_ENABLED` | `false` (quest mode is deferred to post-MVP — set to `true` to re-enable) |
 
 > **Never set** `DEV_BYPASS_AUTH` in production.
 

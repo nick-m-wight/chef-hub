@@ -48,14 +48,12 @@ export default async function AdminFeedbackPage({
   }
 
   const [{ data, error }, { data: countData }] = await Promise.all([
-    query,
+    query.order("created_at", { ascending: false }),
     admin.from("feedback").select("status"),
   ]);
   if (error) console.error("[admin/feedback]", error);
 
-  const rows = ((data ?? []) as unknown as FeedbackRow[]).sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-  );
+  const rows = (data ?? []) as unknown as FeedbackRow[];
 
   const counts = { open: 0, resolved: 0 };
   (countData ?? []).forEach((r) => {

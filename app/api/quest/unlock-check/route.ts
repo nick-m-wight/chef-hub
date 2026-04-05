@@ -8,6 +8,9 @@ import { canUnlock } from '@/lib/quest/unlock-check'
 // Evaluates all items the viewer can now unlock based on current XP/streak,
 // writes missing ones to player_inventory, returns newly unlocked items.
 export async function POST() {
+  if (process.env.NEXT_PUBLIC_QUEST_ENABLED !== 'true') {
+    return NextResponse.json({ error: 'Coming soon' }, { status: 503 })
+  }
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 

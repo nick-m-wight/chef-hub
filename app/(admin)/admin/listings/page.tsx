@@ -13,13 +13,10 @@ const STATUS_STYLE: Record<string, { label: string; icon: typeof Clock; color: s
 export default async function AdminListingsPage() {
   const supabase = createAdminClient();
 
-  const { data: listingsRaw } = await supabase
+  const { data: listings } = await supabase
     .from("partner_listings")
-    .select("id, title, brand, category, price_cents, status, click_count, imported_at, product_url");
-
-  const listings = (listingsRaw ?? []).sort(
-    (a, b) => new Date(b.imported_at ?? 0).getTime() - new Date(a.imported_at ?? 0).getTime()
-  );
+    .select("id, title, brand, category, price_cents, status, click_count, imported_at, product_url")
+    .order("imported_at", { ascending: false });
 
   return (
     <main className="p-8">
