@@ -5,7 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft, Brain, Phone, ShieldCheck, CheckCircle, XCircle,
-  Loader2, ChevronDown, ChevronUp,
+  Loader2, ChevronDown, ChevronUp, Pencil, SlidersHorizontal,
+  Instagram, Youtube,
 } from "lucide-react";
 import type { ChefApplication } from "@/types/database";
 import { cn } from "@/lib/utils";
@@ -169,7 +170,11 @@ export default function RecruitmentDetailPage() {
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [showApproveModal, setShowApproveModal] = useState(false);
   const [showDeclineModal, setShowDeclineModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showOverrideModal, setShowOverrideModal] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
+  const [editHandles, setEditHandles] = useState({ instagram: "", tiktok: "", youtube: "" });
+  const [overrideScore, setOverrideScore] = useState("");
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/admin/recruitment/${id}`, { cache: "no-store" });
@@ -179,13 +184,13 @@ export default function RecruitmentDetailPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  // Direct-update fetch helper — surfaces all errors, returns parsed body
-  async function post<T = unknown>(path: string, body?: Record<string, unknown>): Promise<T> {
+  // Fetch helper — surfaces all errors, returns parsed body
+  async function request<T = unknown>(method: string, path: string, body?: Record<string, unknown>): Promise<T> {
     setError(null);
     let res: Response;
     try {
       res = await fetch(path, {
-        method: "POST",
+        method,
         headers: { "Content-Type": "application/json" },
         body: body ? JSON.stringify(body) : undefined,
       });
@@ -201,6 +206,13 @@ export default function RecruitmentDetailPage() {
       throw new Error(msg);
     }
     return res.json() as Promise<T>;
+  }
+
+  function post<T = unknown>(path: string, body?: Record<string, unknown>) {
+    return request<T>("POST", path, body);
+  }
+  function patch<T = unknown>(path: string, body: Record<string, unknown>) {
+    return request<T>("PATCH", path, body);
   }
 
   if (loading) {
@@ -219,7 +231,11 @@ export default function RecruitmentDetailPage() {
     );
   }
 
-  const breakdown = app.fit_score_breakdown as Record<string, number> | null;
+  const breakdownRaw = app.fit_score_breakdown as Record<string, number | string> | null;
+  const reasoning = typeof breakdownRaw?.reasoning === "string" ? breakdownRaw.reasoning : null;
+  const breakdown = breakdownRaw
+    ? Object.fromEntries(Object.entries(breakdownRaw).filter(([, v]) => typeof v === "number")) as Record<string, number>
+    : null;
   const isTerminal = app.stage === "approved" || app.stage === "declined";
 
   // ── Derive step statuses ───────────────────────────────────────────────────
@@ -318,10 +334,41 @@ We appreciate your interest in ChefHub and wish you the best.
             )}>{app.stage}</span>
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-4 pt-4 border-t border-raised">
+        <div className="mt-4 flex flex-wrap gap-4 pt-4 border-t border-raised items-center">
           {app.offers_streaming && <span className="text-xs font-mono text-mid">📺 Streaming</span>}
           {app.offers_in_home    && <span className="text-xs font-mono text-mid">🏠 In-Home</span>}
           {app.offers_popup      && <span className="text-xs font-mono text-mid">🎪 Popup</span>}
+          <div className="flex-1" />
+          {app.instagram_handle && (
+            <a
+              href={`https://instagram.com/${app.instagram_handle.replace(/^@/, "")}`}
+              target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-xs font-mono text-muted hover:text-sky transition-colors"
+            >
+              <Instagram className="w-3.5 h-3.5" />@{app.instagram_handle.replace(/^@/, "")}
+            </a>
+          )}
+          {app.tiktok_handle && (
+            <a
+              href={`https://tiktok.com/@${app.tiktok_handle.replace(/^@/, "")}`}
+              target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-xs font-mono text-muted hover:text-sky transition-colors"
+            >
+              <span className="text-xs">♪</span>@{app.tiktok_handle.replace(/^@/, "")}
+            </a>
+          )}
+          {app.youtube_handle && (
+            <a
+              href={`https://youtube.com/@${app.youtube_handle.replace(/^@/, "")}`}
+              target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-xs font-mono text-muted hover:text-sky transition-colors"
+            >
+              <Youtube className="w-3.5 h-3.5" />@{app.youtube_handle.replace(/^@/, "")}
+            </a>
+          )}
+          {!app.instagram_handle && !app.tiktok_handle && !app.youtube_handle && (
+            <span className="text-xs font-mono text-muted italic">No social handles on file</span>
+          )}
         </div>
       </div>
 
@@ -344,7 +391,7 @@ We appreciate your interest in ChefHub and wish you the best.
                   )}
                 </div>
                 {breakdown && (
-                  <div className="space-y-2">
+                  <div className="space-y-2 mb-4">
                     {Object.entries(breakdown).map(([k, v]) => (
                       <div key={k} className="flex items-center gap-3">
                         <span className="text-xs font-mono text-muted capitalize w-32 shrink-0">
@@ -358,27 +405,58 @@ We appreciate your interest in ChefHub and wish you the best.
                     ))}
                   </div>
                 )}
+                {reasoning && (
+                  <div className="bg-bg border border-raised rounded-lg px-4 py-3">
+                    <p className="text-xs font-mono text-muted uppercase tracking-wider mb-1.5">Claude&apos;s Reasoning</p>
+                    <p className="text-sm text-mid leading-relaxed">{reasoning}</p>
+                  </div>
+                )}
               </>
             ) : (
               <p className="text-sm text-muted font-mono">Not yet scored</p>
             )}
           </div>
           {!isTerminal && (
-            <ActionButton
-              label={app.fit_score !== null ? "Re-score" : "Run Score"}
-              icon={Brain}
-              onClick={async () => {
-                const scored = await post<{ total: number; breakdown: Record<string, number> }>(
-                  `/api/admin/recruitment/score/${app.id}`
-                );
-                setApp(prev => prev ? {
-                  ...prev,
-                  fit_score: scored.total,
-                  fit_score_breakdown: scored.breakdown as App["fit_score_breakdown"],
-                  stage: "scored",
-                } : prev);
-              }}
-            />
+            <div className="flex flex-col gap-2 shrink-0">
+              <ActionButton
+                label={app.fit_score !== null ? "Re-score" : "Run Score"}
+                icon={Brain}
+                onClick={async () => {
+                  const scored = await post<{ total: number; breakdown: Record<string, number>; reasoning: string }>(
+                    `/api/admin/recruitment/score/${app.id}`
+                  );
+                  setApp(prev => prev ? {
+                    ...prev,
+                    fit_score: scored.total,
+                    fit_score_breakdown: { ...scored.breakdown, reasoning: scored.reasoning } as App["fit_score_breakdown"],
+                    stage: "scored",
+                  } : prev);
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setEditHandles({
+                    instagram: app.instagram_handle ?? "",
+                    tiktok: app.tiktok_handle ?? "",
+                    youtube: app.youtube_handle ?? "",
+                  });
+                  setShowEditModal(true);
+                }}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-sans font-semibold border border-muted text-mid hover:text-ice hover:border-slate transition-colors"
+              >
+                <Pencil className="w-4 h-4" /> Edit Info
+              </button>
+              {app.fit_score !== null && (
+                <button
+                  type="button"
+                  onClick={() => { setOverrideScore(String(app.fit_score)); setShowOverrideModal(true); }}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-sans font-semibold border border-muted text-mid hover:text-ice hover:border-slate transition-colors"
+                >
+                  <SlidersHorizontal className="w-4 h-4" /> Override
+                </button>
+              )}
+            </div>
           )}
         </div>
       </StepCard>
@@ -555,6 +633,113 @@ We appreciate your interest in ChefHub and wish you the best.
                 await post(`/api/admin/recruitment/approve/${app.id}`);
                 setShowApproveModal(false);
                 router.push("/admin/chefs");
+              }}
+            />
+          </div>
+        </Modal>
+      )}
+
+      {/* ── Edit Info modal ──────────────────────────────────────────────────── */}
+      {showEditModal && (
+        <Modal title="Edit Social Info & Re-score" onClose={() => setShowEditModal(false)}>
+          <p className="text-sm text-mid mb-4">
+            Correct social handles, then save to update the record and trigger a fresh AI score.
+          </p>
+          <div className="space-y-3 mb-5">
+            {[
+              { label: "Instagram handle", key: "instagram", prefix: "instagram.com/@" },
+              { label: "TikTok handle",    key: "tiktok",    prefix: "tiktok.com/@" },
+              { label: "YouTube handle",   key: "youtube",   prefix: "youtube.com/@" },
+            ].map(({ label, key, prefix }) => (
+              <div key={key}>
+                <label className="block text-xs font-mono text-muted mb-1">{label}</label>
+                <div className="flex items-center bg-raised border border-muted rounded-lg overflow-hidden focus-within:border-signal">
+                  <span className="text-xs font-mono text-muted px-3 py-2 border-r border-muted whitespace-nowrap">{prefix}</span>
+                  <input
+                    type="text"
+                    value={editHandles[key as keyof typeof editHandles]}
+                    onChange={e => setEditHandles(prev => ({ ...prev, [key]: e.target.value }))}
+                    placeholder="handle"
+                    className="flex-1 bg-transparent px-3 py-2 text-sm text-ice placeholder-muted font-mono focus:outline-none"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-3 justify-end">
+            <button
+              onClick={() => setShowEditModal(false)}
+              className="px-4 py-2 rounded-lg text-sm font-sans font-semibold text-mid hover:text-ice border border-raised hover:border-slate transition-colors"
+            >
+              Cancel
+            </button>
+            <ActionButton
+              label="Save & Re-score"
+              icon={Brain}
+              onClick={async () => {
+                await patch(`/api/admin/recruitment/${app.id}`, {
+                  instagram_handle: editHandles.instagram || null,
+                  tiktok_handle: editHandles.tiktok || null,
+                  youtube_handle: editHandles.youtube || null,
+                });
+                const scored = await post<{ total: number; breakdown: Record<string, number>; reasoning: string }>(
+                  `/api/admin/recruitment/score/${app.id}`
+                );
+                setApp(prev => prev ? {
+                  ...prev,
+                  instagram_handle: editHandles.instagram || null,
+                  tiktok_handle: editHandles.tiktok || null,
+                  youtube_handle: editHandles.youtube || null,
+                  fit_score: scored.total,
+                  fit_score_breakdown: { ...scored.breakdown, reasoning: scored.reasoning } as App["fit_score_breakdown"],
+                  stage: "scored",
+                } : prev);
+                setShowEditModal(false);
+              }}
+            />
+          </div>
+        </Modal>
+      )}
+
+      {/* ── Override Score modal ──────────────────────────────────────────────── */}
+      {showOverrideModal && (
+        <Modal title="Override Fit Score" onClose={() => setShowOverrideModal(false)}>
+          <p className="text-sm text-mid mb-4">
+            Manually set the fit score. This bypasses AI scoring — use when you have context Claude doesn&apos;t.
+          </p>
+          <div className="mb-5">
+            <label className="block text-xs font-mono text-muted mb-1">Score (0–100)</label>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={overrideScore}
+              onChange={e => setOverrideScore(e.target.value)}
+              className="w-32 bg-raised border border-muted rounded-lg px-3 py-2 text-sm text-ice font-mono focus:outline-none focus:border-signal"
+            />
+            {overrideScore !== "" && Number(overrideScore) < 60 && (
+              <p className="text-xs font-mono text-red mt-2">Below 60 — qualification call will remain blocked.</p>
+            )}
+          </div>
+          <div className="flex gap-3 justify-end">
+            <button
+              onClick={() => setShowOverrideModal(false)}
+              className="px-4 py-2 rounded-lg text-sm font-sans font-semibold text-mid hover:text-ice border border-raised hover:border-slate transition-colors"
+            >
+              Cancel
+            </button>
+            <ActionButton
+              label="Apply Override"
+              icon={SlidersHorizontal}
+              onClick={async () => {
+                const score = Number(overrideScore);
+                if (isNaN(score) || score < 0 || score > 100) {
+                  setError("Score must be 0–100");
+                  throw new Error("invalid score");
+                }
+                await patch(`/api/admin/recruitment/${app.id}`, { fit_score: score });
+                setApp(prev => prev ? { ...prev, fit_score: score, stage: "scored" } : prev);
+                setShowOverrideModal(false);
               }}
             />
           </div>

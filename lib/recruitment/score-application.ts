@@ -127,7 +127,10 @@ export async function scoreApplication(applicationId: string): Promise<FitScoreR
     .from("chef_applications")
     .update({
       fit_score: result.total,
-      fit_score_breakdown: JSON.parse(JSON.stringify(result.breakdown)),
+      fit_score_breakdown: JSON.parse(JSON.stringify({
+        ...result.breakdown,
+        reasoning: result.reasoning,
+      })),
       stage: "scored",
       updated_at: new Date().toISOString(),
     })
