@@ -169,13 +169,6 @@ export function SignUpForm() {
         )}
       </div>
 
-      <div className="flex items-center justify-between p-3 rounded-lg bg-raised/60 border border-raised">
-        <p className="text-sm text-mid">Are you a chef?</p>
-        <Link href="/apply" className="text-sm text-signal hover:text-sky transition-colors font-medium">
-          Apply here →
-        </Link>
-      </div>
-
       <Button
         type="submit"
         className="w-full"
@@ -183,6 +176,27 @@ export function SignUpForm() {
       >
         {isSubmitting ? "Creating account..." : "Sign Up"}
       </Button>
+
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-raised" />
+        </div>
+        <div className="relative flex justify-center text-xs text-muted uppercase tracking-wider">
+          <span className="bg-panel px-3">or</span>
+        </div>
+      </div>
+
+      <Link
+        href="/apply"
+        className="flex flex-col items-center gap-1 w-full p-4 rounded-lg border border-amber/30 bg-amber/5 hover:bg-amber/10 hover:border-amber/50 transition-colors group"
+      >
+        <span className="font-serif text-base text-amber group-hover:text-gold transition-colors">
+          Are you a chef?
+        </span>
+        <span className="font-sans text-xs text-mid">
+          Apply to share your craft on the platform →
+        </span>
+      </Link>
     </form>
   );
 }
