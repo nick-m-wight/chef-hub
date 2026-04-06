@@ -18,21 +18,21 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 
 ### Viewer
 - [x] Sign up with email — receives confirmation email
-- [!] Confirm email — redirected to `/onboarding`
-- [!] Complete onboarding (cuisine picker → auto-follows up to 3 chefs → lands on `/dashboard`)
+- [!] Confirm email — redirected to `/onboarding` — needs Supabase Site URL set to production domain in Auth → URL Configuration
+- [ ] Complete onboarding (cuisine picker → auto-follows up to 3 chefs → lands on `/dashboard`)
 - [x] Sign in with existing account — lands on `/dashboard`
 - [x] Sign out — redirected to homepage
-- [ ] Forgot password — click "Forgot password?" on sign-in → enter email → receive reset email → click link → set new password → redirected to sign-in with success message
+- [x] Forgot password — full flow works (email → reset link → new password → sign-in success message)
 
 ### Chef
-- [!] Apply via `/apply` — application submitted, confirmation shown
+- [x] Apply via `/apply` — application submitted, row confirmed in DB
 - [ ] Application triggers Checkr background check (verify in Checkr dashboard)
 - [ ] Admin approves chef — chef receives approval email with login link
 - [ ] Chef signs in — lands on Studio, not viewer dashboard
 - [ ] Chef cannot access `/admin/*` routes (should get 403 or redirect)
 
 ### Admin
-- [ ] Admin signs in — can access `/admin/dashboard`
+- [x] Admin signs in — can access `/admin/dashboard`
 - [ ] Non-admin cannot access `/admin/*` routes
 
 ---
@@ -224,4 +224,4 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 | 7 | Apply | No admin email received after application | config — verify ADMIN_EMAIL and RESEND_FROM are set in Vercel env |
 ---
 
-*Last updated: April 2026 — MVP pre-launch*
+*Last updated: April 2026 — QA in progress, stopped after section 1*

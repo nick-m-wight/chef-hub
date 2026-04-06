@@ -11,7 +11,12 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      // Get user role to redirect appropriately
+      // If an explicit next param was provided (e.g. password reset), honour it directly
+      if (next !== "/") {
+        return NextResponse.redirect(`${origin}${next}`);
+      }
+
+      // Otherwise redirect based on role
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -24,7 +29,6 @@ export async function GET(request: NextRequest) {
           .single();
 
         if (profile) {
-          // Redirect based on role
           if (profile.role === "chef") {
             return NextResponse.redirect(`${origin}/studio`);
           } else if (profile.role === "admin") {
@@ -37,7 +41,7 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      return NextResponse.redirect(`${origin}${next}`);
+      return NextResponse.redirect(`${origin}/`);
     }
   }
 

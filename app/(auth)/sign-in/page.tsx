@@ -9,7 +9,7 @@ export default async function SignInPage({
   const { reset } = await searchParams;
 
   return (
-    <div className="bg-panel rounded-lg border border-raised p-8">
+    <div className="max-w-md mx-auto bg-panel rounded-lg border border-raised p-8">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-serif font-bold mb-2">
           Welcome Back

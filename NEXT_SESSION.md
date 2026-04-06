@@ -14,12 +14,17 @@
 - Double email fix on chef approval ✅
 - Viewer onboarding (cuisine picker → auto-follow → /dashboard) ✅
 - Feedback system (/feedback, /api/feedback, /admin/feedback, footer link) ✅
+- Quest mode feature-flagged off (NEXT_PUBLIC_QUEST_ENABLED=false) ✅
+- Terms + Privacy pages (/terms, /privacy) ✅
+- Supabase max-rows raised to 10k, JS sort workarounds removed ✅
+- Auth signup redesign (two-panel viewer/chef, confirm password, forgot password flow) ✅
+- Auth callback fix (respects ?next= param for password reset) ✅
 
 ---
 
 ## Remaining Before MVP Launch
 
-### 1 — Quest Mode: feature-flag off for MVP
+### 1 — Quest Mode: feature-flag off for MVP ✅
 
 **Decision:** Quest mode is deferred to post-MVP. Code stays in the repo. DO NOT delete migrations.
 
@@ -35,23 +40,31 @@
 - Remind Nick to add `NEXT_PUBLIC_QUEST_ENABLED=false` to Vercel env manually
 - Do NOT delete any quest files, migrations, or DB tables
 
-### 2 — Stripe price IDs (config, not code)
+### 2 — Stripe price IDs (config, not code) — pending Nick
 Before any platform subscriptions work in production:
 - Create two products in Stripe dashboard: "ChefHub Monthly $9" and "ChefHub Monthly $13"
 - Set `STRIPE_PLATFORM_MONTHLY_9_PRICE_ID` and `STRIPE_PLATFORM_MONTHLY_13_PRICE_ID` in Vercel env
 
-### 3 — Terms of Service + Privacy Policy pages
+### 3 — Terms of Service + Privacy Policy pages ✅
 Legally required before public launch. Simple static pages at `/terms` and `/privacy`.
 Add links in the footer.
 
-### 4 — Supabase PostgREST max-rows (investigate)
+### 4 — Supabase PostgREST max-rows ✅
 `.order(ascending: false)` silently drops rows — workaround (JS sort) is in place everywhere.
 Root cause: likely `max-rows` project setting in Supabase dashboard (Settings → API).
 Check and raise the limit before launch so we can remove the workarounds.
 
-### 5 — MVP QA pass
+### 5 — MVP QA pass *(in progress — stopped after section 1)*
 Run the full manual QA checklist before any public launch:
 `C:\dev\chef-hub\QA_CHECKLIST.md`
+
+**Before resuming QA:**
+- Deploy `fix/auth-signup-flows` branch to production (merge PR first)
+- Set Supabase Site URL to production domain: Auth → URL Configuration → Site URL
+- Add `http://localhost:3000/**` to Supabase redirect URLs for local testing (already done)
+- Set `RESEND_API_KEY`, `RESEND_FROM`, `ADMIN_EMAIL` in Vercel env (email notifications not working without these)
+
+**Resume QA at:** Section 2 — Viewer Dashboard & Discovery
 
 ---
 

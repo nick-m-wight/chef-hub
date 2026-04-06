@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ResetPasswordPage() {
@@ -30,14 +31,18 @@ export default function ResetPasswordPage() {
     setLoading(false);
 
     if (error) {
-      setError(error.message);
+      if (error.message.toLowerCase().includes("session")) {
+        setError("This reset link has expired or already been used. Please request a new one.");
+      } else {
+        setError(error.message);
+      }
     } else {
       router.push("/sign-in?reset=success");
     }
   };
 
   return (
-    <div className="bg-panel rounded-lg border border-raised p-8">
+    <div className="max-w-md mx-auto bg-panel rounded-lg border border-raised p-8">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-serif font-bold mb-2">Set New Password</h1>
         <p className="text-mid text-sm">Choose a new password for your account.</p>
@@ -88,6 +93,13 @@ export default function ResetPasswordPage() {
           {loading ? "Updating..." : "Update Password"}
         </button>
       </form>
+
+      <div className="mt-6 text-center text-sm text-mid">
+        Link expired?{" "}
+        <Link href="/forgot-password" className="text-signal hover:text-sky transition-colors">
+          Request a new one
+        </Link>
+      </div>
     </div>
   );
 }

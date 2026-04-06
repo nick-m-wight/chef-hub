@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
 
   if (submitted) {
     return (
-      <div className="bg-panel rounded-lg border border-raised p-8 text-center space-y-4">
+      <div className="max-w-md mx-auto bg-panel rounded-lg border border-raised p-8 text-center space-y-4">
         <div className="text-green text-2xl font-serif">✓</div>
         <h3 className="text-xl font-serif">Check your email</h3>
         <p className="text-mid text-sm">
@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="bg-panel rounded-lg border border-raised p-8">
+    <div className="max-w-md mx-auto bg-panel rounded-lg border border-raised p-8">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-serif font-bold mb-2">Reset Password</h1>
         <p className="text-mid text-sm">
