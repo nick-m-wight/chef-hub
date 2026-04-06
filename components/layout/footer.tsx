@@ -47,7 +47,7 @@ export function Footer() {
             <h3 className="font-medium mb-4">For Chefs</h3>
             <ul className="space-y-2 text-sm text-mid">
               <li>
-                <Link href="/sign-up?role=chef" className="hover:text-ice transition-colors">
+                <Link href="/apply" className="hover:text-ice transition-colors">
                   Become a Chef
                 </Link>
               </li>

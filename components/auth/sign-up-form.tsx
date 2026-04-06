@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Input } from "@/components/ui";
 import { z } from "zod";
@@ -11,13 +12,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 const signUpSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
+  confirmPassword: z.string().min(1, "Please confirm your password"),
   username: z
     .string()
     .min(3, "Username must be at least 3 characters")
     .max(20, "Username must be less than 20 characters")
     .regex(/^[a-z0-9-]+$/, "Username can only contain lowercase letters, numbers, and hyphens"),
   displayName: z.string().min(2, "Display name must be at least 2 characters"),
-  role: z.enum(["viewer", "chef"]),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
 });
 
 type SignUpFormData = z.infer<typeof signUpSchema>;
@@ -31,15 +35,9 @@ export function SignUpForm() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    watch,
   } = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: {
-      role: "viewer",
-    },
   });
-
-  const role = watch("role");
 
   const onSubmit = async (data: SignUpFormData) => {
     try {
@@ -55,7 +53,7 @@ export function SignUpForm() {
           data: {
             username: data.username,
             display_name: data.displayName,
-            role: data.role,
+            role: "viewer",
           },
         },
       });
@@ -127,6 +125,21 @@ export function SignUpForm() {
       </div>
 
       <div>
+        <label htmlFor="confirmPassword" className="block text-sm font-medium mb-2">
+          Confirm Password
+        </label>
+        <Input
+          id="confirmPassword"
+          type="password"
+          placeholder="••••••••"
+          {...register("confirmPassword")}
+        />
+        {errors.confirmPassword && (
+          <p className="mt-1 text-sm text-red">{errors.confirmPassword.message}</p>
+        )}
+      </div>
+
+      <div>
         <label htmlFor="username" className="block text-sm font-medium mb-2">
           Username
         </label>
@@ -156,39 +169,11 @@ export function SignUpForm() {
         )}
       </div>
 
-      <div>
-        <label className="block text-sm font-medium mb-3">I'm here to...</label>
-        <div className="space-y-2">
-          <label className="flex items-center gap-3 p-4 rounded-lg border border-muted hover:border-signal cursor-pointer bg-panel">
-            <input
-              type="radio"
-              value="viewer"
-              {...register("role")}
-              className="w-4 h-4 text-signal"
-            />
-            <div>
-              <div className="font-medium">Watch & Learn</div>
-              <div className="text-sm text-mid">
-                Explore chefs, watch streams, book experiences
-              </div>
-            </div>
-          </label>
-
-          <label className="flex items-center gap-3 p-4 rounded-lg border border-muted hover:border-signal cursor-pointer bg-panel">
-            <input
-              type="radio"
-              value="chef"
-              {...register("role")}
-              className="w-4 h-4 text-signal"
-            />
-            <div>
-              <div className="font-medium">Share My Craft</div>
-              <div className="text-sm text-mid">
-                Stream, teach, and monetize my culinary skills
-              </div>
-            </div>
-          </label>
-        </div>
+      <div className="flex items-center justify-between p-3 rounded-lg bg-raised/60 border border-raised">
+        <p className="text-sm text-mid">Are you a chef?</p>
+        <Link href="/apply" className="text-sm text-signal hover:text-sky transition-colors font-medium">
+          Apply here →
+        </Link>
       </div>
 
       <Button

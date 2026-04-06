@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { SignInForm } from "@/components/auth/sign-in-form";
 
-export default function SignInPage() {
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reset?: string }>;
+}) {
+  const { reset } = await searchParams;
+
   return (
     <div className="bg-panel rounded-lg border border-raised p-8">
       <div className="text-center mb-8">
@@ -12,6 +18,12 @@ export default function SignInPage() {
           Sign in to your ChefHub account
         </p>
       </div>
+
+      {reset === "success" && (
+        <div className="mb-4 p-3 rounded-lg bg-green/10 border border-green/40 text-green text-sm text-center">
+          Password updated — sign in with your new password.
+        </div>
+      )}
 
       <SignInForm />
 

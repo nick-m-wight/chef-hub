@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Input } from "@/components/ui";
 import { z } from "zod";
@@ -101,9 +102,14 @@ export function SignInForm() {
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium mb-2">
-          Password
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label htmlFor="password" className="block text-sm font-medium">
+            Password
+          </label>
+          <Link href="/forgot-password" className="text-xs text-signal hover:text-sky transition-colors">
+            Forgot password?
+          </Link>
+        </div>
         <Input
           id="password"
           type="password"

@@ -17,15 +17,15 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 ## 1. Auth
 
 ### Viewer
-- [ ] Sign up with email — receives confirmation email
-- [ ] Confirm email — redirected to `/onboarding`
-- [ ] Complete onboarding (cuisine picker → auto-follows up to 3 chefs → lands on `/dashboard`)
-- [ ] Sign in with existing account — lands on `/dashboard`
-- [ ] Sign out — redirected to homepage
-- [ ] Forgot password — receives reset email, can reset and sign in
+- [x] Sign up with email — receives confirmation email
+- [!] Confirm email — redirected to `/onboarding`
+- [!] Complete onboarding (cuisine picker → auto-follows up to 3 chefs → lands on `/dashboard`)
+- [x] Sign in with existing account — lands on `/dashboard`
+- [x] Sign out — redirected to homepage
+- [ ] Forgot password — click "Forgot password?" on sign-in → enter email → receive reset email → click link → set new password → redirected to sign-in with success message
 
 ### Chef
-- [ ] Apply via `/apply` — application submitted, confirmation shown
+- [!] Apply via `/apply` — application submitted, confirmation shown
 - [ ] Application triggers Checkr background check (verify in Checkr dashboard)
 - [ ] Admin approves chef — chef receives approval email with login link
 - [ ] Chef signs in — lands on Studio, not viewer dashboard
@@ -215,8 +215,13 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 
 | # | Area | Description | Status |
 |---|------|-------------|--------|
-|   |      |             |        |
-
+| 1 | Auth email | Confirmation email link redirected to localhost instead of production URL | config — set Site URL in Supabase → Auth → URL Configuration |
+| 2 | Sign-up | No confirm password field | fixed in code |
+| 3 | Sign-in | No forgot password link | fixed in code — /forgot-password and /reset-password pages added |
+| 4 | Sign-up | Chef role radio in sign-up bypassed recruitment pipeline | fixed — removed chef option, redirects to /apply |
+| 5 | Studio | Chef created via sign-up (not /apply) had no studio access | fixed by #4 — chefs must go through /apply to get is_approved=true |
+| 6 | Apply | No obvious link to /apply for chef applicants | fixed — footer "Become a Chef" now links to /apply |
+| 7 | Apply | No admin email received after application | config — verify ADMIN_EMAIL and RESEND_FROM are set in Vercel env |
 ---
 
 *Last updated: April 2026 — MVP pre-launch*
