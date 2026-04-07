@@ -136,11 +136,12 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
     setRegenerating(true)
     try {
       const res = await fetch('/api/mux/regenerate-key', { method: 'POST' })
-      if (res.ok) {
-        const { stream_key, stream_id } = await res.json()
-        setStreamKey(stream_key)
-        setStreamId(stream_id)
-      }
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Failed to regenerate key')
+      setStreamKey(data.stream_key)
+      setStreamId(data.stream_id)
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to regenerate key')
     } finally {
       setRegenerating(false)
     }
@@ -269,7 +270,7 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
           )}>
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               className="sr-only"
               onChange={(e) => setThumbnail(e.target.files?.[0] ?? null)}
             />

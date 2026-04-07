@@ -233,7 +233,7 @@ export function UploadVideo() {
             />
           )}
           <label className="flex items-center gap-2 px-3 py-2 bg-panel border border-raised rounded-lg text-sm text-mid hover:text-ice hover:border-slate transition-colors cursor-pointer">
-            <input type="file" accept="image/*" onChange={handleThumbnailSelect} className="sr-only" />
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleThumbnailSelect} className="sr-only" />
             {thumbnailFile ? 'Change thumbnail' : 'Upload thumbnail'}
           </label>
         </div>

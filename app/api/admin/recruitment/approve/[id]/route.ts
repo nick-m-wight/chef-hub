@@ -91,6 +91,7 @@ export async function POST(
       location: app.location,
       cuisines: app.cuisine_types,
       background_check_status: "clear",
+      is_approved: true,
       updated_at: new Date().toISOString(),
     })
     .eq("id", authData.user.id);

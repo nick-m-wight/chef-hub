@@ -631,7 +631,9 @@ We appreciate your interest in ChefHub and wish you the best.
               variant="success"
               onClick={async () => {
                 await post(`/api/admin/recruitment/approve/${app.id}`);
+                setApp(prev => prev ? { ...prev, stage: "approved" } : prev);
                 setShowApproveModal(false);
+                router.refresh();
                 router.push("/admin/chefs");
               }}
             />
