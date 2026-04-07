@@ -18,6 +18,7 @@ export default async function GoLivePage() {
         initialStreamId={chef.mux_stream_id}
         isAlreadyLive={!!chef.mux_stream_id}
         restreamAddOn={chef.restream_add_on}
+        streamingEnabled={process.env.LIVE_STREAMING_ENABLED === 'true'}
       />
     </main>
   )

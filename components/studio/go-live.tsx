@@ -30,6 +30,7 @@ interface GoLiveProps {
   initialStreamId: string | null
   isAlreadyLive: boolean
   restreamAddOn: string | null
+  streamingEnabled: boolean
 }
 
 const CATEGORIES = [
@@ -52,7 +53,37 @@ interface ChatMessage {
   timestamp: Date
 }
 
-export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restreamAddOn }: GoLiveProps) {
+export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restreamAddOn, streamingEnabled }: GoLiveProps) {
+  if (!streamingEnabled) {
+    return (
+      <div className="max-w-lg">
+        <div className="bg-panel border border-raised rounded-2xl p-8 text-center">
+          <div className="w-14 h-14 rounded-full bg-signal/10 border border-signal/20 flex items-center justify-center mx-auto mb-5">
+            <Radio className="w-7 h-7 text-signal" />
+          </div>
+          <h2 className="text-xl font-serif font-bold text-ice mb-2">Live Streaming Coming Soon</h2>
+          <p className="text-mid text-sm leading-relaxed mb-6">
+            Live streaming is rolling out to ChefHub chefs shortly. We&apos;ll notify you by email as soon as your account is enabled.
+          </p>
+          <div className="bg-bg border border-raised rounded-xl p-4 text-left space-y-3 mb-6">
+            <p className="text-xs font-mono text-muted uppercase tracking-wider mb-2">What you&apos;ll be able to do</p>
+            {[
+              'Stream live cooking sessions directly from OBS or your phone',
+              'Accept tips and interact with viewers in real time',
+              'Stream to Twitch, YouTube, and Instagram simultaneously',
+              'Replay saved automatically to your content library',
+            ].map(item => (
+              <div key={item} className="flex items-start gap-2.5">
+                <div className="w-1.5 h-1.5 rounded-full bg-signal mt-1.5 shrink-0" />
+                <p className="text-sm text-mid">{item}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted font-mono">In the meantime, you can upload pre-recorded videos from your studio.</p>
+        </div>
+      </div>
+    )
+  }
   const [mode, setMode] = useState<'setup' | 'live'>(isAlreadyLive ? 'live' : 'setup')
   const [streamTitle, setStreamTitle] = useState('')
   const [category, setCategory] = useState('')
@@ -65,6 +96,7 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
   const [copied, setCopied] = useState(false)
   const [regenerating, setRegenerating] = useState(false)
   const [goingLive, setGoingLive] = useState(false)
+  const [goLiveError, setGoLiveError] = useState<string | null>(null)
   const [endingStream, setEndingStream] = useState(false)
   const [multistreamEnabled, setMultistreamEnabled] = useState<Record<string, boolean>>({})
   const [tags, setTags] = useState<string[]>([])
@@ -150,19 +182,21 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
   async function handleGoLive() {
     if (!streamTitle.trim()) return
     setGoingLive(true)
+    setGoLiveError(null)
     try {
       const res = await fetch('/api/mux/create-stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: streamTitle, access: accessLevel }),
       })
-      if (res.ok) {
-        const { stream_key, stream_id, video_id } = await res.json()
-        setStreamKey(stream_key)
-        setStreamId(stream_id)
-        setVideoId(video_id)
-        setMode('live')
-      }
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Failed to start stream')
+      setStreamKey(data.stream_key)
+      setStreamId(data.stream_id)
+      setVideoId(data.video_id)
+      setMode('live')
+    } catch (err) {
+      setGoLiveError(err instanceof Error ? err.message : 'Failed to start stream')
     } finally {
       setGoingLive(false)
     }
@@ -409,6 +443,13 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
             </p>
           )}
         </div>
+
+        {/* Go Live error */}
+        {goLiveError && (
+          <div className="p-3 bg-red/10 border border-red/30 rounded-lg text-red text-sm font-mono">
+            {goLiveError}
+          </div>
+        )}
 
         {/* Go Live button */}
         <button
