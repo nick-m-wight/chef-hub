@@ -54,7 +54,24 @@ Add links in the footer.
 Root cause: likely `max-rows` project setting in Supabase dashboard (Settings → API).
 Check and raise the limit before launch so we can remove the workarounds.
 
-### 5 — MVP QA pass *(in progress — stopped after section 1)*
+### 5 — Footer links — build missing pages
+The footer (`components/layout/footer.tsx`) links to 5 pages that 404:
+
+| Route | Purpose |
+|---|---|
+| `/how-it-works` | Viewer explainer — watch, subscribe, book, tip |
+| `/safety` | Trust & safety, background checks, host guidelines |
+| `/chef-resources` | Application process, studio tools, payout info |
+| `/pricing` | Platform subscription tiers ($9/$13/mo), what's free |
+| `/contact` | Simple contact form → Resend email to ADMIN_EMAIL |
+
+Also `/about` exists but `/how-it-works` overlaps — keep them distinct (About = mission/story, How It Works = product walkthrough).
+
+All pages should be static, use the public layout, match the existing design tokens (dark bg, serif headings, sans body). Keep copy tight — these are pre-launch placeholder pages, not marketing copy. No new DB tables needed.
+
+Build order: how-it-works → safety → chef-resources → pricing → contact.
+
+### 6 — MVP QA pass *(in progress — stopped after section 1)*
 Run the full manual QA checklist before any public launch:
 `C:\dev\chef-hub\QA_CHECKLIST.md`
 
