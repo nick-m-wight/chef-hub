@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { createAdminClient } from "@/lib/supabase/server";
 import { notifyChefDeclined } from "@/lib/recruitment/notify";
@@ -48,6 +49,8 @@ export async function POST(
   if (error) {
     return NextResponse.json({ error: "Failed to decline application" }, { status: 500 });
   }
+
+  revalidatePath("/admin/recruitment");
 
   if (app) {
     notifyChefDeclined({

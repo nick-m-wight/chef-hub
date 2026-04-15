@@ -45,7 +45,7 @@ export function SignInForm() {
         // Fetch user profile to determine redirect
         const { data: profile } = await supabase
           .from("profiles")
-          .select("role")
+          .select("role, onboarding_complete")
           .eq("id", authData.user.id)
           .single();
 
@@ -54,6 +54,8 @@ export function SignInForm() {
           router.push("/studio");
         } else if (profile?.role === "admin") {
           router.push("/admin/dashboard");
+        } else if (!profile?.onboarding_complete) {
+          router.push("/onboarding");
         } else {
           router.push("/dashboard");
         }

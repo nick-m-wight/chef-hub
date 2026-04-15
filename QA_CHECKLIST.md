@@ -19,21 +19,21 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 ### Viewer
 - [x] Sign up with email — receives confirmation email
 - [!] Confirm email — redirected to `/onboarding` — needs Supabase Site URL set to production domain in Auth → URL Configuration
-- [ ] Complete onboarding (cuisine picker → auto-follows up to 3 chefs → lands on `/dashboard`)
+- [x] Complete onboarding (cuisine picker → auto-follows up to 3 chefs → lands on `/dashboard`)
 - [x] Sign in with existing account — lands on `/dashboard`
 - [x] Sign out — redirected to homepage
 - [x] Forgot password — full flow works (email → reset link → new password → sign-in success message)
 
 ### Chef
 - [x] Apply via `/apply` — application submitted, row confirmed in DB
-- [ ] Application triggers Checkr background check (verify in Checkr dashboard)
-- [ ] Admin approves chef — chef receives approval email with login link
-- [ ] Chef signs in — lands on Studio, not viewer dashboard
+- [!] Application triggers Checkr background check (verify in Checkr dashboard)
+- [!] Admin approves chef — chef receives approval email with login link
+- [!] Chef signs in — lands on Studio, not viewer dashboard
 - [ ] Chef cannot access `/admin/*` routes (should get 403 or redirect)
 
 ### Admin
 - [x] Admin signs in — can access `/admin/dashboard`
-- [ ] Non-admin cannot access `/admin/*` routes
+- [x] Non-admin cannot access `/admin/*` routes
 
 ---
 
@@ -222,6 +222,12 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 | 5 | Studio | Chef created via sign-up (not /apply) had no studio access | fixed by #4 — chefs must go through /apply to get is_approved=true |
 | 6 | Apply | No obvious link to /apply for chef applicants | fixed — footer "Become a Chef" now links to /apply |
 | 7 | Apply | No admin email received after application | config — verify ADMIN_EMAIL and RESEND_FROM are set in Vercel env |
+|8|viewer sign-in|no onboarding prompt on direct sign-in (sign-up email flow worked, direct sign-in skipped onboarding check)|fixed — sign-in form now checks onboarding_complete and redirects to /onboarding|
+|8b|viewer sign-up|no confirmation email received|config — set Site URL in Supabase → Auth → URL Configuration (same as issue 1)|
+|9|chef apply|checkr error due to no auth|known|
+|10|chef apply|admin notification email goes to ADMIN_EMAIL env var (defaults to admin@chefhub.com)|config — set ADMIN_EMAIL in Vercel env|
+|11|chef admin|new approved chef did not show up in chefs list|fixed — approve route now calls revalidatePath("/admin/chefs"); stale router cache was the cause|
+|12|chef approve|generateLink failure was silent — chef got broken "Get Started" link with no password and no way to log in|fixed — approve route now returns 500 if generateLink fails instead of sending broken link|
 ---
 
 *Last updated: April 2026 — QA in progress, stopped after section 1*

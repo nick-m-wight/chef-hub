@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -55,6 +56,7 @@ export async function POST(
         updated_at: new Date().toISOString(),
       })
       .eq("id", id);
+    revalidatePath("/admin/recruitment");
     return NextResponse.json({ ok: true, candidate_id: fakeCandidateId, report_id: fakeReportId, dev: true });
   }
 
@@ -101,5 +103,6 @@ export async function POST(
     })
     .eq("id", id);
 
+  revalidatePath("/admin/recruitment");
   return NextResponse.json({ ok: true, candidate_id: candidate.id, report_id: report.id });
 }

@@ -782,6 +782,7 @@ We appreciate your interest in ChefHub and wish you the best.
                 await post(`/api/admin/recruitment/decline/${app.id}`, { reason: declineReason });
                 setApp(prev => prev ? { ...prev, stage: "declined", decline_reason: declineReason } : prev);
                 setShowDeclineModal(false);
+                router.refresh();
               }}
             />
           </div>

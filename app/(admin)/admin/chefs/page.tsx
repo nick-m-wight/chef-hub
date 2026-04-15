@@ -14,7 +14,7 @@ export default async function AdminChefsPage() {
       id, slug, is_approved, is_verified, stripe_account_id,
       background_check_status, servsafe_verified, rating, follower_count,
       location, created_at,
-      profile:profiles!chefs_id_fkey(display_name, username, avatar_url, email:id)
+      profile:profiles!chefs_id_fkey(display_name, username, avatar_url)
     `)
     .order("created_at", { ascending: false });
 

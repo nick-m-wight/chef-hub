@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -88,6 +89,7 @@ export async function POST(
 
     if (updateError) throw new Error(`DB update failed: ${updateError.message}`);
 
+    revalidatePath("/admin/recruitment");
     return NextResponse.json({
       ok: true,
       call_id: fakeCallId,
@@ -136,5 +138,6 @@ Keep it conversational and under 10 minutes. At the end, confirm their interest 
     })
     .eq("id", id);
 
+  revalidatePath("/admin/recruitment");
   return NextResponse.json({ ok: true, call_id: blandData.call_id });
 }

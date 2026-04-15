@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { scoreApplication } from "@/lib/recruitment/score-application";
 
@@ -15,6 +16,7 @@ export async function POST(
 
   try {
     const result = await scoreApplication(id);
+    revalidatePath("/admin/recruitment");
     return NextResponse.json(result);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Scoring failed";

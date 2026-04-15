@@ -2,6 +2,9 @@
 const nextConfig = {
   experimental: {
     instrumentationHook: true,
+    staleTimes: {
+      dynamic: 0,
+    },
   },
   images: {
     domains: [
