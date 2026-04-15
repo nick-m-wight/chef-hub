@@ -41,16 +41,15 @@ export default async function ViewerBookingDetailPage({ params }: Props) {
   const chefName = b.chef?.profile?.display_name ?? b.chef?.profile?.username ?? "Chef";
 
   return (
-    <div className="min-h-screen py-10">
-      <div className="container mx-auto px-4 max-w-5xl">
-        <Link
-          href="/bookings"
-          className="inline-flex items-center gap-2 text-muted text-sm hover:text-mid transition-colors mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          My bookings
-        </Link>
-
+    <div className="flex flex-col px-4 max-w-5xl mx-auto pt-3 pb-0" style={{ height: "calc(100vh - 8rem)" }}>
+      <Link
+        href="/bookings"
+        className="inline-flex items-center gap-2 text-muted text-sm hover:text-mid transition-colors mb-3 shrink-0"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        My bookings
+      </Link>
+      <div className="flex-1 min-h-0 pb-6">
         <BookingTicket
           booking={booking as any}
           messages={messages ?? []}

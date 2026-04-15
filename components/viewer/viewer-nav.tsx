@@ -2,14 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, BookOpen, CalendarDays, Salad } from 'lucide-react'
+import { LayoutDashboard, BookOpen, CalendarDays } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/library', label: 'Library', icon: BookOpen },
   { href: '/bookings', label: 'Bookings', icon: CalendarDays },
-  { href: '/transform', label: 'Transform', icon: Salad },
 ]
 
 export function ViewerNav() {

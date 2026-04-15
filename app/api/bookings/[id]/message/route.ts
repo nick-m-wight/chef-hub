@@ -16,11 +16,11 @@ export async function POST(req: NextRequest, { params }: Params) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid message" }, { status: 400 });
 
-  const isDev = process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true";
-  const supabase = isDev ? createAdminClient() : await createClient();
+  // Use admin client so RLS on the insert doesn't silently drop the row.
+  // Participation is enforced here in the app layer.
+  const admin = createAdminClient();
 
-  // Verify user is a participant
-  const { data: booking } = await supabase
+  const { data: booking } = await admin
     .from("bookings")
     .select("id, viewer_id, chef_id")
     .eq("id", id)
@@ -31,13 +31,16 @@ export async function POST(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const { data: message, error } = await supabase
+  const { data: message, error } = await admin
     .from("booking_messages")
     .insert({ booking_id: id, sender_id: user.id, body: parsed.data.body })
     .select("id, sender_id, body, created_at")
     .single();
 
-  if (error) return NextResponse.json({ error: "Failed to send" }, { status: 500 });
+  if (error) {
+    console.error("[message POST] insert failed:", error);
+    return NextResponse.json({ error: "Failed to send" }, { status: 500 });
+  }
   return NextResponse.json({ message });
 }
 
@@ -48,6 +51,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
   const isDev = process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true";
   const supabase = isDev ? createAdminClient() : await createClient();
+  const admin = createAdminClient();
 
   const { data: booking } = await supabase
     .from("bookings")
@@ -60,11 +64,24 @@ export async function GET(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const { data: messages } = await supabase
-    .from("booking_messages")
-    .select("id, sender_id, body, created_at")
-    .eq("booking_id", id)
-    .order("created_at", { ascending: true });
+  const otherPartyId = booking.viewer_id === user.id ? booking.chef_id : booking.viewer_id;
 
-  return NextResponse.json({ messages: messages ?? [] });
+  const [messagesRes, readRes] = await Promise.all([
+    supabase
+      .from("booking_messages")
+      .select("id, sender_id, body, created_at")
+      .eq("booking_id", id)
+      .order("created_at", { ascending: true }),
+    admin
+      .from("booking_reads")
+      .select("last_read_at")
+      .eq("booking_id", id)
+      .eq("user_id", otherPartyId)
+      .maybeSingle(),
+  ]);
+
+  return NextResponse.json({
+    messages: messagesRes.data ?? [],
+    otherPartyReadAt: readRes.data?.last_read_at ?? null,
+  });
 }

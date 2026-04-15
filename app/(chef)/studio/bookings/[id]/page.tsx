@@ -35,22 +35,23 @@ export default async function BookingDetailPage({ params }: Props) {
     .order("created_at", { ascending: true });
 
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="flex flex-col px-8 pt-6 pb-0" style={{ height: "100vh" }}>
       <Link
         href="/studio/bookings"
-        className="inline-flex items-center gap-2 text-muted text-sm hover:text-mid transition-colors mb-8"
+        className="inline-flex items-center gap-2 text-muted text-sm hover:text-mid transition-colors mb-4 shrink-0"
       >
         <ArrowLeft className="w-4 h-4" />
         All bookings
       </Link>
-
-      <BookingTicket
-        booking={booking as any}
-        messages={messages ?? []}
-        currentUserId={user.id}
-        currentUserName={user.profile.display_name ?? user.profile.username}
-        role="chef"
-      />
+      <div className="flex-1 min-h-0 max-w-5xl w-full pb-6">
+        <BookingTicket
+          booking={booking as any}
+          messages={messages ?? []}
+          currentUserId={user.id}
+          currentUserName={user.profile.display_name ?? user.profile.username}
+          role="chef"
+        />
+      </div>
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function BookingActions({ bookingId }: { bookingId: string }) {
   }
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
+    <div className="flex items-center gap-2 flex-wrap" onClick={(e) => e.preventDefault()}>
       {error && <p className="text-red text-xs w-full text-right">{error}</p>}
       <button
         onClick={() => act("decline")}

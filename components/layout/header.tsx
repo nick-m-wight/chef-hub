@@ -41,9 +41,6 @@ export async function Header() {
           <Link href="/shop" className="text-sm font-sans text-mid hover:text-ice transition-colors">
             Shop
           </Link>
-          <Link href="/transform" className="text-sm font-sans text-mid hover:text-ice transition-colors">
-            Transform
-          </Link>
           <Link href="/about" className="text-sm font-sans text-mid hover:text-ice transition-colors">
             About
           </Link>
