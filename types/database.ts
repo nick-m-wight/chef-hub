@@ -539,6 +539,22 @@ export type Database = {
         Update: Partial<{ message: string | null }>
         Relationships: []
       }
+      booking_reads: {
+        Row: {
+          booking_id: string
+          user_id: string
+          last_read_at: string
+        }
+        Insert: {
+          booking_id: string
+          user_id: string
+          last_read_at?: string
+        }
+        Update: Partial<{
+          last_read_at: string
+        }>
+        Relationships: []
+      }
       booking_messages: {
         Row: {
           id: string

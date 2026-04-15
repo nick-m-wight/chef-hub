@@ -318,13 +318,13 @@ export function BookingTicket({
 
   // ── Derived tab list ─────────────────────────────────────────────────────
 
-  const tabs = [
+  const tabs: { key: typeof activeTab; label: string }[] = [
     { key: "request",  label: "Request"  },
     { key: "menu",     label: "Menu"     },
     { key: "venue",    label: "Venue"    },
     { key: "messages", label: "Messages" },
-    ...(role === "chef" ? [{ key: "notes", label: "Notes" }] : []),
-  ] as const;
+    ...(role === "chef" ? [{ key: "notes" as const, label: "Notes" }] : []),
+  ];
 
   // ── Render ────────────────────────────────────────────────────────────────
 

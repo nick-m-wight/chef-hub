@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // ESLint 9 is incompatible with Next.js 14's built-in linter (removed useEslintrc/extensions).
+  // Run ESLint separately via `npm run lint` — don't block builds.
+  eslint: { ignoreDuringBuilds: true },
   experimental: {
     instrumentationHook: true,
     staleTimes: {
