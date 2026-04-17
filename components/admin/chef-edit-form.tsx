@@ -100,8 +100,8 @@ export function ChefEditForm({ chef, profile }: ChefEditFormProps) {
           <Field label="Location">
             <input name="location" defaultValue={chef.location ?? ""} className={inputCls} placeholder="Minneapolis, MN" />
           </Field>
-          <Field label="Base rate (cents)" hint="Hourly rate for in-home bookings. E.g. 15000 = $150/hr">
-            <input name="base_rate" type="number" min="0" defaultValue={chef.base_rate ?? ""} className={inputCls} placeholder="15000" />
+          <Field label="Base rate ($/hr)" hint="Hourly rate for in-home bookings">
+            <input name="base_rate" type="number" min="0" step="0.01" defaultValue={chef.base_rate != null ? (chef.base_rate / 100).toFixed(2) : ""} className={inputCls} placeholder="150.00" />
           </Field>
           <Field label="Cuisines" hint="Comma-separated. E.g. French, Italian, Thai">
             <input name="cuisines" defaultValue={(chef.cuisines ?? []).join(", ")} className={inputCls} placeholder="French, Italian" />

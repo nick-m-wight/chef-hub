@@ -107,9 +107,7 @@ Return ONLY valid JSON matching this exact shape:
 }
 
 export async function scoreApplication(applicationId: string): Promise<FitScoreResult> {
-  const isDev =
-    process.env.NODE_ENV !== "production" &&
-    process.env.DEV_BYPASS_AUTH === "true";
+  const isDev = !process.env.ANTHROPIC_API_KEY;
 
   const admin = createAdminClient();
 

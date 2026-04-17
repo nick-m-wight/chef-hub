@@ -80,6 +80,9 @@ export async function POST(
   const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
     type: "magiclink",
     email: app.email,
+    options: {
+      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`,
+    },
   });
   if (linkError || !linkData?.properties?.action_link) {
     console.error("[approve] generateLink failed", linkError);

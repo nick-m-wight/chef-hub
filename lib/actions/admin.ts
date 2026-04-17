@@ -21,7 +21,7 @@ const chefUpdateSchema = z.object({
   slug: z.string().min(1).max(60).regex(/^[a-z0-9-]+$/).optional(),
   tagline: z.string().max(160).optional(),
   location: z.string().max(100).optional(),
-  base_rate: z.coerce.number().int().min(0).optional(),
+  base_rate: z.coerce.number().min(0).optional(), // submitted in dollars, converted to cents below
   cuisines: z.string().optional(), // comma-separated, parsed below
   is_approved: z.coerce.boolean().optional(),
   is_verified: z.coerce.boolean().optional(),
@@ -39,7 +39,12 @@ export async function updateChef(chefId: string, formData: FormData) {
     return { success: false, error: parsed.error.issues[0]?.message ?? "Invalid data" };
   }
 
-  const { display_name, bio, cuisines: cuisinesRaw, ...chefFields } = parsed.data;
+  const { display_name, bio, cuisines: cuisinesRaw, base_rate, ...chefFields } = parsed.data;
+
+  // Convert dollars → cents for storage
+  if (base_rate !== undefined) {
+    (chefFields as Record<string, unknown>).base_rate = Math.round(base_rate * 100);
+  }
 
   const supabase = createAdminClient();
 

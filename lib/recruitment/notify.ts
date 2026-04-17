@@ -4,12 +4,13 @@ const FROM = process.env.RESEND_FROM ?? "ChefHub <noreply@chefhub.com>";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@chefhub.com";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
-const isDev =
-  process.env.NODE_ENV !== "production" &&
-  process.env.DEV_BYPASS_AUTH === "true";
-
 function resend() {
   return new Resend(process.env.RESEND_API_KEY);
+}
+
+async function send(payload: Parameters<ReturnType<typeof resend>["emails"]["send"]>[0]) {
+  const { error } = await resend().emails.send(payload);
+  if (error) throw new Error(`Resend error: ${error.message}`);
 }
 
 // ── Email helpers ─────────────────────────────────────────────────────────────
@@ -44,12 +45,7 @@ export async function notifyNewApplication(opts: {
 }) {
   const detailUrl = `${APP_URL}/admin/recruitment/${opts.applicationId}`;
 
-  if (isDev) {
-    console.log("[notify] New application:", opts.name, opts.email);
-    return;
-  }
-
-  await resend().emails.send(adminEmail(
+  await send(adminEmail(
     `New application: ${opts.name}`,
     `<h2 style="color:#E8EFFF;margin-top:0">New Chef Application</h2>
 <table style="border-collapse:collapse;margin-bottom:16px">
@@ -70,12 +66,7 @@ export async function notifyScoreReady(opts: {
   const detailUrl = `${APP_URL}/admin/recruitment/${opts.applicationId}`;
   const color = opts.score >= 80 ? "#3DDB84" : opts.score >= 60 ? "#FF8C42" : "#FF3355";
 
-  if (isDev) {
-    console.log("[notify] Score ready:", opts.name, opts.score);
-    return;
-  }
-
-  await resend().emails.send(adminEmail(
+  await send(adminEmail(
     `Fit score ${opts.score}/100 — ${opts.name}`,
     `<h2 style="color:#E8EFFF;margin-top:0">AI Fit Score Ready</h2>
 <p><strong style="color:${color};font-size:28px">${opts.score}</strong><span style="color:#72748A">/100</span></p>
@@ -98,12 +89,7 @@ export async function notifyCallComplete(opts: {
     : opts.outcome === "unqualified" ? "#FF3355"
     : "#FF8C42";
 
-  if (isDev) {
-    console.log("[notify] Call complete:", opts.name, opts.outcome);
-    return;
-  }
-
-  await resend().emails.send(adminEmail(
+  await send(adminEmail(
     `Qualification call complete — ${opts.name}`,
     `<h2 style="color:#E8EFFF;margin-top:0">Qualification Call Complete</h2>
 <table style="border-collapse:collapse;margin-bottom:16px">
@@ -121,12 +107,7 @@ export async function notifyCheckrClear(opts: {
 }) {
   const detailUrl = `${APP_URL}/admin/recruitment/${opts.applicationId}`;
 
-  if (isDev) {
-    console.log("[notify] Checkr clear:", opts.name);
-    return;
-  }
-
-  await resend().emails.send(adminEmail(
+  await send(adminEmail(
     `Background check clear — ${opts.name} ready to approve`,
     `<h2 style="color:#E8EFFF;margin-top:0">Background Check Clear</h2>
 <p><strong style="color:#3DDB84">${opts.name}</strong> has passed the background check and is ready for approval.</p>
@@ -140,12 +121,7 @@ export async function notifyChefApproved(opts: {
   slug: string;
   signInLink: string;
 }) {
-  if (isDev) {
-    console.log("[notify] Chef approved:", opts.name, opts.email, "sign-in:", opts.signInLink);
-    return;
-  }
-
-  await resend().emails.send({
+  await send({
     from: FROM,
     to: opts.email,
     subject: "You've been approved for ChefHub!",
@@ -167,12 +143,7 @@ export async function notifyChefDeclined(opts: {
   email: string;
   reason: string;
 }) {
-  if (isDev) {
-    console.log("[notify] Chef declined:", opts.name, opts.email);
-    return;
-  }
-
-  await resend().emails.send({
+  await send({
     from: FROM,
     to: opts.email,
     subject: "Your ChefHub application",
