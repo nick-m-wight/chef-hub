@@ -7,6 +7,7 @@ const nextConfig = {
     instrumentationHook: true,
     staleTimes: {
       dynamic: 0,
+      static: 0,
     },
   },
   images: {
@@ -40,7 +41,7 @@ const nextConfig = {
               // Stripe
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com",
               "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://maps.google.com https://www.google.com",
-              "connect-src 'self' https://api.stripe.com https://*.supabase.co wss://*.supabase.co",
+              "connect-src 'self' https://api.stripe.com https://*.supabase.co wss://*.supabase.co https://*.mux.com https://direct-uploads.oci-us-ashburn-1-vop1.production.mux.com",
               // Mux video
               "media-src 'self' blob: https://stream.mux.com",
               "worker-src 'self' blob:",

@@ -5,6 +5,20 @@ import { useForm } from 'react-hook-form'
 import { UploadCloud, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+function uploadToMux(url: string, file: File, onProgress: (pct: number) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100))
+    }
+    xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`Upload failed with status ${xhr.status}`))
+    xhr.onerror = () => reject(new Error(`Network error — check browser console for CORS details`))
+    xhr.open('PUT', url)
+    xhr.setRequestHeader('Content-Type', file.type || 'video/mp4')
+    xhr.send(file)
+  })
+}
+
 const CUISINES = [
   'American', 'Italian', 'Mexican', 'Japanese', 'Chinese', 'French',
   'Indian', 'Thai', 'Mediterranean', 'Korean', 'Middle Eastern', 'Other',
@@ -35,6 +49,7 @@ export function UploadVideo() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [uploadProgress, setUploadProgress] = useState(0)
 
   const {
     register,
@@ -71,16 +86,38 @@ export function UploadVideo() {
     if (file) setThumbnailFile(file)
   }
 
-  async function onSubmit(_values: FormValues, _publish: boolean) {
+  async function onSubmit(values: FormValues, _publish: boolean) {
     if (!videoFile) {
       setSaveError('Please select a video file.')
       return
     }
     setSaving(true)
     setSaveError(null)
-    // TODO: upload to Mux via signed upload URL, then save video record
-    setSaving(false)
-    setSaved(true)
+    setUploadProgress(0)
+    try {
+      const res = await fetch('/api/studio/create-upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: values.title,
+          description: values.description || undefined,
+          cuisine: values.cuisine || undefined,
+          tier: values.tier,
+          price_cents: values.price_dollars ? Math.round(parseFloat(values.price_dollars) * 100) : null,
+        }),
+      })
+      if (!res.ok) {
+        const { error } = await res.json()
+        throw new Error(typeof error === 'string' ? error : 'Failed to prepare upload')
+      }
+      const { uploadUrl } = await res.json()
+      await uploadToMux(uploadUrl, videoFile, setUploadProgress)
+      setSaved(true)
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Upload failed')
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (saved) {
@@ -238,6 +275,18 @@ export function UploadVideo() {
           </label>
         </div>
       </div>
+
+      {saving && uploadProgress > 0 && (
+        <div className="space-y-1">
+          <div className="flex justify-between text-xs font-mono text-muted">
+            <span>Uploading…</span>
+            <span>{uploadProgress}%</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-raised overflow-hidden">
+            <div className="h-full bg-signal transition-all duration-150 rounded-full" style={{ width: `${uploadProgress}%` }} />
+          </div>
+        </div>
+      )}
 
       {saveError && <p className="text-red text-sm">{saveError}</p>}
 

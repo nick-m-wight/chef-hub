@@ -83,7 +83,7 @@ const RANK_LABEL = ['#1', '#2', '#3']
 function itemHref(item: ContentItem): string {
   if (item.type === 'merch')   return `/studio/merch/${item.id}/edit`
   if (item.type === 'recipe')  return `/studio/recipes/${item.id}/edit`
-  if (item.type === 'video')   return `/studio`
+  if (item.type === 'video')   return `/watch/${item.id}`
   if (item.type === 'class')   return `/studio/classes`
   return `/studio`
 }
@@ -192,11 +192,14 @@ export function ContentLibrary({ stats, items }: ContentLibraryProps) {
   const [activeTab, setActiveTab] = useState<TabFilter>('all')
 
   const filtered = (activeTab === 'all' ? items : items.filter((i) => i.type === activeTab))
+    .filter((i) => i.status !== 'draft')
     .slice()
     .sort((a, b) => b.performance_score - a.performance_score)
 
   const countFor = (tab: TabFilter) =>
-    tab === 'all' ? items.length : items.filter((i) => i.type === tab).length
+    tab === 'all'
+      ? items.filter((i) => i.status !== 'draft').length
+      : items.filter((i) => i.type === tab && i.status !== 'draft').length
 
   return (
     <div>

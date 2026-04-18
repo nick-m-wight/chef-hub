@@ -633,8 +633,7 @@ We appreciate your interest in ChefHub and wish you the best.
                 await post(`/api/admin/recruitment/approve/${app.id}`);
                 setApp(prev => prev ? { ...prev, stage: "approved" } : prev);
                 setShowApproveModal(false);
-                router.refresh();
-                router.push("/admin/chefs");
+                window.location.href = "/admin/chefs";
               }}
             />
           </div>
@@ -780,9 +779,8 @@ We appreciate your interest in ChefHub and wish you the best.
                   throw new Error("Decline reason is required");
                 }
                 await post(`/api/admin/recruitment/decline/${app.id}`, { reason: declineReason });
-                setApp(prev => prev ? { ...prev, stage: "declined", decline_reason: declineReason } : prev);
                 setShowDeclineModal(false);
-                router.refresh();
+                window.location.href = "/admin/recruitment";
               }}
             />
           </div>

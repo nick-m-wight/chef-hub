@@ -61,3 +61,17 @@ export async function getLiveStreamStatus(
   const data = await muxFetch(`/video/v1/live-streams/${liveStreamId}`)
   return { status: data.data.status }
 }
+
+export async function createDirectUpload(videoId: string, corsOrigin: string): Promise<{ uploadId: string; uploadUrl: string }> {
+  const data = await muxFetch('/video/v1/uploads', {
+    method: 'POST',
+    body: JSON.stringify({
+      cors_origin: corsOrigin,
+      new_asset_settings: {
+        playback_policy: ['public'],
+        passthrough: videoId,
+      },
+    }),
+  })
+  return { uploadId: data.data.id, uploadUrl: data.data.url }
+}

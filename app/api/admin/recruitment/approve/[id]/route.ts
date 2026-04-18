@@ -58,22 +58,61 @@ export async function POST(
     ? `${slug}-${Math.random().toString(36).slice(2, 6)}`
     : slug;
 
-  // Create the auth user without triggering Supabase's own invite email.
-  // email_confirm: true marks the email as verified so they can sign in immediately.
-  // The auth trigger auto-creates profiles + chefs rows from the user metadata.
-  const { data: authData, error: authError } = await admin.auth.admin.createUser({
-    email: app.email,
-    email_confirm: true,
-    user_metadata: {
-      role: "chef",
-      display_name: app.full_name,
-      username: finalSlug,
-    },
-  });
+  // Check if an auth user already exists (e.g. applied as an existing viewer)
+  const { data: existingUsers } = await admin.auth.admin.listUsers();
+  const existingAuthUser = existingUsers?.users.find((u) => u.email === app.email);
 
-  if (authError || !authData.user) {
-    console.error("[approve] Auth user creation failed", authError);
-    return NextResponse.json({ error: "Failed to create chef account" }, { status: 500 });
+  let authUserId: string;
+
+  if (existingAuthUser) {
+    // Upgrade the existing user to chef role
+    const { error: updateError } = await admin.auth.admin.updateUserById(existingAuthUser.id, {
+      user_metadata: {
+        ...existingAuthUser.user_metadata,
+        role: "chef",
+        display_name: app.full_name,
+        username: finalSlug,
+      },
+    });
+    if (updateError) {
+      console.error("[approve] Auth user update failed", updateError);
+      return NextResponse.json({ error: "Failed to upgrade existing account to chef" }, { status: 500 });
+    }
+    authUserId = existingAuthUser.id;
+
+    // Trigger doesn't fire on UPDATE — upsert profile in case the row doesn't exist yet
+    const { error: profileError } = await admin
+      .from("profiles")
+      .upsert({ id: authUserId, role: "chef", username: finalSlug, display_name: app.full_name }, { onConflict: "id" });
+    if (profileError) {
+      console.error("[approve] Profile role upgrade failed", profileError);
+      return NextResponse.json({ error: "Failed to upgrade profile role" }, { status: 500 });
+    }
+
+    const { error: chefUpsertError } = await admin
+      .from("chefs")
+      .upsert({ id: authUserId, slug: finalSlug, is_approved: false }, { onConflict: "id" });
+    if (chefUpsertError) {
+      console.error("[approve] Chefs row upsert failed", chefUpsertError);
+      return NextResponse.json({ error: "Failed to create chef profile row" }, { status: 500 });
+    }
+  } else {
+    // Create the auth user without triggering Supabase's own invite email.
+    // email_confirm: true marks the email as verified so they can sign in immediately.
+    const { data: authData, error: authError } = await admin.auth.admin.createUser({
+      email: app.email,
+      email_confirm: true,
+      user_metadata: {
+        role: "chef",
+        display_name: app.full_name,
+        username: finalSlug,
+      },
+    });
+    if (authError || !authData.user) {
+      console.error("[approve] Auth user creation failed", authError);
+      return NextResponse.json({ error: "Failed to create chef account" }, { status: 500 });
+    }
+    authUserId = authData.user.id;
   }
 
   // Generate a magic link so the chef can sign in from our welcome email
@@ -81,7 +120,7 @@ export async function POST(
     type: "magiclink",
     email: app.email,
     options: {
-      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`,
+      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/confirm`,
     },
   });
   if (linkError || !linkData?.properties?.action_link) {
@@ -90,8 +129,8 @@ export async function POST(
   }
   const signInLink = linkData.properties.action_link;
 
-  // Update the auto-created chefs row with recruitment fields
-  await admin
+  // Update the chefs row with recruitment fields
+  const { error: chefUpdateError } = await admin
     .from("chefs")
     .update({
       slug: finalSlug,
@@ -101,7 +140,11 @@ export async function POST(
       is_approved: true,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", authData.user.id);
+    .eq("id", authUserId);
+  if (chefUpdateError) {
+    console.error("[approve] Chefs row update failed", chefUpdateError);
+    return NextResponse.json({ error: "Chef account created but profile update failed" }, { status: 500 });
+  }
 
   // Mark application approved
   await admin
