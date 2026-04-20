@@ -37,9 +37,10 @@ interface VideoItem {
   description:  string | null
   cuisine:      string | null
   tier:         string | null
-  price_cents:  number | null
-  published_at: string | null
+  price_cents:     number | null
+  published_at:    string | null
   mux_playback_id: string | null
+  thumbnail_url:   string | null
 }
 
 interface EditVideoProps {
