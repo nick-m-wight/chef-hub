@@ -9,7 +9,7 @@ const Schema = z.object({
 
 const ResponseSchema = z.object({
   is_recipe: z.boolean(),
-  title: z.string(),
+  title: z.string().nullable().optional().transform((v) => v ?? ''),
   cuisine: z.string().nullable().optional(),
   prep_time_mins: z.union([z.number(), z.string()]).nullable().optional().transform((v) =>
     v == null ? null : Number(v) || null
@@ -26,8 +26,8 @@ const ResponseSchema = z.object({
       unit: z.string(),
       name: z.string(),
     })
-  ),
-  steps: z.array(z.string()),
+  ).nullable().optional().transform((v) => v ?? []),
+  steps: z.array(z.string()).nullable().optional().transform((v) => v ?? []),
 })
 
 const client = new Anthropic()
