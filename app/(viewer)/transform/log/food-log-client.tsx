@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { Search, Plus, Trash2, Loader2, ChefHat, ArrowLeft, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -26,10 +26,14 @@ interface LogEntry {
   meal_type: string
   food_name: string | null
   recipe_id: string | null
+  usda_fdc_id: string | null
   servings: number
   calories: number | null
   protein_g: number | null
   fat_g: number | null
+  sat_fat_g: number | null
+  sugar_g: number | null
+  fiber_g: number | null
   points: number
 }
 
@@ -55,6 +59,145 @@ interface Props {
 
 const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack']
 
+// ── Food image helpers ────────────────────────────────────────────────────────
+
+// Module-level cache so each food name only hits the API once per session
+const imgUrlCache: Record<string, string | null> = {}
+
+function FoodImg({ name, className }: { name: string; className?: string }) {
+  const [src, setSrc] = useState<string | null | undefined>(
+    name in imgUrlCache ? imgUrlCache[name] : undefined
+  )
+
+  useEffect(() => {
+    if (!name || name in imgUrlCache) return
+    let cancelled = false
+    fetch(`/api/nutrition/image?q=${encodeURIComponent(name)}`)
+      .then((r) => r.json())
+      .then(({ imageUrl }: { imageUrl: string | null }) => {
+        imgUrlCache[name] = imageUrl
+        if (!cancelled) setSrc(imageUrl)
+      })
+      .catch(() => {
+        imgUrlCache[name] = null
+        if (!cancelled) setSrc(null)
+      })
+    return () => { cancelled = true }
+  }, [name])
+
+  if (src === undefined) {
+    return <div className={cn('bg-raised animate-pulse rounded', className)} />
+  }
+  if (!src) {
+    return (
+      <div className={cn('flex items-center justify-center bg-raised text-xl', className)}>
+        🍽️
+      </div>
+    )
+  }
+  return (
+    <img
+      src={src}
+      alt={name}
+      className={cn('object-cover', className)}
+      onError={() => setSrc(null)}
+    />
+  )
+}
+
+// ── Detail link helpers ───────────────────────────────────────────────────────
+
+function entryDetailHref(entry: LogEntry): string | null {
+  if (entry.recipe_id) return `/recipes/${entry.recipe_id}`
+  if (entry.usda_fdc_id) return `https://fdc.nal.usda.gov/food-details/${entry.usda_fdc_id}/nutrients`
+  return null
+}
+
+function DetailLink({
+  href,
+  external,
+  className,
+  children,
+}: {
+  href: string
+  external?: boolean
+  className?: string
+  children: React.ReactNode
+}) {
+  if (external) {
+    return <a href={href} target="_blank" rel="noreferrer" className={className}>{children}</a>
+  }
+  return <Link href={href} className={className}>{children}</Link>
+}
+
+// ── Hover image card ──────────────────────────────────────────────────────────
+
+function HoverCard({
+  entry,
+  onMouseEnter,
+  onMouseLeave,
+}: {
+  entry: LogEntry
+  onMouseEnter: () => void
+  onMouseLeave: () => void
+}) {
+  const href = entryDetailHref(entry)
+  const isExternal = !!entry.usda_fdc_id && !entry.recipe_id
+  const name = entry.food_name ?? ''
+
+  return (
+    <div
+      className="absolute bottom-full left-0 mb-2 z-50 w-48 bg-panel border border-raised rounded-xl shadow-2xl overflow-hidden"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
+      {href ? (
+        <DetailLink href={href} external={isExternal} className="block">
+          <FoodImg name={name} className="w-full h-28 rounded-t-xl" />
+        </DetailLink>
+      ) : (
+        <FoodImg name={name} className="w-full h-28 rounded-t-xl" />
+      )}
+
+      <div className="px-3 py-2 space-y-1">
+        {entry.calories != null && (
+          <div className="flex justify-between text-[11px]">
+            <span className="text-muted">Calories</span>
+            <span className="text-ice font-mono">{entry.calories}</span>
+          </div>
+        )}
+        {entry.protein_g != null && (
+          <div className="flex justify-between text-[11px]">
+            <span className="text-muted">Protein</span>
+            <span className="text-ice font-mono">{entry.protein_g}g</span>
+          </div>
+        )}
+        {entry.fat_g != null && (
+          <div className="flex justify-between text-[11px]">
+            <span className="text-muted">Fat</span>
+            <span className="text-ice font-mono">{entry.fat_g}g</span>
+          </div>
+        )}
+        {entry.fiber_g != null && (
+          <div className="flex justify-between text-[11px]">
+            <span className="text-muted">Fiber</span>
+            <span className="text-ice font-mono">{entry.fiber_g}g</span>
+          </div>
+        )}
+        {href && (
+          <div className="pt-1 border-t border-raised">
+            <DetailLink href={href} external={isExternal} className="text-[11px] text-signal font-mono hover:underline">
+              View details →
+            </DetailLink>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ── Main component ────────────────────────────────────────────────────────────
+
 export function FoodLogClient({ budget, initialLogs, today, chefRecipes }: Props) {
   const [logs, setLogs] = useState<LogEntry[]>(initialLogs)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
@@ -67,6 +210,19 @@ export function FoodLogClient({ budget, initialLogs, today, chefRecipes }: Props
   const [selectedMeal, setSelectedMeal] = useState<MealType>('snack')
   const [servings, setServings] = useState<Record<number | string, string>>({})
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // Hover card state — delayed hide so users can mouse into the card to click links
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  function showCard(id: string) {
+    if (hideTimerRef.current) clearTimeout(hideTimerRef.current)
+    setHoveredId(id)
+  }
+
+  function scheduleHide() {
+    hideTimerRef.current = setTimeout(() => setHoveredId(null), 200)
+  }
 
   const pointsUsed = logs.reduce((s, l) => s + l.points, 0)
   const remaining = budget - pointsUsed
@@ -132,10 +288,14 @@ export function FoodLogClient({ budget, initialLogs, today, chefRecipes }: Props
           meal_type: selectedMeal,
           food_name: food.name,
           recipe_id: null,
+          usda_fdc_id: String(food.fdcId),
           servings: s,
           calories: Math.round(food.calories * s),
           protein_g: Math.round(food.proteinG * s * 10) / 10,
           fat_g: Math.round(food.fatG * s * 10) / 10,
+          sat_fat_g: Math.round(food.satFatG * s * 10) / 10,
+          sugar_g: Math.round(food.sugarG * s * 10) / 10,
+          fiber_g: Math.round(food.fiberG * s * 10) / 10,
           points: pts,
         },
       ])
@@ -187,10 +347,14 @@ export function FoodLogClient({ budget, initialLogs, today, chefRecipes }: Props
           meal_type: selectedMeal,
           food_name: recipe.title,
           recipe_id: recipe.id,
+          usda_fdc_id: null,
           servings: s,
           calories: Math.round(recipe.calories_per_serving! * s),
           protein_g: Math.round((recipe.protein_g_per_serving ?? 0) * s * 10) / 10,
           fat_g: Math.round((recipe.fat_g_per_serving ?? 0) * s * 10) / 10,
+          sat_fat_g: Math.round((recipe.sat_fat_g_per_serving ?? 0) * s * 10) / 10,
+          sugar_g: Math.round((recipe.sugar_g_per_serving ?? 0) * s * 10) / 10,
+          fiber_g: Math.round((recipe.fiber_g_per_serving ?? 0) * s * 10) / 10,
           points: pts,
         },
       ])
@@ -429,43 +593,73 @@ export function FoodLogClient({ budget, initialLogs, today, chefRecipes }: Props
                     <p className="text-sm font-mono text-ice">{mealPts} pts</p>
                   </div>
                   <div className="space-y-2">
-                    {entries.map((entry) => (
-                      <div key={entry.id} className="flex items-center gap-2">
-                        <p className="flex-1 text-sm text-mid truncate min-w-0">
-                          {entry.food_name ?? 'Unknown food'}
-                        </p>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <span className="text-xs text-muted">×</span>
-                          <input
-                            type="number"
-                            min="0.1"
-                            max="50"
-                            step="0.1"
-                            defaultValue={entry.servings}
-                            onBlur={(e) => {
-                              const val = parseFloat(e.target.value)
-                              if (val !== entry.servings) updateServings(entry.id, val)
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
-                            }}
-                            className="w-14 bg-raised border border-raised rounded px-1.5 py-0.5 text-ice text-xs text-center focus:outline-none focus:ring-1 focus:ring-signal"
-                          />
-                        </div>
-                        <span className={cn(
-                          'text-sm font-mono shrink-0 w-14 text-right transition-opacity',
-                          updatingId === entry.id ? 'opacity-40' : 'text-ice'
-                        )}>
-                          {entry.points} pts
-                        </span>
-                        <button
-                          onClick={() => removeLog(entry.id)}
-                          className="text-muted hover:text-red transition-colors shrink-0"
+                    {entries.map((entry) => {
+                      const href = entryDetailHref(entry)
+                      const isExternal = !!entry.usda_fdc_id && !entry.recipe_id
+                      const isHovered = hoveredId === entry.id
+
+                      return (
+                        <div
+                          key={entry.id}
+                          className="relative flex items-center gap-2"
+                          onMouseEnter={() => showCard(entry.id)}
+                          onMouseLeave={scheduleHide}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ))}
+                          {isHovered && (
+                            <HoverCard
+                              entry={entry}
+                              onMouseEnter={() => showCard(entry.id)}
+                              onMouseLeave={scheduleHide}
+                            />
+                          )}
+
+                          {href ? (
+                            <DetailLink
+                              href={href}
+                              external={isExternal}
+                              className="flex-1 text-sm text-mid truncate min-w-0 hover:text-signal transition-colors"
+                            >
+                              {entry.food_name ?? 'Unknown food'}
+                            </DetailLink>
+                          ) : (
+                            <p className="flex-1 text-sm text-mid truncate min-w-0">
+                              {entry.food_name ?? 'Unknown food'}
+                            </p>
+                          )}
+
+                          <div className="flex items-center gap-1 shrink-0">
+                            <span className="text-xs text-muted">×</span>
+                            <input
+                              type="number"
+                              min="0.1"
+                              max="50"
+                              step="0.1"
+                              defaultValue={entry.servings}
+                              onBlur={(e) => {
+                                const val = parseFloat(e.target.value)
+                                if (val !== entry.servings) updateServings(entry.id, val)
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+                              }}
+                              className="w-14 bg-raised border border-raised rounded px-1.5 py-0.5 text-ice text-xs text-center focus:outline-none focus:ring-1 focus:ring-signal"
+                            />
+                          </div>
+                          <span className={cn(
+                            'text-sm font-mono shrink-0 w-14 text-right transition-opacity',
+                            updatingId === entry.id ? 'opacity-40' : 'text-ice'
+                          )}>
+                            {entry.points} pts
+                          </span>
+                          <button
+                            onClick={() => removeLog(entry.id)}
+                            className="text-muted hover:text-red transition-colors shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
               )

@@ -1,41 +1,64 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { CUISINES } from "@/lib/constants/cuisines";
+import { Search, X } from "lucide-react";
+import "flag-icons/css/flag-icons.min.css";
+import { POPULAR_CUISINES, CUISINE_FLAG, SEARCHABLE_CUISINES } from "@/lib/constants/cuisines";
 
-const CUISINE_EMOJI: Record<string, string> = {
-  Italian: "🍝",
-  French: "🥐",
-  Japanese: "🍣",
-  Chinese: "🥟",
-  Mexican: "🌮",
-  Thai: "🍜",
-  Indian: "🍛",
-  American: "🍔",
-  Mediterranean: "🫒",
-  Korean: "🥘",
-  Spanish: "🥘",
-  Vietnamese: "🍲",
-  Greek: "🫙",
-  "Middle Eastern": "🧆",
-  Brazilian: "🥩",
-  Peruvian: "🍋",
-  Caribbean: "🌴",
-  African: "🌿",
-  Fusion: "✨",
-};
+function FlagIcon({ cuisine }: { cuisine: string }) {
+  const code = CUISINE_FLAG[cuisine as keyof typeof CUISINE_FLAG];
+  if (!code) return null;
+  return (
+    <span
+      className={`fi fi-${code}`}
+      style={{ width: "2.5rem", height: "1.875rem", borderRadius: "2px", display: "inline-block", backgroundSize: "cover" }}
+    />
+  );
+}
 
 export function OnboardingClient({ displayName }: { displayName: string | null }) {
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>([]);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  const popularSet = new Set<string>(POPULAR_CUISINES);
+
+  const searchResults = query.trim().length > 0
+    ? SEARCHABLE_CUISINES.filter(
+        (c) => c.toLowerCase().includes(query.toLowerCase()) && !popularSet.has(c)
+      ).slice(0, 8)
+    : [];
+
+  // Cuisines selected via search (not in popular grid)
+  const extraSelected = selected.filter((c) => !popularSet.has(c));
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setShowDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
 
   function toggle(cuisine: string) {
     setSelected((prev) =>
       prev.includes(cuisine) ? prev.filter((c) => c !== cuisine) : [...prev, cuisine]
     );
+  }
+
+  function selectFromSearch(cuisine: string) {
+    if (!selected.includes(cuisine)) {
+      setSelected((prev) => [...prev, cuisine]);
+    }
+    setQuery("");
+    setShowDropdown(false);
   }
 
   function handleSubmit() {
@@ -86,26 +109,84 @@ export function OnboardingClient({ displayName }: { displayName: string | null }
           </p>
         </div>
 
-        {/* Cuisine grid */}
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-8">
-          {CUISINES.map((cuisine) => {
+        {/* Popular cuisines grid */}
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-6">
+          {POPULAR_CUISINES.map((cuisine) => {
             const isSelected = selected.includes(cuisine);
             return (
               <button
                 key={cuisine}
                 onClick={() => toggle(cuisine)}
-                className={`flex flex-col items-center gap-2 p-4 rounded-xl border text-sm font-mono transition-all ${
+                className={`flex flex-col items-center gap-1.5 p-2.5 rounded-xl border text-xs font-mono transition-all ${
                   isSelected
                     ? "border-signal bg-signal/10 text-ice"
                     : "border-muted text-mid hover:border-signal/50 hover:text-ice"
                 }`}
               >
-                <span className="text-2xl">{CUISINE_EMOJI[cuisine] ?? "🍽️"}</span>
+                <FlagIcon cuisine={cuisine} />
                 <span className="text-center leading-tight">{cuisine}</span>
               </button>
             );
           })}
         </div>
+
+        {/* Search for more cuisines */}
+        <div className="relative mb-6" ref={searchRef}>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setShowDropdown(true); }}
+              onFocus={() => setShowDropdown(true)}
+              placeholder="Search more cuisines…"
+              className="w-full pl-9 pr-4 py-2.5 rounded-lg bg-raised border border-raised text-ice text-sm font-mono placeholder:text-muted focus:outline-none focus:border-signal transition-colors"
+            />
+          </div>
+
+          {showDropdown && searchResults.length > 0 && (
+            <div className="absolute z-20 mt-1 w-full bg-panel border border-raised rounded-xl shadow-xl overflow-hidden">
+              {searchResults.map((cuisine) => {
+                const isSelected = selected.includes(cuisine);
+                return (
+                  <button
+                    key={cuisine}
+                    onClick={() => selectFromSearch(cuisine)}
+                    className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-mono text-left hover:bg-raised transition-colors ${
+                      isSelected ? "text-signal" : "text-ice"
+                    }`}
+                  >
+                    <FlagIcon cuisine={cuisine} />
+                    <span>{cuisine}</span>
+                    {isSelected && <span className="ml-auto text-xs text-signal">✓</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Extra selected chips (from search, not in popular grid) */}
+        {extraSelected.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-6">
+            {extraSelected.map((cuisine) => (
+              <span
+                key={cuisine}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-signal/10 border border-signal text-ice text-xs font-mono"
+              >
+                <FlagIcon cuisine={cuisine} />
+                {cuisine}
+                <button
+                  onClick={() => toggle(cuisine)}
+                  className="ml-0.5 text-muted hover:text-red transition-colors"
+                  aria-label={`Remove ${cuisine}`}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
 
         {error && (
           <p className="text-red text-sm font-mono text-center mb-4">{error}</p>

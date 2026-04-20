@@ -138,6 +138,75 @@ export async function notifyChefApproved(opts: {
   });
 }
 
+export async function notifyViewerInvite(opts: {
+  display_name: string;
+  email: string;
+  signInLink: string;
+}) {
+  await send({
+    from: FROM,
+    to: opts.email,
+    subject: "You've been invited to ChefHub",
+    html: wrap(`<h2 style="color:#E8EFFF;margin-top:0">Welcome to ChefHub, ${opts.display_name}!</h2>
+<p>An admin has created an account for you on ChefHub — where Twin Cities chefs stream, teach, and cook for you.</p>
+<p>Click below to sign in and explore:</p>
+<p style="text-align:center;margin:28px 0">
+  <a href="${opts.signInLink}" style="background:#5B8FEF;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;display:inline-block">
+    Sign In to ChefHub
+  </a>
+</p>
+<p style="color:#72748A;font-size:13px">This link expires in 24 hours.</p>
+<p style="color:#72748A;font-size:13px">ChefHub Team</p>`),
+  });
+}
+
+export async function notifyAdminChefInvite(opts: {
+  display_name: string;
+  email: string;
+  signInLink: string;
+}) {
+  await send({
+    from: FROM,
+    to: opts.email,
+    subject: "Your ChefHub chef account is ready",
+    html: wrap(`<h2 style="color:#E8EFFF;margin-top:0">Welcome to ChefHub, ${opts.display_name}!</h2>
+<p>An admin has set up a chef account for you on ChefHub. Your account is pending approval — our team will review and approve you to go live shortly.</p>
+<p>Click below to sign in and complete your profile:</p>
+<p style="text-align:center;margin:28px 0">
+  <a href="${opts.signInLink}" style="background:#5B8FEF;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;display:inline-block">
+    Set Up My Studio
+  </a>
+</p>
+<p style="color:#72748A;font-size:13px">This link expires in 24 hours. If you have questions, reply to this email.</p>
+<p style="color:#72748A;font-size:13px">ChefHub Team</p>`),
+  });
+}
+
+export async function notifyAccountDeleted(opts: {
+  display_name: string;
+  email: string;
+  role: "viewer" | "chef";
+}) {
+  const subject = opts.role === "chef"
+    ? "Your ChefHub chef account has been removed"
+    : "Your ChefHub account has been removed";
+
+  const body = opts.role === "chef"
+    ? `<p>Your ChefHub chef account has been removed by an administrator.</p>
+<p>If you believe this was a mistake or have questions, please reply to this email.</p>`
+    : `<p>Your ChefHub account has been removed by an administrator.</p>
+<p>If you believe this was a mistake, please reply to this email.</p>`;
+
+  await send({
+    from: FROM,
+    to: opts.email,
+    subject,
+    html: wrap(`<h2 style="color:#E8EFFF;margin-top:0">Hi ${opts.display_name},</h2>
+${body}
+<p style="color:#72748A;font-size:13px">ChefHub Team</p>`),
+  });
+}
+
 export async function notifyChefDeclined(opts: {
   name: string;
   email: string;

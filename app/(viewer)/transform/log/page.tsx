@@ -22,7 +22,7 @@ export default async function FoodLogPage() {
       .single(),
     supabase
       .from('food_logs')
-      .select('id, meal_type, food_name, recipe_id, servings, calories, protein_g, fat_g, points, created_at')
+      .select('id, meal_type, food_name, recipe_id, usda_fdc_id, servings, calories, protein_g, fat_g, sat_fat_g, sugar_g, fiber_g, points, created_at')
       .eq('viewer_id', user.id)
       .eq('logged_date', today)
       .order('created_at', { ascending: true }),

@@ -49,7 +49,7 @@ const nextConfig = {
               "font-src 'self' https://fonts.gstatic.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               // Images
-              "img-src 'self' data: blob: https://image.mux.com https://*.supabase.co https://lh3.googleusercontent.com https://maps.googleapis.com",
+              "img-src 'self' data: blob: https://image.mux.com https://*.supabase.co https://lh3.googleusercontent.com https://maps.googleapis.com https://upload.wikimedia.org",
             ].join("; "),
           },
         ],
