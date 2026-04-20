@@ -19,6 +19,10 @@
 - Supabase max-rows raised to 10k, JS sort workarounds removed ✅
 - Auth signup redesign (two-panel viewer/chef, confirm password, forgot password flow) ✅
 - Auth callback fix (respects ?next= param for password reset) ✅
+- Admin CRM: add/remove viewers and chefs, invite emails, cascade delete, account deletion emails ✅
+- Admin dashboard stat cards clickable (link to chefs/viewers/listings pages) ✅
+- Onboarding redesign: country flags (flag-icons), popular 16-cuisine grid, searchable dropdown ✅
+- Food log hover image card (Wikipedia proxy, CSP fix, detail links to recipe or FDC) ✅
 
 ---
 
@@ -71,15 +75,18 @@ All pages should be static, use the public layout, match the existing design tok
 
 Build order: how-it-works → safety → chef-resources → pricing → contact.
 
-### 6 — MVP QA pass *(in progress — stopped after section 1)*
+### 6 — MVP QA pass *(in progress)*
 Run the full manual QA checklist before any public launch:
 `C:\dev\chef-hub\QA_CHECKLIST.md`
 
 **Before resuming QA:**
-- Deploy `fix/auth-signup-flows` branch to production (merge PR first)
 - Set Supabase Site URL to production domain: Auth → URL Configuration → Site URL
-- Add `http://localhost:3000/**` to Supabase redirect URLs for local testing (already done)
 - Set `RESEND_API_KEY`, `RESEND_FROM`, `ADMIN_EMAIL` in Vercel env (email notifications not working without these)
+
+**Tested and passing (April 2026):**
+- Chef signup, login, create video, upload video ✅
+- Viewer added by admin, sign in via email link, onboarding, food logging ✅
+- Admin dashboard, add/remove viewers and chefs, stat cards ✅
 
 **Resume QA at:** Section 2 — Viewer Dashboard & Discovery
 

@@ -19,7 +19,7 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 ### Viewer
 - [x] Sign up with email — receives confirmation email
 - [!] Confirm email — redirected to `/onboarding` — needs Supabase Site URL set to production domain in Auth → URL Configuration
-- [x] Complete onboarding (cuisine picker → auto-follows up to 3 chefs → lands on `/dashboard`)
+- [x] Complete onboarding (cuisine picker with country flags → auto-follows up to 3 chefs → lands on `/dashboard`)
 - [x] Sign in with existing account — lands on `/dashboard`
 - [x] Sign out — redirected to homepage
 - [x] Forgot password — full flow works (email → reset link → new password → sign-in success message)
@@ -28,7 +28,7 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 - [x] Apply via `/apply` — application submitted, row confirmed in DB
 - [!] Application triggers Checkr background check (verify in Checkr dashboard)
 - [!] Admin approves chef — chef receives approval email with login link
-- [!] Chef signs in — lands on Studio, not viewer dashboard
+- [x] Chef signs in — lands on Studio, not viewer dashboard
 - [ ] Chef cannot access `/admin/*` routes (should get 403 or redirect)
 
 ### Admin
@@ -64,7 +64,7 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 
 ## 4. Video on Demand
 
-- [ ] Chef uploads a pre-recorded video in Studio
+- [x] Chef uploads a pre-recorded video in Studio
 - [ ] Video processes and appears in chef's channel
 - [ ] Free video — viewer can watch without subscription
 - [ ] Locked video — viewer sees paywall, can unlock
@@ -162,9 +162,11 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 
 ## 12. Admin Panel
 
-- [ ] `/admin/chefs` — pending applications visible, approve/decline works
+- [x] `/admin/chefs` — pending applications visible, approve/decline works
+- [x] `/admin/chefs` — add chef via admin, invite email sent, delete with cascade ✅
+- [x] `/admin/viewers` — add viewer via admin, invite email sent, delete with cascade ✅
+- [x] `/admin/dashboard` — stat cards clickable, counts update after add/remove ✅
 - [ ] `/admin/feedback` — feedback list loads, status management works
-- [ ] `/admin/dashboard` — loads without error
 - [ ] Business Control Panel projections tab loads
 
 ---
@@ -230,4 +232,17 @@ Run as three separate user roles: **Viewer**, **Chef**, **Admin**
 |12|chef approve|generateLink failure was silent — chef got broken "Get Started" link with no password and no way to log in|fixed — approve route now returns 500 if generateLink fails instead of sending broken link|
 ---
 
-*Last updated: April 2026 — QA in progress, stopped after section 1*
+---
+
+## 17. Admin CRM
+
+- [x] Admin can add viewer — invite email sent with 24h sign-in link
+- [x] Admin can add chef — invite email sent, account marked pending approval
+- [x] Admin can delete viewer — cascade delete, deletion email sent to user
+- [x] Admin can delete chef — cascade delete across all FK chains, deletion email sent
+- [x] Email failure surfaced as warning (not silent) when invite email fails to send
+- [x] Viewer signs in via email link — lands on onboarding, completes flow
+
+---
+
+*Last updated: April 2026 — QA in progress, sections 1 + admin CRM + food log + chef studio tested*
