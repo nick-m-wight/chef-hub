@@ -180,6 +180,7 @@ export type Database = {
           sugar_g_per_serving: number | null
           fiber_g_per_serving: number | null
           points_per_serving: number | null
+          image_url: string | null
           published_at: string | null
           created_at: string
         }
@@ -206,6 +207,7 @@ export type Database = {
           sugar_g_per_serving?: number | null
           fiber_g_per_serving?: number | null
           points_per_serving?: number | null
+          image_url?: string | null
           published_at?: string | null
           created_at?: string
         }
@@ -230,6 +232,7 @@ export type Database = {
           sugar_g_per_serving: number | null
           fiber_g_per_serving: number | null
           points_per_serving: number | null
+          image_url: string | null
           published_at: string | null
         }>
         Relationships: []
