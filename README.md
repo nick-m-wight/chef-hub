@@ -126,47 +126,60 @@ chef-hub/
 ### ✅ Phase 5 — Monetization
 - Stripe Connect chef onboarding
 - Chef profiles
-- Admin CRM (chef list + edit form, viewers, listings)
 - Tip button on watch page
 
 ### ✅ Phase 6 — Bookings & Events
 - In-home booking flow
 - Popups, cook-along kits, recipe page
 - Studio booking management
-- Dev bypass system (DEV_BYPASS_AUTH + DEV_ROLE)
 
 ### ✅ Phase 7 — Viewer & Merch
 - Viewer pages (dashboard, etc.)
-- Transformation tracker
+- Transformation tracker + food logging + weigh-ins
 - Merch store (multi-chef cart)
+- Partner listings (studio import + admin review)
 - Vitest unit + Playwright E2E test suite
 
-### ✅ Quest World (`/quest`)
+### ✅ Quest World (`/quest`) — feature-flagged off for MVP
 - Fullscreen 3-column RPG layout: Guild Hall / World Map / Quest Log
-- Character equipment rack (`/quest/character`) with Terraria-style flanking slots
-- 2D chibi character creator with seasonal quest items
-- 20 XP-unlockable cooking items (common → legendary) seeded in DB
-- Real cooking skill quests (dice onion, sear protein, build pan sauce, etc.)
-- Chef-tagged quests → `chef_engagement_events` → `chef_visibility_scores`
-- Guild Hall: followed + subscribed chefs sorted by viewer engagement + trending bar
-- Quest opt-in gate, dev panel, quest nav link
-- Admin business controls panel
-- `GameNav` shared site nav with active state per page
+- Character equipment rack, 2D chibi character creator, 20 XP-unlockable items
+- Real cooking skill quests wired to `chef_engagement_events` → `chef_visibility_scores`
+- Disabled via `NEXT_PUBLIC_QUEST_ENABLED=false` — code stays in repo for post-MVP
 
-### 🔲 Phase 8 — Merch Store (Current Sprint)
-See `NEXT_SESSION.md` for task breakdown.
+### ✅ Admin & Recruitment
+- Chef recruitment pipeline: apply → AI score → Bland.ai call → Checkr background check → approve
+- Admin dashboard with stat cards linking to detail pages
+- Admin CRM: add/remove viewers and chefs, invite emails (24h recovery links), cascade delete, deletion emails
+- Admin feedback inbox, listings review queue, business controls panel
+
+### ✅ Live Streaming Polish
+- Live indicators (homepage, chef profile, watch page)
+- Broadcast chat, mini player, viewer count
+- Mux webhook → VOD creation → notifications fan-out
+
+### ✅ Pre-launch Hardening
+- Security audit (SSRF allowlist, rate limiting, Zod on all routes, no `any` types)
+- Error boundaries, env validation
+- Auth redesign: two-panel sign-up, confirm password, forgot/reset password flow
+- Notifications system (bell, fan-out, Supabase Realtime)
+- Feedback system (`/feedback`, `/admin/feedback`)
+- Terms + Privacy pages, footer links
+- Quest mode feature-flagged off
+
+### ✅ Onboarding & UX
+- Onboarding: country flag grid (flag-icons, 16 popular cuisines) + searchable dropdown
+- Food log: hover image cards (Wikipedia proxy), detail links to recipe or USDA FDC page
+- Admin invite flow: viewer/chef accounts created by admin receive correct invite emails
 
 ---
 
-## What's Next (Current Sprint)
+## What's Next (Pre-launch)
 
-Tracked in `NEXT_SESSION.md`. Build order:
+Tracked in `NEXT_SESSION.md`. Remaining before MVP:
 
-1. **Task 1** — Run partner listing DB migrations in Supabase SQL editor
-2. **Task 2** — `/shop` public merch store (full implementation)
-3. **Task 3** — Studio merch import modal + API routes
-4. **Task 4** — Admin control panel `/admin/controls` (UI only, no DB yet)
-5. **Task 5** — Fix About page earnings grid percentages
+1. **Footer pages** — `/how-it-works`, `/safety`, `/chef-resources`, `/pricing`, `/contact`
+2. **Stripe price IDs** — create products in Stripe dashboard, set env vars in Vercel
+3. **QA pass** — resume at Section 2 (Viewer Dashboard & Discovery); sections 1 + admin + food log + chef studio already passing
 
 ---
 
@@ -199,11 +212,19 @@ Tracked in `NEXT_SESSION.md`. Build order:
 | quest_progress | ✅ (Quest) |
 | xp_ledger | ✅ (Quest) |
 | daily_quests | ✅ (Quest) |
-| partner_listings | 🔲 Migration pending |
-| partner_clicks | 🔲 Migration pending |
-| scale_registrations | 🔲 Phase 9 |
-| weigh_ins | 🔲 Phase 9 |
-| transformation_tallies | 🔲 Phase 9 |
+| partner_listings | ✅ |
+| partner_clicks | ✅ |
+| orders | ✅ |
+| order_items | ✅ |
+| notifications | ✅ |
+| weigh_ins | ✅ |
+| user_health_profiles | ✅ |
+| food_logs | ✅ |
+| transform_challenges | ✅ |
+| transform_profiles | ✅ |
+| character_profiles | ✅ (Quest) |
+| character_item_inventory | ✅ (Quest) |
+| scale_registrations | 🔲 Post-MVP |
 
 ---
 
@@ -332,4 +353,4 @@ git log --oneline --pretty=format:"%ad | %h | %s" --date=short
 
 ---
 
-*Last updated: March 24, 2026*
+*Last updated: April 19, 2026*
