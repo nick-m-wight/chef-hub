@@ -8,6 +8,14 @@ import { calcPoints } from '@/lib/transform/points'
 
 // --- Schemas ---
 
+const VideoSchema = z.object({
+  title:       z.string().min(1, 'Title is required').max(200),
+  description: z.string().nullable().optional(),
+  cuisine:     z.string().nullable().optional(),
+  tier:        z.enum(['free', 'signature', 'tasting', 'feature', 'reserved']),
+  price_cents: z.number().int().positive().nullable().optional(),
+})
+
 const RecipeSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
   cuisine: z.string().nullable().optional(),
@@ -81,6 +89,31 @@ type ActionResult<T = { id: string }> =
   | { success: false; error: string }
 
 // --- Actions ---
+
+export async function updateVideo(
+  id: string,
+  input: z.infer<typeof VideoSchema>
+): Promise<ActionResult> {
+  try {
+    const user = await requireChef()
+    const parsed = VideoSchema.parse(input)
+    const supabase = await createClient()
+
+    const { error } = await supabase
+      .from('videos')
+      .update(parsed)
+      .eq('id', id)
+      .eq('chef_id', user.chef!.id)
+
+    if (error) throw new Error(error.message)
+    revalidatePath('/studio')
+    revalidatePath(`/watch/${id}`)
+    revalidatePath(`/chef/${user.chef!.slug}`)
+    return { success: true, data: { id } }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to update video' }
+  }
+}
 
 export async function updateRecipe(
   id: string,

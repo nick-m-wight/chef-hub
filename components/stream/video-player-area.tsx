@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Lock, Play } from "lucide-react";
 import { MuxVideoPlayer } from "./mux-player";
 import { PaymentModal, type PaymentModalMode } from "@/components/ui/payment-modal";
@@ -33,6 +33,12 @@ export function VideoPlayerArea({
   priceCents,
 }: VideoPlayerAreaProps) {
   const [modalMode, setModalMode] = useState<PaymentModalMode | null>(null);
+
+  useEffect(() => {
+    if (!hasAccess || !playbackId || !videoId) return;
+    fetch(`/api/videos/${videoId}/view`, { method: "POST" }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Accessible + has playback ID
   if (hasAccess && playbackId) {

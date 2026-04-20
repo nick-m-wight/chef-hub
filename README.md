@@ -164,6 +164,7 @@ chef-hub/
 - Notifications system (bell, fan-out, Supabase Realtime)
 - Feedback system (`/feedback`, `/admin/feedback`)
 - Terms + Privacy pages, footer links
+- Footer pages: `/how-it-works`, `/safety`, `/chef-resources`, `/pricing`, `/contact`
 - Quest mode feature-flagged off
 
 ### ✅ Onboarding & UX
@@ -171,15 +172,23 @@ chef-hub/
 - Food log: hover image cards (Wikipedia proxy), detail links to recipe or USDA FDC page
 - Admin invite flow: viewer/chef accounts created by admin receive correct invite emails
 
+### ✅ Content Studio Polish (April 2026)
+- Recipe AI parsing — Claude Haiku parses pasted text into structured recipe JSON
+- Recipe public page redesign — hero with thumbnail, meta strip, ingredient table, linked video card
+- Chef preview bar — slim "Previewing as viewer" bar on recipe + watch pages with one-click edit link
+- Thumbnail upload — reusable `ThumbnailUpload` component for videos and recipes (magic byte validation, 5 MB cap)
+- Video edit page — `/studio/videos/[id]/edit` with full field editing and inline saved state
+- View count tracking — `POST /api/videos/[id]/view` fires on player mount; count surfaces in Insights
+- Studio UX — contextual "+ New [type]" button in content library tab bar replaces standalone Upload nav
+
 ---
 
 ## What's Next (Pre-launch)
 
 Tracked in `NEXT_SESSION.md`. Remaining before MVP:
 
-1. **Footer pages** — `/how-it-works`, `/safety`, `/chef-resources`, `/pricing`, `/contact`
-2. **Stripe price IDs** — create products in Stripe dashboard, set env vars in Vercel
-3. **QA pass** — resume at Section 2 (Viewer Dashboard & Discovery); sections 1 + admin + food log + chef studio already passing
+1. **Stripe price IDs** — create products in Stripe dashboard, set env vars in Vercel
+2. **QA pass** — resume at Section 2 (Viewer Dashboard & Discovery); sections 1 + admin + food log + chef studio already passing
 
 ---
 
@@ -323,15 +332,32 @@ Source: `claude_api_cost_2026_03_01_to_2026_03_24.csv` — exported from console
 | 2026-03-19 | **$26.10** | `03194459` → `d73de819` *(23 commits)* | Phase 5 monetization · admin CRM · Phase 6 bookings/popups/recipes · dev bypass system |
 | 2026-03-20 | **$13.07** | `116d7877` `278e7dce` | Viewer pages · Transform tracker · merch store · test suite (Vitest + Playwright) |
 | 2026-03-22 | **$28.99** | `714af1a3` → `677d6f2a` *(18 commits)* | Quest World · chibi character creator · Terraria character screen · guild hall · admin controls |
+| 2026-03-27 | **~$19.44** *(est.)* | — | Token data only — no cost CSV for this date |
+| 2026-03-30 | **~$17.22** *(est.)* | — | Token data only — no cost CSV for this date |
+| 2026-03-31 | **~$4.09** *(est.)* | — | Token data only — no cost CSV for this date |
+| 2026-04-03 | **$0.49** | — | Light session — Sonnet 4.6 + Haiku 4.5 |
+| 2026-04-04 | **$4.08** | — | Sonnet 4.6 cache-heavy session |
+| 2026-04-05 | **$1.84** | — | Sonnet 4.6 + Haiku 4.5 |
+| 2026-04-06 | **$7.94** | — | Claude Code workspace first appears (separate key) · chef-hub-key also used |
+| 2026-04-07 | **~$2.84** *(est.)* | — | Claude Code session — token data only |
+| 2026-04-15 | **~$16.50** *(est.)* | — | Claude Code — heavy Sonnet 4.6 session |
+| 2026-04-17 | **~$11.20** *(est.)* | — | Claude Code — Sonnet 4.6 + Haiku 4.5 |
+| 2026-04-18 | **~$10.20** *(est.)* | — | Claude Code — Sonnet 4.6 + Haiku 4.5 |
+| 2026-04-19 | **~$3.82** *(est.)* | — | Claude Code — Sonnet 4.6 + Haiku 4.5 |
+| 2026-04-20 | **~$14.10** *(est.)* | — | Claude Code — recipe AI parse, public page redesign, thumbnail upload, video edit page, view tracking, studio UX cleanup |
 
 ### Totals
 
 | | |
 |---|---|
-| **Total AI dev cost (Mar 1–24, 2026)** | **$104.65** |
-| **Total commits** | **51** |
+| **Total AI dev cost (Mar 1–24, 2026)** | **$104.65** *(from cost CSV)* |
+| **Estimated cost (Mar 27–Apr 20, 2026)** | **~$113.76** *(from token data — actuals pending full April CSV export)* |
+| **Estimated total to date** | **~$218.41** |
+| **Total commits (through Mar 22)** | **51** |
 | **Avg cost per commit** | **~$2.05** |
 | **Most expensive day** | **Mar 22 — $28.99** (Quest World, 18 commits) |
+
+> ⚠️ Rows marked *(est.)* are estimated from token counts using Sonnet 4.6 pricing ($3.00/MTok input, $0.30/MTok cache read, $15.00/MTok output) and Haiku 4.5 pricing. Export full April cost CSV at month end for actuals.
 
 ### Model breakdown (from CSV)
 
@@ -353,4 +379,4 @@ git log --oneline --pretty=format:"%ad | %h | %s" --date=short
 
 ---
 
-*Last updated: April 19, 2026*
+*Last updated: April 20, 2026*

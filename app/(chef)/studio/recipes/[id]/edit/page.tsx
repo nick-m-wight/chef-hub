@@ -14,7 +14,7 @@ export default async function EditRecipePage({ params }: Props) {
 
   const { data: recipe } = await supabase
     .from('recipes')
-    .select('id, title, cuisine, prep_time_mins, cook_time_mins, servings, ingredients, steps, tags, access, price_cents, video_id, published_at')
+    .select('id, title, cuisine, prep_time_mins, cook_time_mins, servings, ingredients, steps, tags, access, price_cents, video_id, published_at, image_url')
     .eq('id', id)
     .eq('chef_id', user.chef!.id)
     .single()

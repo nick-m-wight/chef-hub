@@ -89,7 +89,7 @@ export const getStudioContent = cache(async (chefId: string): Promise<ContentIte
       .order('created_at', { ascending: false }),
     supabase
       .from('recipes')
-      .select('id, title, price_cents, published_at, created_at, cuisine, access')
+      .select('id, title, price_cents, published_at, created_at, cuisine, access, image_url')
       .eq('chef_id', chefId)
       .order('created_at', { ascending: false }),
     supabase
@@ -120,7 +120,7 @@ export const getStudioContent = cache(async (chefId: string): Promise<ContentIte
     const status: ContentStatus = r.published_at ? 'published' : 'draft'
     return {
       id: r.id, type: 'recipe', title: r.title, status,
-      thumbnail_url: null, price_cents: r.price_cents, view_count: null,
+      thumbnail_url: r.image_url ?? null, price_cents: r.price_cents, view_count: null,
       created_at: r.created_at, cuisine: r.cuisine, scheduled_at: null,
       tier: null, product_type: null, duration_seconds: null, access: r.access,
       performance_score: calcPerformanceScore(status, null, r.price_cents),

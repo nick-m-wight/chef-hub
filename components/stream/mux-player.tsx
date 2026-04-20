@@ -7,6 +7,7 @@ interface MuxVideoPlayerProps {
   isLive?: boolean;
   title?: string;
   autoPlay?: boolean;
+  onPlay?: () => void;
 }
 
 export function MuxVideoPlayer({
@@ -14,6 +15,7 @@ export function MuxVideoPlayer({
   isLive,
   title,
   autoPlay,
+  onPlay,
 }: MuxVideoPlayerProps) {
   return (
     <MuxPlayer
@@ -21,6 +23,7 @@ export function MuxVideoPlayer({
       streamType={isLive ? "live" : "on-demand"}
       title={title}
       autoPlay={autoPlay}
+      onPlay={onPlay}
       accentColor="#5B8FEF"
       style={{ width: "100%", aspectRatio: "16/9" }}
     />

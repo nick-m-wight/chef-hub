@@ -44,6 +44,7 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
   const [parsing, setParsing] = useState(false)
   const [parseError, setParseError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [savingPublish, setSavingPublish] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [showNutrition, setShowNutrition] = useState(false)
@@ -102,8 +103,9 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: pasteText }),
       })
-      if (!res.ok) throw new Error('Parse failed')
-      const { title, cuisine, prep_time_mins, cook_time_mins, servings, ingredients, steps } = await res.json()
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Parse failed')
+      const { title, cuisine, prep_time_mins, cook_time_mins, servings, ingredients, steps } = data
       if (title) setValue('title', title)
       if (cuisine) setValue('cuisine', cuisine)
       if (prep_time_mins) setValue('prep_time_mins', String(prep_time_mins))
@@ -112,15 +114,15 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
       if (ingredients?.length) setValue('ingredients', ingredients)
       if (steps?.length) setValue('steps', steps.map((s: string) => ({ instruction: s })))
       setMode('build')
-    } catch {
-      setParseError('Could not parse recipe. Please check the text and try again.')
+    } catch (err) {
+      setParseError(err instanceof Error ? err.message : 'Could not parse recipe. Please check the text and try again.')
     } finally {
       setParsing(false)
     }
   }
 
   async function onSubmit(values: FormValues, publish: boolean) {
-    setSaving(true)
+    publish ? setSavingPublish(true) : setSaving(true)
     setSaveError(null)
     const result = await saveRecipe(
       {
@@ -150,6 +152,7 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
       publish
     )
     setSaving(false)
+    setSavingPublish(false)
     if (result.success) {
       setSaved(true)
     } else {
@@ -528,20 +531,20 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
       <div className="flex gap-3 pt-2">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || savingPublish}
           className="flex items-center gap-2 px-4 py-2 bg-panel border border-raised text-ice rounded-lg text-sm font-sans hover:bg-raised transition-colors disabled:opacity-50"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          Save draft
+          {saving ? 'Saving…' : 'Save draft'}
         </button>
         <button
           type="button"
-          disabled={saving}
+          disabled={saving || savingPublish}
           onClick={handleSubmit((v) => onSubmit(v, true))}
           className="flex items-center gap-2 px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors disabled:opacity-50"
         >
-          {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          Publish recipe
+          {savingPublish && <Loader2 className="w-4 h-4 animate-spin" />}
+          {savingPublish ? 'Publishing…' : 'Publish recipe'}
         </button>
       </div>
     </form>

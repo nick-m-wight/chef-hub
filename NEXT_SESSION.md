@@ -23,6 +23,15 @@
 - Admin dashboard stat cards clickable (link to chefs/viewers/listings pages) ✅
 - Onboarding redesign: country flags (flag-icons), popular 16-cuisine grid, searchable dropdown ✅
 - Food log hover image card (Wikipedia proxy, CSP fix, detail links to recipe or FDC) ✅
+- Footer pages: `/how-it-works`, `/safety`, `/chef-resources`, `/pricing`, `/contact` ✅
+- Recipe public page redesign (hero with image, meta strip, ingredient table, linked video card) ✅
+- Chef preview bar on recipe + watch pages (isOwner server check → "Previewing as viewer" + edit link) ✅
+- Recipe AI parsing (`/api/studio/parse-recipe` with Claude Haiku, Zod coercion, `is_recipe` guard) ✅
+- Thumbnail upload system (`thumbnails` bucket, magic byte validation, `/api/studio/upload-thumbnail`) ✅
+- Video edit page (`/studio/videos/[id]/edit`, `EditVideo` component, `updateVideo` server action) ✅
+- Video view tracking (`POST /api/videos/[id]/view`, fires on player mount via `useEffect`) ✅
+- Studio upload UX: removed standalone Upload nav/button; contextual "+ New [type]" button in library tab bar ✅
+- Admin cascade delete fixed for `user_health_profiles` and `food_logs` FK constraints ✅
 
 ---
 
@@ -58,22 +67,7 @@ Add links in the footer.
 Root cause: likely `max-rows` project setting in Supabase dashboard (Settings → API).
 Check and raise the limit before launch so we can remove the workarounds.
 
-### 5 — Footer links — build missing pages
-The footer (`components/layout/footer.tsx`) links to 5 pages that 404:
-
-| Route | Purpose |
-|---|---|
-| `/how-it-works` | Viewer explainer — watch, subscribe, book, tip |
-| `/safety` | Trust & safety, background checks, host guidelines |
-| `/chef-resources` | Application process, studio tools, payout info |
-| `/pricing` | Platform subscription tiers ($9/$13/mo), what's free |
-| `/contact` | Simple contact form → Resend email to ADMIN_EMAIL |
-
-Also `/about` exists but `/how-it-works` overlaps — keep them distinct (About = mission/story, How It Works = product walkthrough).
-
-All pages should be static, use the public layout, match the existing design tokens (dark bg, serif headings, sans body). Keep copy tight — these are pre-launch placeholder pages, not marketing copy. No new DB tables needed.
-
-Build order: how-it-works → safety → chef-resources → pricing → contact.
+### 5 — Footer pages ✅
 
 ### 6 — MVP QA pass *(in progress)*
 Run the full manual QA checklist before any public launch:
@@ -87,6 +81,9 @@ Run the full manual QA checklist before any public launch:
 - Chef signup, login, create video, upload video ✅
 - Viewer added by admin, sign in via email link, onboarding, food logging ✅
 - Admin dashboard, add/remove viewers and chefs, stat cards ✅
+- Recipe create, AI parse, publish, thumbnail upload, public view, chef preview bar ✅
+- Video edit, thumbnail upload, preview bar on watch page ✅
+- View count increments on video watch (useEffect on player mount) ✅
 
 **Resume QA at:** Section 2 — Viewer Dashboard & Discovery
 

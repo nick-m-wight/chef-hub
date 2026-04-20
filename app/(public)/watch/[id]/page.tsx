@@ -7,7 +7,7 @@ import { Badge, Button } from "@/components/ui";
 import { ChefProfileActions } from "@/components/chef/chef-profile-actions";
 import { LiveChat } from "@/components/watch/live-chat";
 import Link from "next/link";
-import { Calendar, Eye, ShoppingBag } from "lucide-react";
+import { Calendar, Eye, ShoppingBag, Pencil } from "lucide-react";
 import { formatNumber } from "@/lib/utils/slug";
 
 interface VideoPageProps {
@@ -150,6 +150,18 @@ export default async function VideoPage({ params }: VideoPageProps) {
 
   return (
     <div className="min-h-screen">
+      {isOwner && (
+        <div className="bg-raised border-b border-slate flex items-center justify-between px-5 py-2">
+          <span className="text-xs font-mono text-muted">Previewing as viewer</span>
+          <Link
+            href={`/studio/videos/${video.id}/edit`}
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-signal hover:text-sky transition-colors"
+          >
+            <Pencil className="w-3 h-3" />
+            Edit video
+          </Link>
+        </div>
+      )}
       <div className="container mx-auto px-4 py-8 max-w-7xl">
         {isLive ? (
           /* ── Live layout: player + chat side by side ── */

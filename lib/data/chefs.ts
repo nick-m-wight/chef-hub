@@ -63,7 +63,7 @@ export const getChefRecipes = cache(async (chefId: string) => {
 
   const { data } = await supabase
     .from("recipes")
-    .select("id, title, cuisine, prep_time_mins, cook_time_mins, servings, tags, access, price_cents, published_at")
+    .select("id, title, cuisine, prep_time_mins, cook_time_mins, servings, tags, access, price_cents, published_at, image_url")
     .eq("chef_id", chefId)
     .not("published_at", "is", null)
     .order("published_at", { ascending: false });

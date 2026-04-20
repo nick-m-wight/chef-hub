@@ -9,10 +9,10 @@ import {
   Package,
   Eye,
   DollarSign,
-  TrendingUp,
   FileText,
   Clock,
   Utensils,
+  Plus,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ContentItem, ContentItemType, ContentStatus, StudioStats } from '@/lib/data/studio'
@@ -73,6 +73,22 @@ function formatViews(n: number | null) {
   return `${n} views`
 }
 
+const NEW_HREF: Record<TabFilter, string> = {
+  all:    '/studio/upload',
+  video:  '/studio/upload',
+  recipe: '/studio/upload',
+  class:  '/studio/upload',
+  merch:  '/studio/upload',
+}
+
+const NEW_LABEL: Record<TabFilter, string> = {
+  all:    'New',
+  video:  'New video',
+  recipe: 'New recipe',
+  class:  'New class',
+  merch:  'New product',
+}
+
 const RANK_STYLE = [
   'bg-gold/20 text-gold border-gold/40',
   'bg-mid/20 text-ice border-mid/40',
@@ -83,7 +99,7 @@ const RANK_LABEL = ['#1', '#2', '#3']
 function itemHref(item: ContentItem): string {
   if (item.type === 'merch')   return `/studio/merch/${item.id}/edit`
   if (item.type === 'recipe')  return `/studio/recipes/${item.id}/edit`
-  if (item.type === 'video')   return `/watch/${item.id}`
+  if (item.type === 'video')   return `/studio/videos/${item.id}/edit`
   if (item.type === 'class')   return `/studio/classes`
   return `/studio`
 }
@@ -231,25 +247,34 @@ export function ContentLibrary({ stats, items }: ContentLibraryProps) {
         />
       </div>
 
-      {/* Tab bar */}
-      <div className="flex gap-1 bg-deep rounded-lg p-1 border border-raised mb-6 w-fit">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              'px-3 py-1.5 rounded-md text-sm font-sans transition-colors whitespace-nowrap',
-              activeTab === tab.id
-                ? 'bg-raised text-ice'
-                : 'text-mid hover:text-ice'
-            )}
-          >
-            {tab.label}
-            <span className="ml-1.5 text-xs font-mono text-muted">
-              {countFor(tab.id)}
-            </span>
-          </button>
-        ))}
+      {/* Tab bar + New button */}
+      <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="flex gap-1 bg-deep rounded-lg p-1 border border-raised w-fit">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                'px-3 py-1.5 rounded-md text-sm font-sans transition-colors whitespace-nowrap',
+                activeTab === tab.id
+                  ? 'bg-raised text-ice'
+                  : 'text-mid hover:text-ice'
+              )}
+            >
+              {tab.label}
+              <span className="ml-1.5 text-xs font-mono text-muted">
+                {countFor(tab.id)}
+              </span>
+            </button>
+          ))}
+        </div>
+        <Link
+          href={NEW_HREF[activeTab]}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors shrink-0"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          {NEW_LABEL[activeTab]}
+        </Link>
       </div>
 
       {/* Grid */}

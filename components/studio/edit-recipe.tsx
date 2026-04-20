@@ -2,11 +2,12 @@
 
 import { useState } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
-import { Plus, Trash2, Loader2, ArrowLeft } from 'lucide-react'
+import { Plus, Trash2, Loader2, ArrowLeft, Eye } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { updateRecipe } from '@/lib/actions/studio'
 import { CUISINES } from '@/lib/constants/cuisines'
+import { ThumbnailUpload } from '@/components/studio/thumbnail-upload'
 
 const UNITS = ['cup', 'tbsp', 'tsp', 'oz', 'lb', 'g', 'kg', 'ml', 'L', 'pinch', 'clove', 'piece', 'slice', 'to taste', 'as needed']
 const TAGS  = ['Quick', 'Vegetarian', 'Vegan', 'Gluten-free', 'Dairy-free', 'Beginner', 'Meal prep']
@@ -41,6 +42,7 @@ interface RecipeItem {
   price_cents:    number | null
   video_id:       string | null
   published_at:   string | null
+  image_url:      string | null
 }
 
 function parseIngredients(raw: unknown): Ingredient[] {
@@ -106,30 +108,42 @@ export function EditRecipe({ recipe, videos }: { recipe: RecipeItem; videos: { i
       publish
     )
     setSaving(false)
-    if (result.success) setSaved(true)
-    else setError(result.error)
+    if (result.success) {
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2500)
+    } else {
+      setError(result.error)
+    }
   }
 
   const inputClass = "w-full bg-panel border border-raised rounded-lg px-3 py-2 text-ice text-sm placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-signal"
   const labelClass = "block text-xs font-mono text-ice/50 uppercase tracking-wider mb-1.5"
 
-  if (saved) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
-        <div className="w-12 h-12 rounded-full bg-green/15 flex items-center justify-center">
-          <span className="text-green text-xl">✓</span>
-        </div>
-        <p className="text-ice font-medium">Recipe updated!</p>
-        <Link href="/studio" className="text-signal text-sm hover:text-sky transition-colors">Back to Studio</Link>
-      </div>
-    )
-  }
-
   return (
     <form onSubmit={handleSubmit(v => onSubmit(v, !!recipe.published_at))} className="space-y-6">
-      <Link href="/studio" className="inline-flex items-center gap-1.5 text-muted hover:text-mid text-xs font-sans transition-colors">
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Studio
-      </Link>
+      <div className="flex items-center justify-between gap-4">
+        <Link href="/studio" className="inline-flex items-center gap-1.5 text-muted hover:text-mid text-xs font-sans transition-colors">
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Studio
+        </Link>
+        {recipe.published_at && (
+          <a
+            href={`/recipes/${recipe.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-muted hover:text-mid text-xs font-sans transition-colors"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Preview
+          </a>
+        )}
+      </div>
+
+      <ThumbnailUpload
+        type="recipe"
+        id={recipe.id}
+        currentUrl={recipe.image_url ?? null}
+        onUploaded={() => {}}
+      />
 
       {/* Basic fields */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -269,11 +283,11 @@ export function EditRecipe({ recipe, videos }: { recipe: RecipeItem; videos: { i
 
       {error && <p className="text-red text-sm">{error}</p>}
 
-      <div className="flex gap-3 pt-2">
+      <div className="flex gap-3 pt-2 flex-wrap">
         <button type="submit" disabled={saving}
           className="flex items-center gap-2 px-4 py-2 bg-panel border border-raised text-ice rounded-lg text-sm font-sans hover:bg-raised transition-colors disabled:opacity-50">
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          {recipe.published_at ? 'Save changes' : 'Save draft'}
+          {saving ? 'Saving…' : saved ? 'Saved ✓' : recipe.published_at ? 'Save changes' : 'Save draft'}
         </button>
         {!recipe.published_at && (
           <button type="button" disabled={saving} onClick={handleSubmit(v => onSubmit(v, true))}

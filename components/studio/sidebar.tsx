@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   LayoutGrid,
-  Upload,
   Calendar,
   ShoppingBag,
   Users,
@@ -38,7 +37,6 @@ const navSections: NavSection[] = [
     label: 'Content',
     items: [
       { label: 'Library', href: '/studio', icon: LayoutGrid, exact: true },
-      { label: 'Upload', href: '/studio/upload', icon: Upload },
       { label: 'Schedule', href: '/studio/schedule', icon: Calendar },
     ],
   },
@@ -84,17 +82,6 @@ export function StudioSidebar({ isLive, chef }: StudioSidebarProps) {
           title="Back to site"
         >
           <ChevronLeft className="w-4 h-4" />
-        </Link>
-      </div>
-
-      {/* Upload CTA */}
-      <div className="px-3 pt-3 pb-1 shrink-0">
-        <Link
-          href="/studio/upload"
-          className="flex items-center justify-center gap-2 w-full px-3 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors"
-        >
-          <Upload className="w-4 h-4" />
-          Upload
         </Link>
       </div>
 

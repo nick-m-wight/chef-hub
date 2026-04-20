@@ -138,6 +138,8 @@ async function cascadeDeleteViewer(db: SupabaseClient, userId: string) {
     db.from("weigh_ins").delete().eq("viewer_id", userId),
     db.from("transform_challenges").delete().eq("viewer_id", userId),
     db.from("transform_profiles").delete().eq("viewer_id", userId),
+    db.from("user_health_profiles").delete().eq("viewer_id", userId),
+    db.from("food_logs").delete().eq("viewer_id", userId),
     db.from("character_item_inventory").delete().eq("viewer_id", userId),
     db.from("character_profiles").delete().eq("viewer_id", userId),
     db.from("daily_quests").delete().eq("viewer_id", userId),

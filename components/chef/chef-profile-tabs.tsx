@@ -381,17 +381,35 @@ function AddCard({ onClick, label }: { onClick: () => void; label: string }) {
 function RecipeCard({ recipe, chefSlug }: { recipe: Recipe; chefSlug: string }) {
   const isLocked = recipe.access !== "free"
   const totalMins = (recipe.prep_time_mins ?? 0) + (recipe.cook_time_mins ?? 0)
+  const imageUrl = (recipe as unknown as { image_url?: string | null }).image_url ?? null
 
   return (
     <Link
       href={isLocked ? `/chef/${chefSlug}` : `/recipes/${recipe.id}`}
-      className="group flex flex-col gap-3 p-4 rounded-2xl hover:bg-panel transition-colors"
+      className="group flex flex-col rounded-2xl overflow-hidden bg-panel border border-raised hover:border-slate transition-colors"
     >
+      {/* Thumbnail */}
+      <div className="aspect-video bg-raised overflow-hidden relative">
+        {imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageUrl} alt={recipe.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-raised to-slate">
+            <UtensilsCrossed className="w-8 h-8 text-muted/40" />
+          </div>
+        )}
+        {isLocked && (
+          <div className="absolute inset-0 flex items-center justify-center bg-bg/50 backdrop-blur-[2px]">
+            <Lock className="w-5 h-5 text-ice/70" />
+          </div>
+        )}
+      </div>
+
+      <div className="p-4 flex flex-col gap-2">
       <div className="flex items-start justify-between gap-2">
         <h3 className="font-serif text-base text-ice leading-snug group-hover:text-signal transition-colors line-clamp-2">
           {recipe.title}
         </h3>
-        {isLocked && <Lock className="w-3.5 h-3.5 text-muted shrink-0 mt-0.5" />}
       </div>
 
       <div className="flex items-center gap-3 text-xs text-muted flex-wrap">
@@ -425,6 +443,7 @@ function RecipeCard({ recipe, chefSlug }: { recipe: Recipe; chefSlug: string }) 
           {recipe.access === "subscribers" ? "Subscribers only" : `$${((recipe.price_cents ?? 0) / 100).toFixed(2)}`}
         </p>
       )}
+      </div>
     </Link>
   )
 }
