@@ -87,6 +87,13 @@ Run the full manual QA checklist before any public launch:
 
 **Resume QA at:** Section 2 — Viewer Dashboard & Discovery
 
+**Flag — Chef auth flow after admin invite:**
+When admin creates a chef account, the chef receives a magic link email and is logged in directly — they never set a password. Verify:
+- Can the chef log out and log back in with a password? (likely no password exists)
+- Is there a "set password" or "forgot password" prompt after first magic-link login?
+- Does the sign-in page handle the passwordless-chef case gracefully?
+- Fix: after magic-link login, redirect new chefs to a "set your password" step, or ensure the forgot-password flow works as a workaround.
+
 ---
 
 ## Upcoming (post-MVP)
