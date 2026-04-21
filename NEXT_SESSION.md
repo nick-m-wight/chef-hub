@@ -50,14 +50,7 @@
 - Popups cards: aspect-video header with date + sold progress bar, consistent with library style ✅
 - Provisions page: Add Provision button color changed from amber (quest) to signal blue ✅
 
-**Pending manual steps (run in Supabase SQL editor):**
-```sql
-ALTER TABLE classes ADD COLUMN IF NOT EXISTS cover_url TEXT;
-ALTER TABLE chefs ADD COLUMN IF NOT EXISTS stream_schedule TEXT;
-ALTER TABLE chefs ADD COLUMN IF NOT EXISTS instagram_handle TEXT;
-ALTER TABLE chefs ADD COLUMN IF NOT EXISTS tiktok_handle TEXT;
-ALTER TABLE chefs ADD COLUMN IF NOT EXISTS youtube_handle TEXT;
-```
+**All DB migrations applied. ✅** No pending manual SQL steps.
 
 ---
 
@@ -97,7 +90,6 @@ Run the full manual QA checklist before any public launch:
 **Before resuming QA:**
 - Set Supabase Site URL to production domain: Auth → URL Configuration → Site URL
 - Set `RESEND_API_KEY`, `RESEND_FROM`, `ADMIN_EMAIL` in Vercel env (email notifications not working without these)
-- Run the 5 pending SQL migrations above in Supabase SQL editor
 
 **Tested and passing (April 2026):**
 - Chef signup, login, create video, upload video ✅
