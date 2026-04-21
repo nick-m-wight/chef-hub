@@ -57,6 +57,7 @@ export type Database = {
           stripe_account_id: string | null
           mux_stream_key: string | null
           mux_stream_id: string | null
+          stream_schedule: string | null
           background_check_status: string
           servsafe_verified: boolean
           restream_add_on: 'starter' | 'pro' | 'max' | null
@@ -77,6 +78,7 @@ export type Database = {
           stripe_account_id?: string | null
           mux_stream_key?: string | null
           mux_stream_id?: string | null
+          stream_schedule?: string | null
           background_check_status?: string
           servsafe_verified?: boolean
           restream_add_on?: 'starter' | 'pro' | 'max' | null
@@ -96,6 +98,7 @@ export type Database = {
           stripe_account_id: string | null
           mux_stream_key: string | null
           mux_stream_id: string | null
+          stream_schedule: string | null
           background_check_status: string
           servsafe_verified: boolean
           restream_add_on: 'starter' | 'pro' | 'max' | null
@@ -250,6 +253,7 @@ export type Database = {
           location: string | null
           max_students: number | null
           tags: string[] | null
+          cover_url: string | null
           published_at: string | null
           created_at: string
         }
@@ -265,6 +269,7 @@ export type Database = {
           location?: string | null
           max_students?: number | null
           tags?: string[] | null
+          cover_url?: string | null
           published_at?: string | null
           created_at?: string
         }
@@ -278,6 +283,7 @@ export type Database = {
           location: string | null
           max_students: number | null
           tags: string[] | null
+          cover_url: string | null
           published_at: string | null
         }>
         Relationships: []

@@ -14,6 +14,7 @@ const avatarVariants = cva(
         md: "h-10 w-10",
         lg: "h-16 w-16",
         xl: "h-24 w-24",
+        "2xl": "h-36 w-36",
       },
     },
     defaultVariants: {

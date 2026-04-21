@@ -16,6 +16,7 @@ export const getChefBySlug = cache(async (slug: string): Promise<ChefWithProfile
       id, slug, tagline, cuisines, location, base_rate, is_verified, is_approved,
       stripe_account_id, mux_stream_key, mux_stream_id, background_check_status,
       servsafe_verified, restream_add_on, rating, total_reviews, follower_count, created_at,
+      stream_schedule, instagram_handle, tiktok_handle, youtube_handle,
       profile:profiles!chefs_id_fkey(id, username, display_name, avatar_url, bio, role, created_at)
     `)
     .eq("slug", slug)

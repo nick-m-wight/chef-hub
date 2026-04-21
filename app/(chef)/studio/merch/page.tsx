@@ -93,55 +93,42 @@ export default async function MerchPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {merch.map((item) => (
-              <div key={item.id} className="bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors">
+              <Link key={item.id} href={`/studio/merch/${item.id}/edit`} className="bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors block group">
                 <div className="aspect-video bg-sky/10 flex items-center justify-center relative">
-                  {item.is_featured && (
-                    <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-amber/20 border border-amber/40 text-amber text-[10px] font-mono">
-                      In community shop
-                    </span>
-                  )}
                   {item.image_urls?.[0] ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.image_urls[0]} alt={item.title} className="w-full h-full object-cover" />
+                    <img src={item.image_urls[0]} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                   ) : (
                     <ShoppingBag className="w-10 h-10 text-sky opacity-40" />
                   )}
+                  <span className={`absolute top-2 left-2 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded border ${
+                    item.published_at
+                      ? 'bg-green/15 text-green border-green/30'
+                      : 'bg-muted/20 text-mid border-muted/30'
+                  }`}>
+                    {item.published_at ? 'Listed' : 'Draft'}
+                  </span>
+                  {item.is_featured && (
+                    <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded border bg-amber/20 border-amber/40 text-amber text-[10px] font-mono">
+                      Featured
+                    </span>
+                  )}
                 </div>
-                <div className="p-3">
-                  <p className="text-sm text-ice font-medium truncate mb-1">{item.title}</p>
+                <div className="p-3 space-y-1.5">
+                  <p className="text-sm text-ice font-medium line-clamp-2 leading-snug group-hover:text-signal transition-colors">{item.title}</p>
                   <div className="flex items-center justify-between">
+                    <span className="text-xs font-serif text-ice font-bold">
+                      ${(item.price_cents / 100).toFixed(2)}
+                    </span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-sky font-mono">
-                        ${(item.price_cents / 100).toFixed(2)}
-                      </span>
                       {item.sales_count > 0 && (
-                        <span className="text-[10px] text-muted font-mono">
-                          {item.sales_count} sold
-                        </span>
+                        <span className="text-[10px] text-muted font-mono">{item.sales_count} sold</span>
                       )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {item.external_url && (
-                        <a
-                          href={item.external_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-muted hover:text-ice transition-colors"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                      <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                        item.published_at
-                          ? 'bg-green/15 text-green border border-green/30'
-                          : 'bg-muted/20 text-mid border border-muted/30'
-                      }`}>
-                        {item.published_at ? 'Listed' : 'Draft'}
-                      </span>
+                      {item.external_url && <ExternalLink className="w-3 h-3 text-muted" />}
                     </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

@@ -27,7 +27,7 @@ export default async function EditMerchPage({ params }: Props) {
         <h1 className="text-2xl font-serif font-bold text-ice">Edit product</h1>
         <p className="text-mid text-sm mt-1">{item.title}</p>
       </div>
-      <EditMerch item={item} />
+      <EditMerch item={item} slug={user.chef!.slug} />
     </main>
   )
 }

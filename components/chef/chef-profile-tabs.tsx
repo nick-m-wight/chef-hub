@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { Clock, Users, Lock, ShoppingBag, ExternalLink, Plus, CalendarDays, ChefHat, UtensilsCrossed, Star } from "lucide-react"
+import { Clock, Users, Lock, ShoppingBag, ExternalLink, Plus, CalendarDays, ChefHat, UtensilsCrossed, Star, Instagram, Youtube } from "lucide-react"
 import { Badge } from "@/components/ui"
 import { VideoCard } from "./video-card"
 import { ProfileUploadSheet } from "./profile-upload-sheet"
@@ -25,6 +25,9 @@ interface ChefProfileTabsProps {
   baseCents: number | null
   servsafeVerified: boolean
   cuisines: string[] | null
+  instagramHandle: string | null
+  tiktokHandle: string | null
+  youtubeHandle: string | null
   videos: Video[]
   recipes: Recipe[]
   merch: Merch[]
@@ -39,6 +42,9 @@ export function ChefProfileTabs({
   baseCents,
   servsafeVerified,
   cuisines,
+  instagramHandle,
+  tiktokHandle,
+  youtubeHandle,
   videos,
   recipes,
   merch,
@@ -256,6 +262,47 @@ export function ChefProfileTabs({
               </svg>
               ServSafe Certified
             </div>
+          )}
+
+          {(instagramHandle || tiktokHandle || youtubeHandle) && (
+            <section>
+              <p className="text-xs font-mono text-muted uppercase tracking-wider mb-3">Follow along</p>
+              <div className="flex flex-col gap-2">
+                {instagramHandle && (
+                  <a
+                    href={`https://instagram.com/${instagramHandle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2.5 text-sm text-mid hover:text-ice transition-colors w-fit"
+                  >
+                    <Instagram className="w-4 h-4 shrink-0" />
+                    @{instagramHandle}
+                  </a>
+                )}
+                {tiktokHandle && (
+                  <a
+                    href={`https://tiktok.com/@${tiktokHandle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2.5 text-sm text-mid hover:text-ice transition-colors w-fit"
+                  >
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.87a8.18 8.18 0 0 0 4.78 1.52V7a4.85 4.85 0 0 1-1.01-.31z"/></svg>
+                    @{tiktokHandle}
+                  </a>
+                )}
+                {youtubeHandle && (
+                  <a
+                    href={`https://youtube.com/@${youtubeHandle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2.5 text-sm text-mid hover:text-ice transition-colors w-fit"
+                  >
+                    <Youtube className="w-4 h-4 shrink-0" />
+                    @{youtubeHandle}
+                  </a>
+                )}
+              </div>
+            </section>
           )}
         </div>
       )}

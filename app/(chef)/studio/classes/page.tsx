@@ -1,7 +1,7 @@
 import { requireChef } from '@/lib/auth/utils'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
-import { Users, Plus, Video, PlayCircle, MapPin } from 'lucide-react'
+import { Users, Plus, Video, PlayCircle, MapPin, Clock, ExternalLink } from 'lucide-react'
 
 export const metadata = { title: 'Classes — ChefHub Studio' }
 
@@ -14,12 +14,19 @@ type ClassRow = {
   duration_mins: number | null
   max_students: number | null
   published_at: string | null
+  cover_url: string | null
 }
 
-const TYPE_ICON: Record<string, typeof Video> = {
+const TYPE_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
   live: Video,
   recorded: PlayCircle,
   in_person: MapPin,
+}
+
+const TYPE_LABEL: Record<string, string> = {
+  live: 'Live',
+  recorded: 'Recorded',
+  in_person: 'In-person',
 }
 
 export default async function ClassesPage() {
@@ -28,7 +35,7 @@ export default async function ClassesPage() {
 
   const { data: items } = await supabase
     .from('classes')
-    .select('id, title, type, skill_level, scheduled_at, duration_mins, max_students, published_at')
+    .select('id, title, type, skill_level, scheduled_at, duration_mins, max_students, published_at, cover_url')
     .eq('chef_id', user.chef!.id)
     .order('created_at', { ascending: false })
 
@@ -67,46 +74,69 @@ export default async function ClassesPage() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {classes.map((c) => {
             const Icon = TYPE_ICON[c.type] ?? Users
             const isScheduled = c.scheduled_at && new Date(c.scheduled_at) > new Date()
             const status = !c.published_at ? 'draft' : isScheduled ? 'scheduled' : 'published'
 
             return (
-              <div
-                key={c.id}
-                className="flex items-center gap-4 bg-panel border border-raised rounded-xl p-4 hover:border-slate transition-colors"
-              >
-                <div className="w-10 h-10 rounded-lg bg-amber/10 flex items-center justify-center shrink-0">
-                  <Icon className="w-5 h-5 text-amber" />
+              <div key={c.id} className="relative group bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors flex flex-col">
+                {/* Thumbnail */}
+                <div className="aspect-video bg-amber/10 relative flex items-center justify-center">
+                  {c.cover_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={c.cover_url} alt={c.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  ) : (
+                    <Icon className="w-10 h-10 text-amber/40" />
+                  )}
+                  <span className={`absolute top-2 left-2 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded border ${
+                    status === 'published' ? 'bg-green/15 text-green border-green/30'
+                    : status === 'scheduled' ? 'bg-amber/15 text-amber border-amber/30'
+                    : 'bg-muted/20 text-mid border-muted/30'
+                  }`}>
+                    {status}
+                  </span>
+                  <span className="absolute top-2 right-2 text-[10px] font-mono px-1.5 py-0.5 rounded border bg-amber/10 text-amber border-amber/25">
+                    {TYPE_LABEL[c.type]}
+                  </span>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-ice font-medium truncate">{c.title}</p>
-                  <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                    <span className="text-muted text-xs font-mono capitalize">{c.skill_level}</span>
+
+                <Link href={`/studio/classes/${c.id}/edit`} className="p-3 flex-1 flex flex-col">
+                  <p className="text-sm text-ice font-medium line-clamp-2 leading-snug mb-2 group-hover:text-signal transition-colors">
+                    {c.title}
+                  </p>
+                  <div className="flex items-center gap-2 text-xs font-mono text-muted flex-wrap">
+                    <span className="capitalize">{c.skill_level}</span>
                     {c.duration_mins && (
-                      <span className="text-muted text-xs font-mono">{c.duration_mins} min</span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3 h-3" />{c.duration_mins}m
+                      </span>
                     )}
                     {c.max_students && (
-                      <span className="text-muted text-xs font-mono">Max {c.max_students}</span>
+                      <span className="flex items-center gap-1">
+                        <Users className="w-3 h-3" />Max {c.max_students}
+                      </span>
                     )}
                     {c.scheduled_at && (
-                      <span className="text-mid text-xs font-mono">
-                        {new Date(c.scheduled_at).toLocaleDateString('en-US', {
-                          month: 'short', day: 'numeric', year: 'numeric',
-                        })}
+                      <span>
+                        {new Date(c.scheduled_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                       </span>
                     )}
                   </div>
-                </div>
-                <span className={`text-[10px] font-mono px-2 py-0.5 rounded border shrink-0 ${
-                  status === 'published' ? 'bg-green/15 text-green border-green/30'
-                  : status === 'scheduled' ? 'bg-amber/15 text-amber border-amber/30'
-                  : 'bg-muted/20 text-mid border-muted/30'
-                }`}>
-                  {status}
-                </span>
+                </Link>
+
+                {c.published_at && (
+                  <a
+                    href={`/classes/${c.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute bottom-3 right-3 p-1 text-muted hover:text-ice transition-colors"
+                    title="View as viewer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
               </div>
             )
           })}

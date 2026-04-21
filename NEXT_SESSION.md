@@ -30,8 +30,34 @@
 - Thumbnail upload system (`thumbnails` bucket, magic byte validation, `/api/studio/upload-thumbnail`) ✅
 - Video edit page (`/studio/videos/[id]/edit`, `EditVideo` component, `updateVideo` server action) ✅
 - Video view tracking (`POST /api/videos/[id]/view`, fires on player mount via `useEffect`) ✅
-- Studio upload UX: removed standalone Upload nav/button; contextual "+ New [type]" button in library tab bar ✅
+- Studio upload UX: removed standalone Upload nav/button; contextual "+ New [type]" button in sticky tab bar ✅
 - Admin cascade delete fixed for `user_health_profiles` and `food_logs` FK constraints ✅
+- Classes edit: clickable rows → `/studio/classes/[id]/edit`; cover image upload; ExternalLink viewer preview ✅
+- Provisions: cards clickable to edit; inline viewer preview icon on published recipes ✅
+- Merch: cards clickable to edit; select dropdown product type; free-text tags; price near end; name+type side-by-side ✅
+- Popups: cards clickable → `/studio/popups/[id]/edit`; EditPopup component + updatePopup action ✅
+- Chef profile (`/studio/profile`): page-header avatar + horizontal tabs (Profile | Account) ✅
+- Stream schedule: field in Profile form, stored on `chefs.stream_schedule`, shown on public chef profile ✅
+- Social handles: Instagram, TikTok, YouTube editable on Profile tab; displayed on public /chef About tab ✅
+- Public chef profile: avatar 144px (2xl), max-w-6xl container ✅
+- Sidebar: Schedule nav removed; Account section removed (profile via bottom chef block only) ✅
+- Chef login redirects to `/studio/profile` (not library) for better first-login onboarding flow ✅
+- Stripe Connect banner removed from library; lives on Account tab in profile ✅
+- Library stats removed; all stats consolidated to Insights (Audience / Content / Revenue / Performance) ✅
+- Provisions stats removed; provisions cards now library-style (aspect-video thumbnail, status badge, grid) ✅
+- Classes page: switched from list rows to library-style grid cards with thumbnail area ✅
+- Merch cards: status badge moved into thumbnail header, consistent with library style ✅
+- Popups cards: aspect-video header with date + sold progress bar, consistent with library style ✅
+- Provisions page: Add Provision button color changed from amber (quest) to signal blue ✅
+
+**Pending manual steps (run in Supabase SQL editor):**
+```sql
+ALTER TABLE classes ADD COLUMN IF NOT EXISTS cover_url TEXT;
+ALTER TABLE chefs ADD COLUMN IF NOT EXISTS stream_schedule TEXT;
+ALTER TABLE chefs ADD COLUMN IF NOT EXISTS instagram_handle TEXT;
+ALTER TABLE chefs ADD COLUMN IF NOT EXISTS tiktok_handle TEXT;
+ALTER TABLE chefs ADD COLUMN IF NOT EXISTS youtube_handle TEXT;
+```
 
 ---
 
@@ -59,13 +85,8 @@ Before any platform subscriptions work in production:
 - Set `STRIPE_PLATFORM_MONTHLY_9_PRICE_ID` and `STRIPE_PLATFORM_MONTHLY_13_PRICE_ID` in Vercel env
 
 ### 3 — Terms of Service + Privacy Policy pages ✅
-Legally required before public launch. Simple static pages at `/terms` and `/privacy`.
-Add links in the footer.
 
 ### 4 — Supabase PostgREST max-rows ✅
-`.order(ascending: false)` silently drops rows — workaround (JS sort) is in place everywhere.
-Root cause: likely `max-rows` project setting in Supabase dashboard (Settings → API).
-Check and raise the limit before launch so we can remove the workarounds.
 
 ### 5 — Footer pages ✅
 
@@ -76,6 +97,7 @@ Run the full manual QA checklist before any public launch:
 **Before resuming QA:**
 - Set Supabase Site URL to production domain: Auth → URL Configuration → Site URL
 - Set `RESEND_API_KEY`, `RESEND_FROM`, `ADMIN_EMAIL` in Vercel env (email notifications not working without these)
+- Run the 5 pending SQL migrations above in Supabase SQL editor
 
 **Tested and passing (April 2026):**
 - Chef signup, login, create video, upload video ✅
@@ -93,6 +115,15 @@ When admin creates a chef account, the chef receives a magic link email and is l
 - Is there a "set password" or "forgot password" prompt after first magic-link login?
 - Does the sign-in page handle the passwordless-chef case gracefully?
 - Fix: after magic-link login, redirect new chefs to a "set your password" step, or ensure the forgot-password flow works as a workaround.
+
+---
+
+## Next Up (polish backlog)
+
+1. **Provisions card aspect ratio** — user prefers portrait (taller than wide). Change `aspect-video` to `aspect-[3/4]` in `app/(chef)/studio/recipes/page.tsx` ProvisionCard thumbnail div. Discuss with Nick first.
+2. **Classes card cover image** — cover_url column needs SQL migration run (above); once done, covers will show on grid cards.
+3. **Social handles on studio profile** — confirm save works after running the SQL migrations above.
+4. **Mobile audit** — full pass on small screens across studio pages.
 
 ---
 

@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
 
         if (profile) {
           if (profile.role === "chef") {
-            return NextResponse.redirect(`${origin}/studio`);
+            return NextResponse.redirect(`${origin}/studio/profile`);
           } else if (profile.role === "admin") {
             return NextResponse.redirect(`${origin}/admin/dashboard`);
           } else if (!profile.onboarding_complete) {

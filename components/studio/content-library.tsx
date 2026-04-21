@@ -4,21 +4,18 @@ import { useState } from 'react'
 import Link from 'next/link'
 import {
   Film,
-  BookOpen,
   Users,
   Package,
   Eye,
-  DollarSign,
   FileText,
   Clock,
   Utensils,
   Plus,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { ContentItem, ContentItemType, ContentStatus, StudioStats } from '@/lib/data/studio'
+import type { ContentItem, ContentItemType, ContentStatus } from '@/lib/data/studio'
 
 interface ContentLibraryProps {
-  stats: StudioStats
   items: ContentItem[]
 }
 
@@ -204,7 +201,7 @@ function ContentCard({ item, rank }: { item: ContentItem; rank?: number }) {
   )
 }
 
-export function ContentLibrary({ stats, items }: ContentLibraryProps) {
+export function ContentLibrary({ items }: ContentLibraryProps) {
   const [activeTab, setActiveTab] = useState<TabFilter>('all')
 
   const filtered = (activeTab === 'all' ? items : items.filter((i) => i.type === activeTab))
@@ -219,36 +216,8 @@ export function ContentLibrary({ stats, items }: ContentLibraryProps) {
 
   return (
     <div>
-      {/* Stats strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard
-          icon={<Film className="w-4 h-4 text-signal" />}
-          label="Total Videos"
-          value={stats.totalVideos.toLocaleString()}
-        />
-        <StatCard
-          icon={<Eye className="w-4 h-4 text-mid" />}
-          label="Total Views"
-          value={
-            stats.totalViews >= 1000
-              ? `${(stats.totalViews / 1000).toFixed(1)}K`
-              : stats.totalViews.toLocaleString()
-          }
-        />
-        <StatCard
-          icon={<BookOpen className="w-4 h-4 text-green" />}
-          label="Recipes Published"
-          value={stats.recipesPublished.toLocaleString()}
-        />
-        <StatCard
-          icon={<DollarSign className="w-4 h-4 text-gold" />}
-          label="Content Revenue"
-          value={`$${(stats.contentRevenueCents / 100).toFixed(2)}`}
-        />
-      </div>
-
       {/* Tab bar + New button */}
-      <div className="flex items-center justify-between gap-4 mb-6">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 mb-6 py-3 -mx-8 px-8 bg-deep/90 backdrop-blur-sm border-b border-raised/50">
         <div className="flex gap-1 bg-deep rounded-lg p-1 border border-raised w-fit">
           {TABS.map((tab) => (
             <button
@@ -270,9 +239,9 @@ export function ContentLibrary({ stats, items }: ContentLibraryProps) {
         </div>
         <Link
           href={NEW_HREF[activeTab]}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors shrink-0"
+          className="flex items-center gap-2 px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors shrink-0 font-medium shadow-sm"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" />
           {NEW_LABEL[activeTab]}
         </Link>
       </div>
@@ -287,26 +256,6 @@ export function ContentLibrary({ stats, items }: ContentLibraryProps) {
           ))}
         </div>
       )}
-    </div>
-  )
-}
-
-function StatCard({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode
-  label: string
-  value: string
-}) {
-  return (
-    <div className="bg-panel border border-raised rounded-xl p-4">
-      <div className="flex items-center gap-2 mb-3">
-        {icon}
-        <span className="text-xs font-mono text-ice/50 uppercase tracking-wider">{label}</span>
-      </div>
-      <p className="text-2xl font-serif font-bold text-ice">{value}</p>
     </div>
   )
 }

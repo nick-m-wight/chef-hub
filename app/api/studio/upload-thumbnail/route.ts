@@ -25,8 +25,9 @@ export async function POST(req: NextRequest) {
   const id   = formData.get("id")   as string | null;
 
   if (!file) return NextResponse.json({ error: "No file provided" }, { status: 400 });
-  if (!type || !id) return NextResponse.json({ error: "type and id are required" }, { status: 400 });
-  if (!["video", "recipe"].includes(type)) return NextResponse.json({ error: "Invalid type" }, { status: 400 });
+  if (!type) return NextResponse.json({ error: "type is required" }, { status: 400 });
+  if (type !== "avatar" && !id) return NextResponse.json({ error: "id is required" }, { status: 400 });
+  if (!["video", "recipe", "class", "avatar"].includes(type)) return NextResponse.json({ error: "Invalid type" }, { status: 400 });
   if (!ALLOWED_MIME.includes(file.type)) return NextResponse.json({ error: "Only JPEG, PNG, and WebP are allowed" }, { status: 400 });
   if (file.size > MAX_BYTES) return NextResponse.json({ error: "Max file size is 5 MB" }, { status: 400 });
 
@@ -37,15 +38,21 @@ export async function POST(req: NextRequest) {
 
   // Verify ownership before writing
   if (type === "video") {
-    const { data } = await supabase.from("videos").select("chef_id").eq("id", id).maybeSingle();
+    const { data } = await supabase.from("videos").select("chef_id").eq("id", id!).maybeSingle();
     if (data?.chef_id !== user.chef?.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  } else {
-    const { data } = await supabase.from("recipes").select("chef_id").eq("id", id).maybeSingle();
+  } else if (type === "recipe") {
+    const { data } = await supabase.from("recipes").select("chef_id").eq("id", id!).maybeSingle();
+    if (data?.chef_id !== user.chef?.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  } else if (type === "class") {
+    const { data } = await supabase.from("classes").select("chef_id").eq("id", id!).maybeSingle();
     if (data?.chef_id !== user.chef?.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  // avatar: no ownership check needed, path is scoped to user.id
 
   const ext = file.type === "image/jpeg" ? "jpg" : file.type === "image/webp" ? "webp" : "png";
-  const path = `${user.id}/${type}-${id}.${ext}`;
+  const path = type === "avatar"
+    ? `${user.id}/avatar.${ext}`
+    : `${user.id}/${type}-${id}.${ext}`;
 
   const { error: uploadError } = await supabase.storage
     .from(BUCKET)
@@ -60,14 +67,19 @@ export async function POST(req: NextRequest) {
 
   // Persist URL to the right table
   if (type === "video") {
-    await supabase.from("videos").update({ thumbnail_url: publicUrl }).eq("id", id);
-  } else {
-    await supabase.from("recipes").update({ image_url: publicUrl }).eq("id", id);
+    await supabase.from("videos").update({ thumbnail_url: publicUrl }).eq("id", id!);
+  } else if (type === "recipe") {
+    await supabase.from("recipes").update({ image_url: publicUrl }).eq("id", id!);
+  } else if (type === "class") {
+    await supabase.from("classes").update({ cover_url: publicUrl }).eq("id", id!);
+  } else if (type === "avatar") {
+    await supabase.from("profiles").update({ avatar_url: publicUrl }).eq("id", user.id);
   }
 
   revalidatePath("/studio");
   if (type === "recipe") revalidatePath(`/recipes/${id}`);
   if (type === "video")  revalidatePath(`/watch/${id}`);
+  if (type === "avatar") revalidatePath("/studio/profile");
 
   return NextResponse.json({ url: publicUrl });
 }

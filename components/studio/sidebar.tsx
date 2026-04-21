@@ -37,7 +37,6 @@ const navSections: NavSection[] = [
     label: 'Content',
     items: [
       { label: 'Library', href: '/studio', icon: LayoutGrid, exact: true },
-      { label: 'Schedule', href: '/studio/schedule', icon: Calendar },
     ],
   },
   {
@@ -127,13 +126,16 @@ export function StudioSidebar({ isLive, chef }: StudioSidebarProps) {
 
       {/* Chef info */}
       <div className="p-3 border-t border-raised shrink-0">
-        <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg">
+        <Link
+          href="/studio/profile"
+          className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-raised transition-colors"
+        >
           <Avatar src={chef.avatar} alt={chef.name} fallback={chef.name} size="sm" />
           <div className="min-w-0">
             <p className="text-sm text-ice font-medium truncate">{chef.name}</p>
-            <p className="text-[11px] text-muted font-mono">Chef</p>
+            <p className="text-[11px] text-muted font-mono">Edit profile</p>
           </div>
-        </div>
+        </Link>
       </div>
     </aside>
   )

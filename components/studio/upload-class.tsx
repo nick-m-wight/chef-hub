@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
-import { Video, PlayCircle, MapPin, Plus, Trash2, Loader2 } from 'lucide-react'
+import { Video, PlayCircle, MapPin, Plus, Trash2, Loader2, ImagePlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { saveClass } from '@/lib/actions/studio'
+import { createClient } from '@/lib/supabase/client'
 
 const SKILL_LEVELS = [
   { value: 'beginner', label: 'Beginner' },
@@ -53,6 +54,7 @@ export function UploadClass() {
   const [selectedType, setSelectedType] = useState<'live' | 'recorded' | 'in_person'>('live')
   const [capacity, setCapacity] = useState(25)
   const [tags, setTags] = useState<string[]>([])
+  const [coverFile, setCoverFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -87,6 +89,17 @@ export function UploadClass() {
   const toggleTag = (tag: string) =>
     setTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
 
+  async function uploadCover(): Promise<string | null> {
+    if (!coverFile) return null
+    const supabase = createClient()
+    const ext = coverFile.name.split('.').pop() ?? 'jpg'
+    const path = `class-covers/${Date.now()}.${ext}`
+    const { data, error } = await supabase.storage.from('thumbnails').upload(path, coverFile)
+    if (error || !data) return null
+    const { data: { publicUrl } } = supabase.storage.from('thumbnails').getPublicUrl(data.path)
+    return publicUrl
+  }
+
   async function onSubmit(values: FormValues, publish: boolean) {
     setSaving(true)
     setSaveError(null)
@@ -95,6 +108,8 @@ export function UploadClass() {
       values.scheduled_date && values.scheduled_time
         ? new Date(`${values.scheduled_date}T${values.scheduled_time}`).toISOString()
         : null
+
+    const cover_url = await uploadCover()
 
     const result = await saveClass(
       {
@@ -107,6 +122,7 @@ export function UploadClass() {
         location: selectedType === 'in_person' ? values.location || null : null,
         max_students: capacity,
         tags,
+        cover_url: cover_url ?? undefined,
         ticket_tiers: values.ticket_tiers
           .filter((t) => t.name && t.price_dollars)
           .map((t) => ({
@@ -121,23 +137,10 @@ export function UploadClass() {
     setSaving(false)
     if (result.success) {
       setSaved(true)
+      setTimeout(() => setSaved(false), 2500)
     } else {
       setSaveError(result.error)
     }
-  }
-
-  if (saved) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <div className="w-12 h-12 rounded-full bg-green/15 flex items-center justify-center mb-4">
-          <span className="text-green text-xl">✓</span>
-        </div>
-        <p className="text-ice font-medium mb-1">Class saved!</p>
-        <button onClick={() => setSaved(false)} className="text-signal text-sm mt-4">
-          Add another
-        </button>
-      </div>
-    )
   }
 
   return (
@@ -179,6 +182,33 @@ export function UploadClass() {
           className="w-full bg-panel border border-raised rounded-lg px-3 py-2 text-ice text-sm placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-signal"
         />
         {errors.title && <p className="text-red text-xs mt-1">{errors.title.message}</p>}
+      </div>
+
+      {/* Cover image */}
+      <div>
+        <label className="block text-xs font-mono text-muted uppercase tracking-wider mb-2">
+          Cover image (optional)
+        </label>
+        <label className="flex items-center gap-4 cursor-pointer">
+          <div className="w-28 h-18 aspect-video w-40 rounded-xl border-2 border-dashed border-raised bg-panel hover:border-slate transition-colors overflow-hidden flex items-center justify-center">
+            {coverFile ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={URL.createObjectURL(coverFile)} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <ImagePlus className="w-6 h-6 text-muted" />
+            )}
+          </div>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)}
+          />
+          <div>
+            <p className="text-sm text-mid">{coverFile ? coverFile.name : 'Choose an image'}</p>
+            <p className="text-xs text-muted font-mono mt-1">JPEG, PNG, WebP · max 10 MB</p>
+          </div>
+        </label>
       </div>
 
       {/* Skill level */}
@@ -365,14 +395,14 @@ export function UploadClass() {
       {saveError && <p className="text-red text-sm">{saveError}</p>}
 
       {/* Actions */}
-      <div className="flex gap-3 pt-2">
+      <div className="flex gap-3 pt-2 flex-wrap">
         <button
           type="submit"
           disabled={saving}
           className="flex items-center gap-2 px-4 py-2 bg-panel border border-raised text-ice rounded-lg text-sm font-sans hover:bg-raised transition-colors disabled:opacity-50"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          Save draft
+          {saving ? 'Saving…' : saved ? 'Saved ✓' : 'Save draft'}
         </button>
         <button
           type="button"
@@ -381,7 +411,7 @@ export function UploadClass() {
           className="flex items-center gap-2 px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors disabled:opacity-50"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          Publish class
+          {saving ? 'Saving…' : 'Publish class'}
         </button>
       </div>
     </form>

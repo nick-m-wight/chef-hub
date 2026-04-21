@@ -33,7 +33,7 @@ export default function AuthConfirmPage() {
           .eq('id', data.session.user.id)
           .single()
 
-        if (profile?.role === 'chef') router.replace('/studio')
+        if (profile?.role === 'chef') router.replace('/studio/profile')
         else if (profile?.role === 'admin') router.replace('/admin/dashboard')
         else if (!profile?.onboarding_complete) router.replace('/onboarding')
         else router.replace('/dashboard')

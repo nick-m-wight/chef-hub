@@ -1,0 +1,3 @@
+ALTER TABLE chefs ADD COLUMN IF NOT EXISTS instagram_handle TEXT;
+ALTER TABLE chefs ADD COLUMN IF NOT EXISTS tiktok_handle TEXT;
+ALTER TABLE chefs ADD COLUMN IF NOT EXISTS youtube_handle TEXT;

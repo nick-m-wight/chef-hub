@@ -176,10 +176,18 @@ chef-hub/
 - Recipe AI parsing — Claude Haiku parses pasted text into structured recipe JSON
 - Recipe public page redesign — hero with thumbnail, meta strip, ingredient table, linked video card
 - Chef preview bar — slim "Previewing as viewer" bar on recipe + watch pages with one-click edit link
-- Thumbnail upload — reusable `ThumbnailUpload` component for videos and recipes (magic byte validation, 5 MB cap)
+- Thumbnail upload — reusable `ThumbnailUpload` component for videos, recipes, classes, and avatars
 - Video edit page — `/studio/videos/[id]/edit` with full field editing and inline saved state
 - View count tracking — `POST /api/videos/[id]/view` fires on player mount; count surfaces in Insights
-- Studio UX — contextual "+ New [type]" button in content library tab bar replaces standalone Upload nav
+- Studio UX — contextual "+ New [type]" button in sticky tab bar replaces standalone Upload nav
+- Classes — clickable list rows link to edit page; ExternalLink icon for published viewer preview
+- Classes — cover image upload on create; edit page at `/studio/classes/[id]/edit`
+- Provisions — cards fully clickable to edit via overlay Link; inline viewer preview on published recipes
+- Merch — cards link to edit; product type is a select dropdown (no emoji grid); free-text tag input; price near end of form; product name + type side-by-side
+- Popups — cards link to edit page (`/studio/popups/[id]/edit`); no duplicate create button
+- Chef profile page — two tabs (Profile | Account); searchable alphabetical cuisine picker; stream schedule field in Profile tab; Account tab holds email, password, Stripe, stream key
+- Public chef profile — avatar enlarged (144px), wider container, stream schedule displayed near location
+- Sidebar — Schedule nav item removed; single Profile entry point via bottom chef info block
 
 ---
 

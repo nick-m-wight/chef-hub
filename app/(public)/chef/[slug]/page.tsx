@@ -40,6 +40,10 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
     slug: string
     tagline: string | null
     location: string | null
+    stream_schedule: string | null
+    instagram_handle: string | null
+    tiktok_handle: string | null
+    youtube_handle: string | null
     base_rate: number | null
     is_verified: boolean
     cuisines: string[] | null
@@ -88,28 +92,28 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
         <div className="absolute inset-0 bg-gradient-to-b from-deep via-deep/80 to-bg pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-br from-amber/[0.04] via-transparent to-signal/[0.04] pointer-events-none" />
 
-        <div className="container mx-auto px-4 pt-14 pb-16 max-w-5xl relative">
-          <div className="flex flex-col sm:flex-row items-start gap-8">
+        <div className="container mx-auto px-6 pt-14 pb-16 max-w-6xl relative">
+          <div className="flex flex-col sm:flex-row items-start gap-10">
             {/* Avatar — live ring pulses red when streaming */}
             <div className="shrink-0 relative">
               <Avatar
                 src={chef.profile?.avatar_url ?? null}
                 alt={displayName}
-                size="xl"
+                size="2xl"
                 className={liveVideo
-                  ? "ring-[3px] ring-red shadow-[0_8px_32px_rgba(255,51,85,0.35)] animate-pulse"
-                  : "ring-[3px] ring-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+                  ? "ring-4 ring-red shadow-[0_12px_48px_rgba(255,51,85,0.4)] animate-pulse"
+                  : "ring-4 ring-white/10 shadow-[0_12px_48px_rgba(0,0,0,0.6)]"
                 }
               />
               {liveVideo && (
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-red text-white text-[10px] font-mono font-bold uppercase rounded-full tracking-widest">
+                <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 bg-red text-white text-[10px] font-mono font-bold uppercase rounded-full tracking-widest shadow-md">
                   Live
                 </span>
               )}
             </div>
 
             {/* Info */}
-            <div className="flex-1 min-w-0 pt-1">
+            <div className="flex-1 min-w-0 pt-2">
               <div className="flex items-start gap-3 mb-1 flex-wrap">
                 <h1 className="text-5xl md:text-6xl font-serif font-bold text-ice leading-none tracking-tight">
                   {displayName}
@@ -132,12 +136,18 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
                 <p className="text-lg text-mid/80 italic font-serif mt-2 mb-4">{chef.tagline}</p>
               )}
 
-              {/* Location + cuisines inline */}
+              {/* Location + stream schedule + cuisines inline */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-5">
                 {chef.location && (
                   <span className="flex items-center gap-1.5 text-muted text-sm">
                     <MapPin className="w-3.5 h-3.5" />
                     {chef.location}
+                  </span>
+                )}
+                {chef.stream_schedule && (
+                  <span className="flex items-center gap-1.5 text-muted text-sm">
+                    <Radio className="w-3.5 h-3.5" />
+                    {chef.stream_schedule}
                   </span>
                 )}
                 {chef.cuisines && chef.cuisines.length > 0 && (
@@ -215,7 +225,7 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
       <div className="h-px bg-gradient-to-r from-transparent via-raised to-transparent" />
 
       {/* ── Tabs ─────────────────────────────────────────────────────── */}
-      <div className="container mx-auto px-4 py-10 max-w-5xl">
+      <div className="container mx-auto px-6 py-10 max-w-6xl">
         <ChefProfileTabs
           chefId={chef.id}
           chefSlug={chef.slug}
@@ -224,6 +234,9 @@ export default async function ChefProfilePage({ params }: ChefProfilePageProps) 
           baseCents={chef.base_rate}
           servsafeVerified={chef.servsafe_verified}
           cuisines={chef.cuisines}
+          instagramHandle={chef.instagram_handle}
+          tiktokHandle={chef.tiktok_handle}
+          youtubeHandle={chef.youtube_handle}
           videos={videos}
           recipes={recipes}
           merch={merch}

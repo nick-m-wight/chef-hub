@@ -1,6 +1,7 @@
 import { requireChef } from "@/lib/auth/utils";
 import { createClient } from "@/lib/supabase/server";
-import { CalendarDays, MapPin, Ticket, Users, Plus } from "lucide-react";
+import { CalendarDays, MapPin, Ticket } from "lucide-react";
+import Link from "next/link";
 import { CreatePopupButton } from "@/components/studio/create-popup-button";
 
 export const metadata = { title: "Popups — ChefHub Studio" };
@@ -55,9 +56,8 @@ export default async function StudioPopupsPage() {
           </div>
           <p className="text-ice font-medium">No popup dinners yet</p>
           <p className="text-mid text-sm max-w-xs mx-auto">
-            Host exclusive dining events — set the menu, location, and ticket price.
+            Host exclusive dining events — set the menu, location, and ticket price. Use the button above to get started.
           </p>
-          <CreatePopupButton label="Create your first popup" />
         </div>
       ) : (
         <div className="space-y-10">
@@ -95,64 +95,49 @@ export default async function StudioPopupsPage() {
 function PopupCard({ popup: p, past }: { popup: PopupRow; past?: boolean }) {
   const eventDate = new Date(p.event_date);
   const dateStr = eventDate.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
+    weekday: "short", month: "short", day: "numeric",
+    hour: "numeric", minute: "2-digit",
   });
 
   const soldCount = p.total_seats - p.seats_remaining;
   const soldPct = Math.round((soldCount / p.total_seats) * 100);
 
   return (
-    <div className={`bg-panel border border-raised rounded-xl p-5 ${past ? "opacity-60" : ""}`}>
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <h3 className="text-ice font-medium leading-snug">{p.title}</h3>
+    <Link href={`/studio/popups/${p.id}/edit`} className={`block bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors group ${past ? "opacity-60" : ""}`}>
+      {/* Header */}
+      <div className="aspect-video bg-signal/10 relative flex flex-col items-center justify-center gap-1">
+        <CalendarDays className="w-8 h-8 text-signal/40" />
+        <span className="text-xs font-mono text-mid">{dateStr}</span>
         {p.is_featured && (
-          <span className="text-xs font-mono bg-gold/10 text-gold border border-gold/30 px-2 py-0.5 rounded-full shrink-0">
+          <span className="absolute top-2 right-2 text-[10px] font-mono bg-gold/10 text-gold border border-gold/30 px-1.5 py-0.5 rounded">
             Featured
           </span>
         )}
+        <div className="absolute bottom-2 left-3 right-3">
+          <div className="h-1 bg-signal/20 rounded-full overflow-hidden">
+            <div className="h-full bg-signal rounded-full" style={{ width: `${soldPct}%` }} />
+          </div>
+        </div>
       </div>
 
-      <div className="space-y-1.5 text-sm text-mid mb-4">
-        <div className="flex items-center gap-2">
-          <CalendarDays className="w-3.5 h-3.5 shrink-0" />
-          <span>{dateStr}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <MapPin className="w-3.5 h-3.5 shrink-0" />
+      {/* Info */}
+      <div className="p-3">
+        <p className="text-sm text-ice font-medium line-clamp-2 leading-snug mb-2 group-hover:text-signal transition-colors">
+          {p.title}
+        </p>
+        <div className="flex items-center gap-2 text-xs font-mono text-muted mb-2">
+          <MapPin className="w-3 h-3 shrink-0" />
           <span className="truncate">{p.location}</span>
         </div>
-      </div>
-
-      {/* Ticket progress */}
-      <div className="mb-4">
-        <div className="flex items-center justify-between text-xs font-mono text-muted mb-1.5">
-          <span>{soldCount} / {p.total_seats} seats sold</span>
-          <span>{soldPct}%</span>
-        </div>
-        <div className="h-1.5 bg-raised rounded-full overflow-hidden">
-          <div
-            className="h-full bg-signal rounded-full transition-all"
-            style={{ width: `${soldPct}%` }}
-          />
+        <div className="flex items-center justify-between pt-2 border-t border-raised/60">
+          <div className="flex items-center gap-1 text-ice font-serif font-bold text-sm">
+            <Ticket className="w-3.5 h-3.5 text-muted" />
+            ${(p.ticket_price_cents / 100).toFixed(0)}
+            <span className="text-muted font-sans font-normal text-[10px]">/ ticket</span>
+          </div>
+          <span className="text-[10px] font-mono text-muted">{soldCount}/{p.total_seats} sold</span>
         </div>
       </div>
-
-      <div className="flex items-center justify-between pt-3 border-t border-raised">
-        <div className="flex items-center gap-1.5 text-ice font-serif font-bold">
-          <Ticket className="w-4 h-4 text-muted" />
-          ${(p.ticket_price_cents / 100).toFixed(0)}
-          <span className="text-muted font-sans font-normal text-xs">/ ticket</span>
-        </div>
-        {p.wine_pairing_available && p.wine_pairing_price_cents && (
-          <span className="text-xs text-muted">
-            +${(p.wine_pairing_price_cents / 100).toFixed(0)} wine pairing
-          </span>
-        )}
-      </div>
-    </div>
+    </Link>
   );
 }

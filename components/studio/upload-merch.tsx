@@ -10,14 +10,21 @@ import { createClient } from '@/lib/supabase/client'
 type Fulfillment = 'printful' | 'external'
 
 const PRODUCT_TYPES = [
-  { value: 'apron', label: 'Apron', emoji: '🍳' },
-  { value: 'tshirt', label: 'T-shirt', emoji: '👕' },
-  { value: 'mug', label: 'Mug', emoji: '☕' },
-  { value: 'cookbook', label: 'Cookbook', emoji: '📖' },
+  { value: 'apron',         label: 'Apron' },
+  { value: 'tshirt',        label: 'T-shirt' },
+  { value: 'hoodie',        label: 'Hoodie' },
+  { value: 'hat',           label: 'Hat' },
+  { value: 'tote_bag',      label: 'Tote Bag' },
+  { value: 'mug',           label: 'Mug' },
+  { value: 'tumbler',       label: 'Tumbler' },
+  { value: 'pint_glass',    label: 'Pint Glass' },
+  { value: 'cutting_board', label: 'Cutting Board' },
+  { value: 'kitchen_towel', label: 'Kitchen Towel' },
+  { value: 'sticker',       label: 'Sticker Pack' },
+  { value: 'cookbook',      label: 'Cookbook' },
 ]
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One size']
-const TAGS = ['Kitchen', 'Apparel', 'Gift', 'Signed', 'Limited edition', 'Bestseller']
 
 // Allowed domains for external merch URLs (SSRF prevention)
 const ALLOWED_MERCH_DOMAINS = [
@@ -50,6 +57,7 @@ export function UploadMerch() {
   const [selectedProductType, setSelectedProductType] = useState('apron')
   const [tags, setTags] = useState<string[]>([])
   const [imageFiles, setImageFiles] = useState<(File | null)[]>([null, null, null, null])
+  const [tagInput, setTagInput] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -76,8 +84,15 @@ export function UploadMerch() {
     name: 'variants',
   })
 
-  const toggleTag = (tag: string) =>
-    setTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
+  const removeTag = (tag: string) => setTags(prev => prev.filter(t => t !== tag))
+
+  function handleTagKey(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== 'Enter' && e.key !== ',') return
+    e.preventDefault()
+    const val = tagInput.trim().replace(/,$/, '')
+    if (val && !tags.includes(val)) setTags(prev => [...prev, val])
+    setTagInput('')
+  }
 
   function handleImageChange(idx: number, file: File | null) {
     setImageFiles((prev) => {
@@ -143,23 +158,10 @@ export function UploadMerch() {
     setSaving(false)
     if (result.success) {
       setSaved(true)
+      setTimeout(() => setSaved(false), 2500)
     } else {
       setSaveError(result.error)
     }
-  }
-
-  if (saved) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <div className="w-12 h-12 rounded-full bg-green/15 flex items-center justify-center mb-4">
-          <span className="text-green text-xl">✓</span>
-        </div>
-        <p className="text-ice font-medium mb-1">Product saved!</p>
-        <button onClick={() => setSaved(false)} className="text-signal text-sm mt-4">
-          Add another
-        </button>
-      </div>
-    )
   }
 
   return (
@@ -194,67 +196,37 @@ export function UploadMerch() {
         </div>
       </div>
 
-      {fulfillment === 'printful' && (
-        /* Product type selector */
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Title */}
         <div>
-          <label className="block text-xs font-mono text-muted uppercase tracking-wider mb-2">
-            Product type
+          <label className="block text-xs font-mono text-muted uppercase tracking-wider mb-1.5">
+            Product name <span className="text-red">*</span>
           </label>
-          <div className="grid grid-cols-4 gap-3">
-            {PRODUCT_TYPES.map(({ value, label, emoji }) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setSelectedProductType(value)}
-                className={cn(
-                  'flex flex-col items-center gap-2 p-3 rounded-xl border transition-colors',
-                  selectedProductType === value
-                    ? 'border-signal/50 bg-signal/5'
-                    : 'border-raised bg-panel hover:border-slate'
-                )}
-              >
-                <span className="text-2xl">{emoji}</span>
-                <span className={cn('text-xs font-sans', selectedProductType === value ? 'text-signal' : 'text-mid')}>
-                  {label}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Title */}
-      <div>
-        <label className="block text-xs font-mono text-muted uppercase tracking-wider mb-1.5">
-          Product name <span className="text-red">*</span>
-        </label>
-        <input
-          {...register('title', { required: 'Product name is required' })}
-          placeholder="Chef Marcus Apron — Black"
-          className="w-full bg-panel border border-raised rounded-lg px-3 py-2 text-ice text-sm placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-signal"
-        />
-        {errors.title && <p className="text-red text-xs mt-1">{errors.title.message}</p>}
-      </div>
-
-      {/* Price */}
-      <div>
-        <label className="block text-xs font-mono text-muted uppercase tracking-wider mb-1.5">
-          Retail price <span className="text-red">*</span>
-        </label>
-        <div className="relative w-40">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm">$</span>
           <input
-            {...register('price_dollars', { required: 'Price is required' })}
-            type="number"
-            min="0.01"
-            step="0.01"
-            placeholder="39.99"
-            className="w-full bg-panel border border-raised rounded-lg pl-6 pr-3 py-2 text-ice text-sm focus:outline-none focus:ring-1 focus:ring-signal"
+            {...register('title', { required: 'Product name is required' })}
+            placeholder="Chef Marcus Apron — Black"
+            className="w-full bg-panel border border-raised rounded-lg px-3 py-2 text-ice text-sm placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-signal"
           />
+          {errors.title && <p className="text-red text-xs mt-1">{errors.title.message}</p>}
         </div>
-        {errors.price_dollars && (
-          <p className="text-red text-xs mt-1">{errors.price_dollars.message}</p>
-        )}
+
+        {/* Product type (POD only) */}
+        {fulfillment === 'printful' ? (
+          <div>
+            <label className="block text-xs font-mono text-muted uppercase tracking-wider mb-1.5">
+              Product type
+            </label>
+            <select
+              value={selectedProductType}
+              onChange={e => setSelectedProductType(e.target.value)}
+              className="w-full bg-panel border border-raised rounded-lg px-3 py-2 text-ice text-sm focus:outline-none focus:ring-1 focus:ring-signal"
+            >
+              {PRODUCT_TYPES.map(({ value, label }) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+        ) : <div />}
       </div>
 
       {/* Description */}
@@ -380,41 +352,59 @@ export function UploadMerch() {
         </div>
       )}
 
+      {/* Price */}
+      <div>
+        <label className="block text-xs font-mono text-muted uppercase tracking-wider mb-1.5">
+          Retail price <span className="text-red">*</span>
+        </label>
+        <div className="relative w-40">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm">$</span>
+          <input
+            {...register('price_dollars', { required: 'Price is required' })}
+            type="number" min="0.01" step="0.01" placeholder="39.99"
+            className="w-full bg-panel border border-raised rounded-lg pl-6 pr-3 py-2 text-ice text-sm focus:outline-none focus:ring-1 focus:ring-signal"
+          />
+        </div>
+        {errors.price_dollars && <p className="text-red text-xs mt-1">{errors.price_dollars.message}</p>}
+      </div>
+
       {/* Tags */}
       <div>
-        <label className="block text-xs font-mono text-muted uppercase tracking-wider mb-2">
+        <label className="block text-xs font-mono text-muted uppercase tracking-wider mb-1.5">
           Tags
         </label>
-        <div className="flex flex-wrap gap-2">
-          {TAGS.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => toggleTag(tag)}
-              className={cn(
-                'px-3 py-1.5 rounded-full text-xs font-sans border transition-colors',
-                tags.includes(tag)
-                  ? 'bg-signal/15 border-signal/40 text-signal'
-                  : 'bg-panel border-raised text-mid hover:border-slate hover:text-ice'
-              )}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {tags.map(tag => (
+              <span key={tag} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-signal/15 border border-signal/40 text-signal">
+                {tag}
+                <button type="button" onClick={() => removeTag(tag)} className="text-signal/60 hover:text-signal leading-none">×</button>
+              </span>
+            ))}
+          </div>
+        )}
+        <input
+          type="text"
+          value={tagInput}
+          onChange={e => setTagInput(e.target.value)}
+          onKeyDown={handleTagKey}
+          placeholder="Type a tag and press Enter"
+          className="w-full bg-panel border border-raised rounded-lg px-3 py-2 text-ice text-sm placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-signal"
+        />
+        <p className="text-xs text-muted mt-1">Press Enter or comma to add. E.g. "Apparel", "Gift", "Bestseller"</p>
       </div>
 
       {saveError && <p className="text-red text-sm">{saveError}</p>}
 
       {/* Actions */}
-      <div className="flex gap-3 pt-2">
+      <div className="flex gap-3 pt-2 flex-wrap">
         <button
           type="submit"
           disabled={saving}
           className="flex items-center gap-2 px-4 py-2 bg-panel border border-raised text-ice rounded-lg text-sm font-sans hover:bg-raised transition-colors disabled:opacity-50"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          Save draft
+          {saving ? 'Saving…' : saved ? 'Saved ✓' : 'Save draft'}
         </button>
         <button
           type="button"
@@ -423,7 +413,7 @@ export function UploadMerch() {
           className="flex items-center gap-2 px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors disabled:opacity-50"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          List product
+          {saving ? 'Saving…' : saved ? 'Listed ✓' : 'List product'}
         </button>
       </div>
     </form>

@@ -34,6 +34,11 @@ export interface StudioStats {
   totalViews: number
   recipesPublished: number
   contentRevenueCents: number
+  totalKitOrders: number
+  kitRoyaltiesCents: number
+  totalClasses: number
+  totalMerch: number
+  followerCount: number
 }
 
 function videoStatus(v: { is_live: boolean; published_at: string | null }): ContentStatus {
@@ -51,19 +56,23 @@ function classStatus(c: { published_at: string | null; scheduled_at: string | nu
 export const getStudioStats = cache(async (chefId: string): Promise<StudioStats> => {
   const supabase = await createClient()
 
-  const [videosRes, recipesRes] = await Promise.all([
+  const [videosRes, recipesRes, kitRes, classesRes, merchRes, chefRes] = await Promise.all([
     supabase.from('videos').select('id, view_count').eq('chef_id', chefId),
-    supabase
-      .from('recipes')
-      .select('id')
-      .eq('chef_id', chefId)
-      .not('published_at', 'is', null),
+    supabase.from('recipes').select('id').eq('chef_id', chefId).not('published_at', 'is', null),
+    supabase.from('kit_orders').select('id').eq('chef_id', chefId),
+    supabase.from('classes').select('id').eq('chef_id', chefId),
+    supabase.from('merch').select('id').eq('chef_id', chefId),
+    supabase.from('chefs').select('follower_count').eq('id', chefId).single(),
   ])
 
   const videos = videosRes.data ?? []
   const totalVideos = videos.length
   const totalViews = videos.reduce((sum, v) => sum + (v.view_count ?? 0), 0)
   const recipesPublished = recipesRes.data?.length ?? 0
+  const totalKitOrders = kitRes.data?.length ?? 0
+  const totalClasses = classesRes.data?.length ?? 0
+  const totalMerch = merchRes.data?.length ?? 0
+  const followerCount = chefRes.data?.follower_count ?? 0
 
   let contentRevenueCents = 0
   if (videos.length > 0) {
@@ -75,7 +84,11 @@ export const getStudioStats = cache(async (chefId: string): Promise<StudioStats>
     contentRevenueCents = (unlocks ?? []).reduce((sum, u) => sum + u.amount_cents, 0)
   }
 
-  return { totalVideos, totalViews, recipesPublished, contentRevenueCents }
+  return {
+    totalVideos, totalViews, recipesPublished, contentRevenueCents,
+    totalKitOrders, kitRoyaltiesCents: totalKitOrders * 90,
+    totalClasses, totalMerch, followerCount,
+  }
 })
 
 export const getStudioContent = cache(async (chefId: string): Promise<ContentItem[]> => {

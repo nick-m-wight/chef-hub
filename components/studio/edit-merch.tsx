@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
-import { Loader2, Plus, Trash2, ExternalLink, ArrowLeft } from 'lucide-react'
+import { Loader2, Plus, Trash2, ExternalLink, ArrowLeft, Eye } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { updateMerch } from '@/lib/actions/studio'
@@ -11,10 +11,18 @@ import { createClient } from '@/lib/supabase/client'
 type Fulfillment = 'printful' | 'external'
 
 const PRODUCT_TYPES = [
-  { value: 'apron',    label: 'Apron',    emoji: '🍳' },
-  { value: 'tshirt',   label: 'T-shirt',  emoji: '👕' },
-  { value: 'mug',      label: 'Mug',      emoji: '☕' },
-  { value: 'cookbook', label: 'Cookbook', emoji: '📖' },
+  { value: 'apron',         label: 'Apron' },
+  { value: 'tshirt',        label: 'T-shirt' },
+  { value: 'hoodie',        label: 'Hoodie' },
+  { value: 'hat',           label: 'Hat' },
+  { value: 'tote_bag',      label: 'Tote Bag' },
+  { value: 'mug',           label: 'Mug' },
+  { value: 'tumbler',       label: 'Tumbler' },
+  { value: 'pint_glass',    label: 'Pint Glass' },
+  { value: 'cutting_board', label: 'Cutting Board' },
+  { value: 'kitchen_towel', label: 'Kitchen Towel' },
+  { value: 'sticker',       label: 'Sticker Pack' },
+  { value: 'cookbook',      label: 'Cookbook' },
 ]
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One size']
@@ -57,9 +65,10 @@ interface FormValues {
 
 interface EditMerchProps {
   item: MerchItem
+  slug: string
 }
 
-export function EditMerch({ item }: EditMerchProps) {
+export function EditMerch({ item, slug }: EditMerchProps) {
   const [fulfillment, setFulfillment] = useState<Fulfillment>(
     (item.fulfillment as Fulfillment) ?? 'printful'
   )
@@ -150,22 +159,8 @@ export function EditMerch({ item }: EditMerchProps) {
     )
 
     setSaving(false)
-    if (result.success) setSaved(true)
+    if (result.success) { setSaved(true); setTimeout(() => setSaved(false), 2500) }
     else setError(result.error)
-  }
-
-  if (saved) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
-        <div className="w-12 h-12 rounded-full bg-green/15 flex items-center justify-center">
-          <span className="text-green text-xl">✓</span>
-        </div>
-        <p className="text-ice font-medium">Product updated!</p>
-        <Link href="/studio" className="text-signal text-sm hover:text-sky transition-colors">
-          Back to Studio
-        </Link>
-      </div>
-    )
   }
 
   const inputClass = "w-full bg-panel border border-raised rounded-lg px-3 py-2 text-ice text-sm placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-signal"
@@ -173,9 +168,20 @@ export function EditMerch({ item }: EditMerchProps) {
 
   return (
     <form onSubmit={handleSubmit(v => onSubmit(v, !!item.published_at))} className="space-y-6">
-      <Link href="/studio" className="inline-flex items-center gap-1.5 text-muted hover:text-mid text-xs font-sans transition-colors">
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Studio
-      </Link>
+      <div className="flex items-center justify-between gap-4">
+        <Link href="/studio" className="inline-flex items-center gap-1.5 text-muted hover:text-mid text-xs font-sans transition-colors">
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Studio
+        </Link>
+        <a
+          href={`/chef/${slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-muted hover:text-mid text-xs font-sans transition-colors"
+        >
+          <Eye className="w-3.5 h-3.5" />
+          Preview on profile
+        </a>
+      </div>
 
       {/* Fulfillment */}
       <div>
@@ -194,29 +200,26 @@ export function EditMerch({ item }: EditMerchProps) {
         </div>
       </div>
 
-      {fulfillment === 'printful' && (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelClass}>Product type</label>
-          <div className="grid grid-cols-4 gap-3">
-            {PRODUCT_TYPES.map(({ value, label, emoji }) => (
-              <button key={value} type="button" onClick={() => setSelectedProductType(value)}
-                className={cn('flex flex-col items-center gap-2 p-3 rounded-xl border transition-colors',
-                  selectedProductType === value ? 'border-signal/50 bg-signal/5' : 'border-raised bg-panel hover:border-slate'
-                )}>
-                <span className="text-2xl">{emoji}</span>
-                <span className={cn('text-xs font-sans', selectedProductType === value ? 'text-signal' : 'text-mid')}>
-                  {label}
-                </span>
-              </button>
-            ))}
-          </div>
+          <label className={labelClass}>Product name <span className="text-red">*</span></label>
+          <input {...register('title', { required: true })} className={inputClass} />
+          {errors.title && <p className="text-red text-xs mt-1">Required</p>}
         </div>
-      )}
-
-      <div>
-        <label className={labelClass}>Product name <span className="text-red">*</span></label>
-        <input {...register('title', { required: true })} className={inputClass} />
-        {errors.title && <p className="text-red text-xs mt-1">Required</p>}
+        {fulfillment === 'printful' ? (
+          <div>
+            <label className={labelClass}>Product type</label>
+            <select
+              value={selectedProductType}
+              onChange={e => setSelectedProductType(e.target.value)}
+              className="w-full bg-panel border border-raised rounded-lg px-3 py-2 text-ice text-sm focus:outline-none focus:ring-1 focus:ring-signal"
+            >
+              {PRODUCT_TYPES.map(({ value, label }) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+        ) : <div />}
       </div>
 
       <div>
@@ -332,17 +335,17 @@ export function EditMerch({ item }: EditMerchProps) {
 
       {error && <p className="text-red text-sm">{error}</p>}
 
-      <div className="flex gap-3 pt-2">
+      <div className="flex gap-3 pt-2 flex-wrap">
         <button type="submit" disabled={saving}
           className="flex items-center gap-2 px-4 py-2 bg-panel border border-raised text-ice rounded-lg text-sm font-sans hover:bg-raised transition-colors disabled:opacity-50">
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          {item.published_at ? 'Save changes' : 'Save draft'}
+          {saving ? 'Saving…' : saved ? 'Saved ✓' : item.published_at ? 'Save changes' : 'Save draft'}
         </button>
         {!item.published_at && (
           <button type="button" disabled={saving} onClick={handleSubmit(v => onSubmit(v, true))}
             className="flex items-center gap-2 px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors disabled:opacity-50">
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-            Publish
+            {saving ? 'Saving…' : 'List product'}
           </button>
         )}
       </div>

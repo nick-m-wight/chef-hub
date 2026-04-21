@@ -40,6 +40,7 @@ const DEV_CHEF: UserWithProfile = {
     stripe_account_id: "acct_dev_fake_stripe", // allows Tip/Subscribe UI in dev
     mux_stream_key: null,
     mux_stream_id: null,
+    stream_schedule: null,
     background_check_status: "clear",
     servsafe_verified: true,
     restream_add_on: null,

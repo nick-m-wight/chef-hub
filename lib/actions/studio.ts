@@ -50,7 +50,8 @@ const ClassSchema = z.object({
   duration_mins: z.number().int().positive().nullable().optional(),
   location: z.string().nullable().optional(),
   max_students: z.number().int().min(1).max(100).nullable().optional(),
-  tags: z.array(z.string()).optional(),
+  tags:      z.array(z.string()).optional(),
+  cover_url: z.string().url().nullable().optional(),
   ticket_tiers: z
     .array(
       z.object({
@@ -60,6 +61,41 @@ const ClassSchema = z.object({
       })
     )
     .min(1, 'At least one ticket tier required'),
+})
+
+const ClassUpdateSchema = z.object({
+  title:         z.string().min(1, 'Title is required').max(200),
+  description:   z.string().nullable().optional(),
+  skill_level:   z.enum(['beginner', 'intermediate', 'advanced', 'all']).default('all'),
+  scheduled_at:  z.string().nullable().optional(),
+  duration_mins: z.number().int().positive().nullable().optional(),
+  max_students:  z.number().int().min(1).max(100).nullable().optional(),
+  location:      z.string().nullable().optional(),
+  tags:          z.array(z.string()).optional(),
+})
+
+const ProfileUpdateSchema = z.object({
+  display_name:      z.string().max(60).nullable().optional(),
+  bio:               z.string().max(400).nullable().optional(),
+  tagline:           z.string().max(160).nullable().optional(),
+  location:          z.string().max(100).nullable().optional(),
+  cuisines:          z.array(z.string()).optional(),
+  base_rate:         z.number().int().min(0).nullable().optional(),
+  stream_schedule:   z.string().max(200).nullable().optional(),
+  instagram_handle:  z.string().max(60).nullable().optional(),
+  tiktok_handle:     z.string().max(60).nullable().optional(),
+  youtube_handle:    z.string().max(60).nullable().optional(),
+})
+
+const PopupUpdateSchema = z.object({
+  title:                    z.string().min(1).max(200),
+  description:              z.string().nullable().optional(),
+  location:                 z.string().min(1),
+  event_date:               z.string(),
+  ticket_price_cents:       z.number().int().positive(),
+  total_seats:              z.number().int().positive(),
+  wine_pairing_available:   z.boolean().optional(),
+  wine_pairing_price_cents: z.number().int().positive().nullable().optional(),
 })
 
 const MerchSchema = z.object({
@@ -247,6 +283,102 @@ export async function updateMerch(
     return { success: true, data: { id } }
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : 'Failed to update merch' }
+  }
+}
+
+export async function updateClass(
+  id: string,
+  input: z.infer<typeof ClassUpdateSchema>,
+  publish: boolean
+): Promise<ActionResult> {
+  try {
+    const user = await requireChef()
+    const parsed = ClassUpdateSchema.parse(input)
+    const supabase = await createClient()
+
+    const { error } = await supabase
+      .from('classes')
+      .update({ ...parsed, published_at: publish ? new Date().toISOString() : undefined })
+      .eq('id', id)
+      .eq('chef_id', user.chef!.id)
+
+    if (error) throw new Error(error.message)
+    revalidatePath('/studio/classes')
+    revalidatePath(`/studio/classes/${id}/edit`)
+    return { success: true, data: { id } }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to update class' }
+  }
+}
+
+export async function updateChefProfile(
+  input: z.infer<typeof ProfileUpdateSchema>
+): Promise<ActionResult> {
+  try {
+    const user = await requireChef()
+    const parsed = ProfileUpdateSchema.parse(input)
+    const supabase = await createClient()
+
+    await supabase.from('profiles').update({
+      display_name: parsed.display_name,
+      bio:          parsed.bio,
+    }).eq('id', user.id)
+
+    const { error: chefError } = await supabase.from('chefs').update({
+      tagline:          parsed.tagline,
+      location:         parsed.location,
+      cuisines:         parsed.cuisines,
+      base_rate:        parsed.base_rate,
+      stream_schedule:  parsed.stream_schedule,
+      instagram_handle: parsed.instagram_handle,
+      tiktok_handle:    parsed.tiktok_handle,
+      youtube_handle:   parsed.youtube_handle,
+    }).eq('id', user.chef!.id)
+    if (chefError) throw new Error(chefError.message)
+
+    revalidatePath('/studio/profile')
+    revalidatePath(`/chef/${user.chef!.slug}`)
+    return { success: true, data: { id: user.id } }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to update profile' }
+  }
+}
+
+export async function sendPasswordReset(): Promise<ActionResult> {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user?.email) return { success: false, error: 'No email address found' }
+    await supabase.auth.resetPasswordForEmail(user.email, {
+      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback?next=/studio/profile`,
+    })
+    return { success: true, data: { id: user.id } }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to send reset email' }
+  }
+}
+
+export async function updatePopup(
+  id: string,
+  input: z.infer<typeof PopupUpdateSchema>
+): Promise<ActionResult> {
+  try {
+    const user = await requireChef()
+    const parsed = PopupUpdateSchema.parse(input)
+    const supabase = await createClient()
+
+    const { error } = await supabase
+      .from('popups')
+      .update(parsed)
+      .eq('id', id)
+      .eq('chef_id', user.id)
+
+    if (error) throw new Error(error.message)
+    revalidatePath('/studio/popups')
+    revalidatePath(`/studio/popups/${id}/edit`)
+    return { success: true, data: { id } }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to update popup' }
   }
 }
 
