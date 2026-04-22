@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/server";
 import { scoreApplication } from "@/lib/recruitment/score-application";
-import { notifyNewApplication } from "@/lib/recruitment/notify";
+import { notifyNewApplication, notifyApplicantReceived } from "@/lib/recruitment/notify";
 import { isRateLimited } from "@/lib/utils/rate-limit";
 
 const BodySchema = z.object({
@@ -101,6 +101,10 @@ export async function POST(req: NextRequest) {
     location: body.location,
     cuisines: body.cuisine_types,
   }).catch((err) => console.error("[apply] Notify failed", err));
+  notifyApplicantReceived({
+    name: body.full_name,
+    email: body.email,
+  }).catch((err) => console.error("[apply] Applicant notify failed", err));
 
   return NextResponse.json({ ok: true }, { status: 201 });
 }

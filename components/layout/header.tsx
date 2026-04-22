@@ -4,7 +4,8 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui";
 import { UserMenu } from "./user-menu";
 import { NotificationBell } from "./notification-bell";
-import { Search, Tv2 } from "lucide-react";
+import { Tv2 } from "lucide-react";
+import { SearchBar } from "./search-bar";
 
 export async function Header() {
   const user = await getCurrentUser();
@@ -31,7 +32,7 @@ export async function Header() {
         </Link>
 
         {/* Navigation */}
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className="hidden md:flex items-center gap-6 ml-10">
           <Link href="/watch" className="text-sm font-sans text-mid hover:text-ice transition-colors">
             Watch
           </Link>
@@ -51,15 +52,7 @@ export async function Header() {
 
         {/* Search */}
         <div className="hidden lg:flex flex-1 max-w-md mx-8">
-          <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
-            <input
-              type="text"
-              placeholder="Search chefs, cuisines..."
-              className="w-full h-10 pl-10 pr-4 rounded-lg bg-panel border border-raised text-ice placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-signal"
-              disabled
-            />
-          </div>
+          <SearchBar />
         </div>
 
         {/* Auth / Studio */}

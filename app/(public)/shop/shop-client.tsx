@@ -8,6 +8,12 @@ import { ShopFilterBar } from '@/components/shop/shop-filter-bar'
 import { CartDrawer, CartItem } from '@/components/shop/cart-drawer'
 import type { ShopMerchItem, ShopPartnerItem } from '@/lib/data/shop'
 
+const MERCH_CATEGORY_MAP: Record<string, string[]> = {
+  apparel: ['tshirt', 'hoodie', 'hat', 'apron', 'tote_bag'],
+  books:   ['cookbook'],
+  tools:   ['cutting_board', 'kitchen_towel', 'mug', 'tumbler', 'pint_glass', 'sticker'],
+}
+
 interface ShopClientProps {
   featured: ShopMerchItem[]
   fresh: ShopMerchItem[]
@@ -44,21 +50,23 @@ export function ShopClient({ featured, fresh, partners, brands, isAuthed }: Shop
     }
   }
 
+  function matchesMerchCategory(item: ShopMerchItem, cat: string): boolean {
+    if (!cat) return true
+    const allowed = MERCH_CATEGORY_MAP[cat]
+    if (!allowed) return false
+    return allowed.includes(item.product_type ?? '')
+  }
+
   // Apply filters
   const filteredFeatured = useMemo(() => {
     if (source === 'partner') return []
-    return featured.filter((item) => {
-      if (category && (item as ShopMerchItem).fulfillment) {
-        // merch doesn't have category — pass through
-      }
-      return true
-    })
+    return featured.filter((item) => matchesMerchCategory(item, category))
   }, [featured, source, category])
 
   const filteredFresh = useMemo(() => {
     if (source === 'partner') return []
-    return fresh
-  }, [fresh, source])
+    return fresh.filter((item) => matchesMerchCategory(item, category))
+  }, [fresh, source, category])
 
   const filteredPartners = useMemo(() => {
     if (source === 'chef') return []
@@ -120,7 +128,7 @@ export function ShopClient({ featured, fresh, partners, brands, isAuthed }: Shop
 
       <div className="container mx-auto px-4 py-10 max-w-6xl space-y-16">
         {/* Fresh Drops strip */}
-        {!hasFilters && filteredFresh.length > 0 && (
+        {source !== 'partner' && filteredFresh.length > 0 && (
           <section>
             <MarketSectionHeader icon={<Sparkles className="w-4 h-4" />} label="Fresh Arrivals" sub="New in the last 14 days" />
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">

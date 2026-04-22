@@ -4,6 +4,17 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 
+async function simulateCheckrClear(id: string): Promise<string> {
+  const res = await fetch('/api/dev/recruitment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'simulate_checkr_clear', id }),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error ?? 'Failed')
+  return data.message ?? 'Done'
+}
+
 type Category = 'all' | 'knife' | 'cookware' | 'tool' | 'appliance' | 'apron' | 'seasonal'
 
 const CATEGORIES: { key: Category; label: string; icon: string }[] = [
@@ -22,6 +33,8 @@ export function DevPanel() {
   const [levelInput, setLevelInput] = useState('5')
   const [status, setStatus] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [appId, setAppId] = useState('')
+  const [recruitStatus, setRecruitStatus] = useState<string | null>(null)
 
   const call = async (action: string, extra?: object) => {
     setBusy(true)
@@ -163,6 +176,45 @@ export function DevPanel() {
                 {status}
               </div>
             )}
+
+            {/* Recruitment */}
+            <div className="space-y-2 border-t border-raised pt-4">
+              <p className="text-muted uppercase tracking-widest text-[10px]">Recruitment</p>
+              <input
+                type="text"
+                placeholder="Application ID"
+                value={appId}
+                onChange={e => setAppId(e.target.value)}
+                className="w-full px-2 py-1 rounded-lg bg-raised border border-raised/80 text-ice text-xs focus:outline-none focus:ring-1 focus:ring-signal/50 placeholder:text-muted"
+              />
+              <button
+                onClick={async () => {
+                  if (!appId.trim()) { setRecruitStatus('Error: paste an application ID'); return }
+                  setRecruitStatus(null)
+                  try {
+                    const msg = await simulateCheckrClear(appId.trim())
+                    setRecruitStatus(msg)
+                    router.refresh()
+                  } catch (e) {
+                    setRecruitStatus(`Error: ${e instanceof Error ? e.message : 'failed'}`)
+                  }
+                }}
+                className="w-full py-1.5 px-2 rounded-lg bg-signal/15 border border-signal/30 text-signal hover:bg-signal/25 transition-colors text-xs"
+              >
+                Simulate Background Check Clear
+              </button>
+              {recruitStatus && (
+                <div className={cn(
+                  'px-3 py-2 rounded-lg text-xs border',
+                  recruitStatus.startsWith('Error')
+                    ? 'bg-red/10 border-red/25 text-red'
+                    : 'bg-green/10 border-green/25 text-green'
+                )}>
+                  {recruitStatus}
+                </div>
+              )}
+            </div>
+
           </div>
         </div>
       )}
