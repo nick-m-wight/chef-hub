@@ -107,7 +107,7 @@ export const getStudioContent = cache(async (chefId: string): Promise<ContentIte
       .order('created_at', { ascending: false }),
     supabase
       .from('classes')
-      .select('id, title, published_at, scheduled_at, created_at')
+      .select('id, title, cover_url, published_at, scheduled_at, created_at')
       .eq('chef_id', chefId)
       .order('created_at', { ascending: false }),
     supabase
@@ -144,7 +144,7 @@ export const getStudioContent = cache(async (chefId: string): Promise<ContentIte
     const status = classStatus(c)
     return {
       id: c.id, type: 'class', title: c.title, status,
-      thumbnail_url: null, price_cents: null, view_count: null,
+      thumbnail_url: c.cover_url ?? null, price_cents: null, view_count: null,
       created_at: c.created_at, cuisine: null, scheduled_at: c.scheduled_at,
       tier: null, product_type: null, duration_seconds: null, access: null,
       performance_score: calcPerformanceScore(status, null, null),

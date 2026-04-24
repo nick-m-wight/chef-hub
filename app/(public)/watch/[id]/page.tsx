@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { checkVideoAccess } from "@/lib/data/access";
 import { VideoPlayerArea } from "@/components/stream/video-player-area";
-import { Badge, Button } from "@/components/ui";
+import { Badge, Button, LikeButton } from "@/components/ui";
 import { ChefProfileActions } from "@/components/chef/chef-profile-actions";
 import { LiveChat } from "@/components/watch/live-chat";
 import Link from "next/link";
@@ -25,6 +25,7 @@ type VideoRow = {
   price_cents: number | null;
   is_live: boolean | null;
   view_count: number | null;
+  like_count: number | null;
   published_at: string | null;
   chef: {
     id: string;
@@ -46,7 +47,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
     .from("videos")
     .select(`
       id, chef_id, mux_playback_id, title, description, cuisine, tier,
-      price_cents, is_live, view_count, published_at,
+      price_cents, is_live, view_count, like_count, published_at,
       chef:chefs(id, slug, tagline, stripe_account_id, profile:profiles!chefs_id_fkey(display_name, username))
     `)
     .eq("id", id)
@@ -59,14 +60,18 @@ export default async function VideoPage({ params }: VideoPageProps) {
   const isOwner = user?.id === video.chef_id;
   const isLive = video.is_live ?? false;
 
-  const [access, followData] = await Promise.all([
+  const [access, followData, likeData] = await Promise.all([
     checkVideoAccess(video.id, video.tier, video.price_cents, video.chef_id, user?.id),
     user && !isOwner
       ? supabase.from("follows").select("viewer_id").eq("viewer_id", user.id).eq("chef_id", video.chef_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    user
+      ? supabase.from("likes").select("user_id").eq("user_id", user.id).eq("target_type", "video").eq("target_id", video.id).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
 
   const isFollowing = !!followData.data;
+  const isLiked = !!likeData.data;
 
   const chefName =
     video.chef?.profile?.display_name ||
@@ -126,6 +131,14 @@ export default async function VideoPage({ params }: VideoPageProps) {
           Shop
         </Link>
       )}
+
+      <LikeButton
+        targetType="video"
+        targetId={video.id}
+        initialCount={video.like_count ?? 0}
+        initialLiked={isLiked}
+        isAuthed={!!user}
+      />
 
       {!isOwner && (
         <ChefProfileActions

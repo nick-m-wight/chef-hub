@@ -2,20 +2,22 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   LayoutGrid,
   Calendar,
   ShoppingBag,
   Users,
-  BookOpen,
+  Upload,
   Radio,
   BarChart2,
   CalendarDays,
   ChevronLeft,
+  LogOut,
 } from 'lucide-react'
 import { Avatar } from '@/components/ui'
 import { cn } from '@/lib/utils'
+import { createClient } from '@/lib/supabase/client'
 
 interface StudioSidebarProps {
   isLive: boolean
@@ -44,7 +46,7 @@ const navSections: NavSection[] = [
     items: [
       { label: 'Merch', href: '/studio/merch', icon: ShoppingBag },
       { label: 'Classes', href: '/studio/classes', icon: Users },
-      { label: 'Provisions', href: '/studio/recipes', icon: BookOpen },
+      { label: 'Uploads', href: '/studio/upload', icon: Upload },
     ],
   },
   {
@@ -66,6 +68,12 @@ const navSections: NavSection[] = [
 
 export function StudioSidebar({ isLive, chef }: StudioSidebarProps) {
   const pathname = usePathname()
+  const router = useRouter()
+
+  async function handleSignOut() {
+    await createClient().auth.signOut()
+    router.push('/')
+  }
 
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname.startsWith(href)
@@ -74,13 +82,13 @@ export function StudioSidebar({ isLive, chef }: StudioSidebarProps) {
     <aside className="w-60 min-h-screen bg-deep border-r border-raised flex flex-col shrink-0 sticky top-0 h-screen overflow-y-auto">
       {/* Logo */}
       <div className="h-16 flex items-center px-4 border-b border-raised shrink-0">
-        <span className="font-serif text-xl font-bold text-ice tracking-tight">ChefHub</span>
         <Link
           href="/"
-          className="ml-auto text-mid hover:text-ice transition-colors"
+          className="flex items-center gap-1 text-mid hover:text-ice transition-colors group"
           title="Back to site"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4 shrink-0" />
+          <span className="font-serif text-xl font-bold text-ice tracking-tight group-hover:text-ice">ChefHub</span>
         </Link>
       </div>
 
@@ -125,7 +133,7 @@ export function StudioSidebar({ isLive, chef }: StudioSidebarProps) {
       </nav>
 
       {/* Chef info */}
-      <div className="p-3 border-t border-raised shrink-0">
+      <div className="p-3 border-t border-raised shrink-0 space-y-1">
         <Link
           href="/studio/profile"
           className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-raised transition-colors"
@@ -136,6 +144,14 @@ export function StudioSidebar({ isLive, chef }: StudioSidebarProps) {
             <p className="text-[11px] text-muted font-mono">Edit profile</p>
           </div>
         </Link>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-muted hover:text-red hover:bg-red/5 transition-colors"
+        >
+          <LogOut className="w-4 h-4 shrink-0" />
+          <span className="text-sm font-sans">Sign out</span>
+        </button>
       </div>
     </aside>
   )

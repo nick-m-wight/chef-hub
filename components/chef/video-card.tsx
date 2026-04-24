@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Badge, LiveIndicator } from "@/components/ui";
 import { formatDuration, formatNumber } from "@/lib/utils/slug";
-import { Eye } from "lucide-react";
+import { Eye, Heart } from "lucide-react";
 import type { Database } from "@/types/database";
 
 type Video = Database["public"]["Tables"]["videos"]["Row"];
@@ -86,11 +86,17 @@ export function VideoCard({ video, chefName, chefSlug }: VideoCardProps) {
           </p>
         )}
 
-        <div className="flex items-center gap-2 text-xs text-mid">
+        <div className="flex items-center gap-3 text-xs text-mid">
           <div className="flex items-center gap-1">
             <Eye className="w-3 h-3" />
             <span>{formatNumber(video.view_count)}</span>
           </div>
+          {(video.like_count ?? 0) > 0 && (
+            <div className="flex items-center gap-1 text-muted">
+              <Heart className="w-3 h-3" />
+              <span className="font-mono">{formatNumber(video.like_count ?? 0)}</span>
+            </div>
+          )}
         </div>
       </div>
     </Link>

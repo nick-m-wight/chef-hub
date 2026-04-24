@@ -106,11 +106,9 @@ export function StepServices({ data, onChange, onSubmit, onBack }: Props) {
         })}
       </div>
 
-      {!hasAtLeastOne && (
-        <p className="text-xs text-amber font-mono">
-          Select at least one service to submit.
-        </p>
-      )}
+      <p className="text-xs text-muted font-mono">
+        Select at least one service to continue.
+      </p>
 
       {error && (
         <p className="text-xs text-red font-mono">{error}</p>

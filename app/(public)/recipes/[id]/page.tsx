@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { checkRecipeAccess } from "@/lib/data/access";
-import { Badge } from "@/components/ui";
+import { Badge, LikeButton } from "@/components/ui";
 import { CookThisButton } from "@/components/recipes/cook-this-button";
 import Link from "next/link";
 import Image from "next/image";
@@ -76,7 +76,7 @@ export default async function RecipePage({ params }: RecipePageProps) {
     .select(`
       id, title, cuisine, prep_time_mins, cook_time_mins, servings,
       ingredients, steps, tags, access, price_cents, points_per_serving,
-      chef_id, published_at, video_id, image_url,
+      like_count, chef_id, published_at, video_id, image_url,
       chef:chefs(id, slug, profile:profiles!chefs_id_fkey(display_name, username)),
       video:videos(id, title, thumbnail_url, mux_playback_id)
     `)
@@ -86,8 +86,13 @@ export default async function RecipePage({ params }: RecipePageProps) {
 
   if (error || !data) notFound();
 
-  const recipe = data as unknown as RecipeRow;
+  const recipe = data as unknown as RecipeRow & { like_count: number };
   const user = await getCurrentUser();
+
+  const likeData = user
+    ? await supabase.from("likes").select("user_id").eq("user_id", user.id).eq("target_type", "recipe").eq("target_id", id).maybeSingle()
+    : { data: null };
+  const isLiked = !!likeData.data;
 
   const chefName =
     recipe.chef?.profile?.display_name ||
@@ -234,11 +239,20 @@ export default async function RecipePage({ params }: RecipePageProps) {
             </div>
           )}
           {recipe.points_per_serving != null && (
-            <div className="flex items-center gap-2 shrink-0 ml-auto text-amber">
+            <div className="flex items-center gap-2 shrink-0 text-amber">
               <Flame className="w-3.5 h-3.5" />
               <span className="font-mono text-xs">{recipe.points_per_serving} pts/serving</span>
             </div>
           )}
+          <div className="ml-auto shrink-0">
+            <LikeButton
+              targetType="recipe"
+              targetId={recipe.id}
+              initialCount={recipe.like_count ?? 0}
+              initialLiked={isLiked}
+              isAuthed={!!user}
+            />
+          </div>
         </div>
       </div>
 

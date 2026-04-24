@@ -120,6 +120,7 @@ export type Database = {
           thumbnail_url: string | null
           duration_seconds: number | null
           view_count: number
+          like_count: number
           is_live: boolean
           tier: 'free' | 'signature' | 'tasting' | 'feature' | 'reserved' | null
           price_cents: number | null
@@ -137,6 +138,7 @@ export type Database = {
           thumbnail_url?: string | null
           duration_seconds?: number | null
           view_count?: number
+          like_count?: number
           is_live?: boolean
           tier?: 'free' | 'signature' | 'tasting' | 'feature' | 'reserved' | null
           price_cents?: number | null
@@ -152,6 +154,7 @@ export type Database = {
           thumbnail_url: string | null
           duration_seconds: number | null
           view_count: number
+          like_count: number
           is_live: boolean
           tier: 'free' | 'signature' | 'tasting' | 'feature' | 'reserved' | null
           price_cents: number | null
@@ -183,6 +186,7 @@ export type Database = {
           sugar_g_per_serving: number | null
           fiber_g_per_serving: number | null
           points_per_serving: number | null
+          like_count: number
           image_url: string | null
           published_at: string | null
           created_at: string
@@ -210,6 +214,7 @@ export type Database = {
           sugar_g_per_serving?: number | null
           fiber_g_per_serving?: number | null
           points_per_serving?: number | null
+          like_count?: number
           image_url?: string | null
           published_at?: string | null
           created_at?: string
@@ -235,6 +240,7 @@ export type Database = {
           sugar_g_per_serving: number | null
           fiber_g_per_serving: number | null
           points_per_serving: number | null
+          like_count: number
           image_url: string | null
           published_at: string | null
         }>
@@ -331,6 +337,7 @@ export type Database = {
           variants: Json | null
           tag_label: string | null
           is_featured: boolean
+          like_count: number
           sales_count: number
           published_at: string | null
           created_at: string
@@ -349,6 +356,7 @@ export type Database = {
           variants?: Json | null
           tag_label?: string | null
           is_featured?: boolean
+          like_count?: number
           sales_count?: number
           published_at?: string | null
           created_at?: string
@@ -365,6 +373,7 @@ export type Database = {
           variants: Json | null
           tag_label: string | null
           is_featured: boolean
+          like_count: number
           sales_count: number
           published_at: string | null
         }>
@@ -1367,6 +1376,24 @@ export type Database = {
         }
         Update: Partial<{
           status: 'open' | 'resolved'
+        }>
+        Relationships: []
+      }
+      likes: {
+        Row: {
+          user_id: string
+          target_type: 'video' | 'merch' | 'recipe'
+          target_id: string
+          created_at: string
+        }
+        Insert: {
+          user_id: string
+          target_type: 'video' | 'merch' | 'recipe'
+          target_id: string
+          created_at?: string
+        }
+        Update: Partial<{
+          created_at: string
         }>
         Relationships: []
       }

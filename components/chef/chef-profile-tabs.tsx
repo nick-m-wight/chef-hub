@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { Clock, Users, Lock, ShoppingBag, ExternalLink, Plus, CalendarDays, ChefHat, UtensilsCrossed, Star, Instagram, Youtube } from "lucide-react"
-import { Badge } from "@/components/ui"
+import { Clock, Users, Lock, ShoppingBag, ExternalLink, Plus, CalendarDays, ChefHat, UtensilsCrossed, Star, Instagram, Youtube, Heart } from "lucide-react"
+import { Badge, LikeButton } from "@/components/ui"
 import { VideoCard } from "./video-card"
 import { ProfileUploadSheet } from "./profile-upload-sheet"
 import { CartDrawer } from "@/components/shop/cart-drawer"
@@ -425,18 +425,17 @@ function AddCard({ onClick, label }: { onClick: () => void; label: string }) {
   )
 }
 
-function RecipeCard({ recipe, chefSlug }: { recipe: Recipe; chefSlug: string }) {
+function RecipeCard({ recipe, chefSlug }: { recipe: Recipe; chefSlug: string; isAuthed?: boolean; isLiked?: boolean }) {
   const isLocked = recipe.access !== "free"
   const totalMins = (recipe.prep_time_mins ?? 0) + (recipe.cook_time_mins ?? 0)
   const imageUrl = (recipe as unknown as { image_url?: string | null }).image_url ?? null
+  const likeCount = (recipe as unknown as { like_count?: number }).like_count ?? 0
+  const href = isLocked ? `/chef/${chefSlug}` : `/recipes/${recipe.id}`
 
   return (
-    <Link
-      href={isLocked ? `/chef/${chefSlug}` : `/recipes/${recipe.id}`}
-      className="group flex flex-col rounded-2xl overflow-hidden bg-panel border border-raised hover:border-slate transition-colors"
-    >
+    <div className="group flex flex-col rounded-2xl overflow-hidden bg-panel border border-raised hover:border-slate transition-colors">
       {/* Thumbnail */}
-      <div className="aspect-video bg-raised overflow-hidden relative">
+      <Link href={href} className="block aspect-video bg-raised overflow-hidden relative">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imageUrl} alt={recipe.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
@@ -450,48 +449,55 @@ function RecipeCard({ recipe, chefSlug }: { recipe: Recipe; chefSlug: string }) 
             <Lock className="w-5 h-5 text-ice/70" />
           </div>
         )}
-      </div>
+      </Link>
 
       <div className="p-4 flex flex-col gap-2">
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="font-serif text-base text-ice leading-snug group-hover:text-signal transition-colors line-clamp-2">
-          {recipe.title}
-        </h3>
-      </div>
-
-      <div className="flex items-center gap-3 text-xs text-muted flex-wrap">
-        {recipe.cuisine && <span className="font-mono">{recipe.cuisine}</span>}
-        {totalMins > 0 && (
-          <span className="flex items-center gap-1">
-            <Clock className="w-3 h-3" />
-            {totalMins} min
-          </span>
-        )}
-        {recipe.servings && (
-          <span className="flex items-center gap-1">
-            <Users className="w-3 h-3" />
-            Serves {recipe.servings}
-          </span>
-        )}
-      </div>
-
-      {recipe.tags && recipe.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {recipe.tags.slice(0, 3).map(tag => (
-            <span key={tag} className="text-[10px] font-mono px-1.5 py-0.5 bg-raised rounded text-muted">
-              {tag}
-            </span>
-          ))}
+        <div className="flex items-start justify-between gap-2">
+          <Link href={href} className="flex-1 min-w-0">
+            <h3 className="font-serif text-base text-ice leading-snug group-hover:text-signal transition-colors line-clamp-2">
+              {recipe.title}
+            </h3>
+          </Link>
+          {likeCount > 0 && (
+            <div className="shrink-0 pt-0.5">
+              <LikeButton targetType="recipe" targetId={recipe.id} initialCount={likeCount} initialLiked={false} isAuthed={false} readOnly />
+            </div>
+          )}
         </div>
-      )}
 
-      {isLocked && (
-        <p className="text-[11px] text-muted">
-          {recipe.access === "subscribers" ? "Subscribers only" : `$${((recipe.price_cents ?? 0) / 100).toFixed(2)}`}
-        </p>
-      )}
+        <div className="flex items-center gap-3 text-xs text-muted flex-wrap">
+          {recipe.cuisine && <span className="font-mono">{recipe.cuisine}</span>}
+          {totalMins > 0 && (
+            <span className="flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {totalMins} min
+            </span>
+          )}
+          {recipe.servings && (
+            <span className="flex items-center gap-1">
+              <Users className="w-3 h-3" />
+              Serves {recipe.servings}
+            </span>
+          )}
+        </div>
+
+        {recipe.tags && recipe.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {recipe.tags.slice(0, 3).map(tag => (
+              <span key={tag} className="text-[10px] font-mono px-1.5 py-0.5 bg-raised rounded text-muted">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {isLocked && (
+          <p className="text-[11px] text-muted">
+            {recipe.access === "subscribers" ? "Subscribers only" : `$${((recipe.price_cents ?? 0) / 100).toFixed(2)}`}
+          </p>
+        )}
       </div>
-    </Link>
+    </div>
   )
 }
 
@@ -530,7 +536,15 @@ function MerchCard({
       <div className="p-3 space-y-2">
         <div>
           <p className="text-[10px] font-mono text-signal">{displayName}</p>
-          <p className="text-sm text-ice font-medium truncate">{item.title}</p>
+          <div className="flex items-start justify-between gap-1">
+            <p className="text-sm text-ice font-medium truncate">{item.title}</p>
+            {(item.like_count ?? 0) > 0 && (
+              <div className="flex items-center gap-0.5 text-muted shrink-0">
+                <Heart className="w-3 h-3" />
+                <span className="font-mono text-[10px]">{item.like_count}</span>
+              </div>
+            )}
+          </div>
           <p className="text-sm font-serif text-ice mt-0.5">${(item.price_cents / 100).toFixed(2)}</p>
         </div>
 

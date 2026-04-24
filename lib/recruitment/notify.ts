@@ -36,6 +36,21 @@ function detail(label: string, value: string) {
 
 // ── Notify functions ───────────────────────────────────────────────────────────
 
+export async function notifyApplicantReceived(opts: {
+  name: string;
+  email: string;
+}) {
+  await send({
+    from: FROM,
+    to: opts.email,
+    subject: "We received your ChefHub application",
+    html: wrap(`<h2 style="color:#E8EFFF;margin-top:0">Thanks for applying, ${opts.name}!</h2>
+<p>We've received your application to join ChefHub as a chef in the Twin Cities. Our team will review it and reach out within a few days.</p>
+<p style="color:#72748A;font-size:13px">Keep an eye on your inbox — we'll be in touch soon.</p>
+<p style="color:#72748A;font-size:13px">ChefHub Team</p>`),
+  });
+}
+
 export async function notifyNewApplication(opts: {
   applicationId: string;
   name: string;

@@ -53,20 +53,37 @@ export function ProductCard({ item, onAddToCart }: ProductCardProps) {
       )}
 
       {/* Image */}
-      <div className="aspect-square bg-raised overflow-hidden">
-        {imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={imageUrl}
-            alt={item.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <ShoppingBag className="w-10 h-10 text-muted" />
-          </div>
-        )}
-      </div>
+      {isMerch ? (
+        <Link href={`/shop/${item.id}`} className="aspect-square bg-raised overflow-hidden block">
+          {imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={imageUrl}
+              alt={item.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <ShoppingBag className="w-10 h-10 text-muted" />
+            </div>
+          )}
+        </Link>
+      ) : (
+        <div className="aspect-square bg-raised overflow-hidden">
+          {imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={imageUrl}
+              alt={item.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <ShoppingBag className="w-10 h-10 text-muted" />
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Info */}
       <div className="flex flex-col flex-1 p-4 gap-3">
@@ -82,9 +99,15 @@ export function ProductCard({ item, onAddToCart }: ProductCardProps) {
             </Link>
           )}
 
-          <p className="text-sm font-medium text-ice leading-snug mt-0.5 line-clamp-2">
-            {item.title}
-          </p>
+          {isMerch ? (
+            <Link href={`/shop/${item.id}`} className="block text-sm font-medium text-ice leading-snug mt-0.5 line-clamp-2 hover:text-signal transition-colors">
+              {item.title}
+            </Link>
+          ) : (
+            <p className="text-sm font-medium text-ice leading-snug mt-0.5 line-clamp-2">
+              {item.title}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center justify-between gap-2">

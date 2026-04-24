@@ -4,12 +4,16 @@ export interface ShopMerchItem {
   id: string
   source: 'chef'
   title: string
+  description: string | null
   price_cents: number
   image_url: string | null
+  image_urls: string[]
   external_url: string | null
   fulfillment: 'printful' | 'external'
+  product_type: string | null
   tag_label: string | null
   is_featured: boolean
+  like_count: number
   sales_count: number
   published_at: string
   chef: {
@@ -19,6 +23,7 @@ export interface ShopMerchItem {
     avatar_url: string | null
   }
 }
+
 
 export interface ShopPartnerItem {
   id: string
@@ -43,8 +48,8 @@ export async function getFeaturedMerch(): Promise<ShopMerchItem[]> {
   const { data } = await supabase
     .from('merch')
     .select(`
-      id, title, price_cents, image_urls, external_url, fulfillment,
-      tag_label, is_featured, sales_count, published_at,
+      id, title, description, price_cents, image_urls, external_url, fulfillment,
+      product_type, tag_label, is_featured, like_count, sales_count, published_at,
       chef:chefs!merch_chef_id_fkey(
         id, slug,
         profile:profiles!chefs_id_fkey(display_name, avatar_url)
@@ -66,12 +71,16 @@ export async function getFeaturedMerch(): Promise<ShopMerchItem[]> {
       id: row.id,
       source: 'chef' as const,
       title: row.title,
+      description: row.description ?? null,
       price_cents: row.price_cents,
       image_url: row.image_urls?.[0] ?? null,
+      image_urls: row.image_urls ?? [],
       external_url: row.external_url,
       fulfillment: row.fulfillment,
+      product_type: row.product_type ?? null,
       tag_label: row.tag_label,
       is_featured: row.is_featured,
+      like_count: row.like_count ?? 0,
       sales_count: row.sales_count,
       published_at: row.published_at!,
       chef: {
@@ -93,8 +102,8 @@ export async function getFreshDrops(limit = 8): Promise<ShopMerchItem[]> {
   const { data } = await supabase
     .from('merch')
     .select(`
-      id, title, price_cents, image_urls, external_url, fulfillment,
-      tag_label, is_featured, sales_count, published_at,
+      id, title, description, price_cents, image_urls, external_url, fulfillment,
+      product_type, tag_label, is_featured, like_count, sales_count, published_at,
       chef:chefs!merch_chef_id_fkey(
         id, slug,
         profile:profiles!chefs_id_fkey(display_name, avatar_url)
@@ -117,12 +126,16 @@ export async function getFreshDrops(limit = 8): Promise<ShopMerchItem[]> {
       id: row.id,
       source: 'chef' as const,
       title: row.title,
+      description: row.description ?? null,
       price_cents: row.price_cents,
       image_url: row.image_urls?.[0] ?? null,
+      image_urls: row.image_urls ?? [],
       external_url: row.external_url,
       fulfillment: row.fulfillment,
+      product_type: row.product_type ?? null,
       tag_label: row.tag_label,
       is_featured: row.is_featured,
+      like_count: row.like_count ?? 0,
       sales_count: row.sales_count,
       published_at: row.published_at!,
       chef: {
@@ -163,6 +176,57 @@ export async function getActivePartnerListings(): Promise<ShopPartnerItem[]> {
   }))
 }
 
+/** Single merch item for the product detail page */
+export async function getMerchById(id: string): Promise<ShopMerchItem | null> {
+  const supabase = await createClient()
+
+  const { data: row } = await supabase
+    .from('merch')
+    .select(`
+      id, title, description, price_cents, image_urls, external_url, fulfillment,
+      product_type, tag_label, is_featured, like_count, sales_count, published_at,
+      chef:chefs!merch_chef_id_fkey(
+        id, slug,
+        profile:profiles!chefs_id_fkey(display_name, avatar_url)
+      )
+    `)
+    .eq('id', id)
+    .not('published_at', 'is', null)
+    .single()
+
+  if (!row) return null
+
+  const chef = row.chef as unknown as {
+    id: string
+    slug: string
+    profile: { display_name: string | null; avatar_url: string | null } | null
+  }
+
+  return {
+    id: row.id,
+    source: 'chef' as const,
+    title: row.title,
+    description: row.description ?? null,
+    price_cents: row.price_cents,
+    image_url: row.image_urls?.[0] ?? null,
+    image_urls: row.image_urls ?? [],
+    external_url: row.external_url,
+    fulfillment: row.fulfillment,
+    product_type: row.product_type ?? null,
+    tag_label: row.tag_label,
+    is_featured: row.is_featured,
+    like_count: row.like_count ?? 0,
+    sales_count: row.sales_count,
+    published_at: row.published_at!,
+    chef: {
+      id: chef.id,
+      display_name: chef.profile?.display_name ?? null,
+      slug: chef.slug,
+      avatar_url: chef.profile?.avatar_url ?? null,
+    },
+  }
+}
+
 /** All published merch for a single chef (their shop page) */
 export async function getChefShopMerch(chefId: string, chefMeta: {
   id: string
@@ -174,7 +238,7 @@ export async function getChefShopMerch(chefId: string, chefMeta: {
 
   const { data } = await supabase
     .from('merch')
-    .select('id, title, price_cents, image_urls, external_url, fulfillment, tag_label, is_featured, sales_count, published_at')
+    .select('id, title, description, price_cents, image_urls, external_url, fulfillment, product_type, tag_label, is_featured, like_count, sales_count, published_at')
     .eq('chef_id', chefId)
     .not('published_at', 'is', null)
     .order('is_featured', { ascending: false })
@@ -186,12 +250,16 @@ export async function getChefShopMerch(chefId: string, chefMeta: {
     id: row.id,
     source: 'chef' as const,
     title: row.title,
+    description: row.description ?? null,
     price_cents: row.price_cents,
     image_url: row.image_urls?.[0] ?? null,
+    image_urls: row.image_urls ?? [],
     external_url: row.external_url,
     fulfillment: row.fulfillment,
+    product_type: row.product_type ?? null,
     tag_label: row.tag_label,
     is_featured: row.is_featured,
+    like_count: row.like_count ?? 0,
     sales_count: row.sales_count,
     published_at: row.published_at!,
     chef: chefMeta,
