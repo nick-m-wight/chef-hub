@@ -1,37 +1,14 @@
 import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe/client";
 import { getCurrentUser } from "@/lib/auth/utils";
-import { createAdminClient } from "@/lib/supabase/server";
 
 export async function POST() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const admin = createAdminClient();
-
-  // Try platform subscription first (has stripe_customer_id stored)
-  const { data: platformSub } = await admin
-    .from("platform_subscriptions")
-    .select("stripe_customer_id")
-    .eq("viewer_id", user.id)
-    .maybeSingle();
-
-  let customerId = platformSub?.stripe_customer_id ?? null;
-
-  // Fall back to looking up customer ID via channel subscription
-  if (!customerId) {
-    const { data: channelSub } = await admin
-      .from("channel_subscriptions")
-      .select("stripe_subscription_id")
-      .eq("viewer_id", user.id)
-      .limit(1)
-      .maybeSingle();
-
-    if (channelSub?.stripe_subscription_id) {
-      const sub = await stripe.subscriptions.retrieve(channelSub.stripe_subscription_id);
-      customerId = sub.customer as string;
-    }
-  }
+  // Look up Stripe customer by email — more reliable than querying the DB
+  const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+  const customerId = customers.data[0]?.id ?? null;
 
   if (!customerId) {
     return NextResponse.json({ error: "No billing account found" }, { status: 404 });
