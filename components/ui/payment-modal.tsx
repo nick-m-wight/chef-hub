@@ -507,10 +507,20 @@ export function PaymentModal({ isOpen, onClose, mode, onSuccess }: PaymentModalP
               <p className="text-mid text-sm">
                 {mode.type === "tip" && "Your tip has been sent."}
                 {mode.type === "unlock" && "This video is now unlocked."}
-                {(mode.type === "channel_subscribe" || mode.type === "platform_subscribe") && "Your subscription is active."}
+                {mode.type === "channel_subscribe" && "Your subscription is active."}
+                {mode.type === "platform_subscribe" && "Your ChefHub Premium subscription is active."}
                 {mode.type === "ticket" && "Your ticket is confirmed."}
               </p>
-              <Button variant="secondary" onClick={onClose}>Done</Button>
+              {mode.type === "platform_subscribe" ? (
+                <a
+                  href="/dashboard"
+                  className="inline-flex items-center justify-center px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors"
+                >
+                  Go to dashboard
+                </a>
+              ) : (
+                <Button variant="secondary" onClick={onClose}>Done</Button>
+              )}
             </div>
           )}
 

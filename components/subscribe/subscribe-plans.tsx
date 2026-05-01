@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Crown } from "lucide-react";
+import Link from "next/link";
 import { PaymentModal, type PaymentModalMode } from "@/components/ui/payment-modal";
+import { ManageSubscriptionButton } from "@/components/dashboard/manage-subscription-button";
 
 const TIERS = [
   {
@@ -34,8 +36,47 @@ const TIERS = [
   },
 ];
 
-export function SubscribePlans() {
+interface ActiveSub {
+  price_cents: number;
+  current_period_end: string | null;
+}
+
+export function SubscribePlans({ activeSub }: { activeSub?: ActiveSub | null }) {
   const [modalMode, setModalMode] = useState<PaymentModalMode | null>(null);
+
+  if (activeSub) {
+    const tierName = activeSub.price_cents === 1300 ? "Premium+" : "Premium";
+    const renewal = activeSub.current_period_end
+      ? new Date(activeSub.current_period_end).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
+      : null;
+
+    return (
+      <div className="min-h-screen py-20 px-4">
+        <div className="max-w-md mx-auto text-center space-y-6">
+          <div className="w-16 h-16 rounded-2xl bg-signal/10 flex items-center justify-center mx-auto">
+            <Crown className="w-8 h-8 text-signal" />
+          </div>
+          <div>
+            <p className="text-xs font-mono text-signal uppercase tracking-widest mb-2">Active subscription</p>
+            <h1 className="text-4xl font-serif font-bold text-ice mb-2">You&apos;re subscribed</h1>
+            <p className="text-mid">
+              ChefHub {tierName} — ${(activeSub.price_cents / 100).toFixed(0)}/mo
+            </p>
+            {renewal && <p className="text-muted text-sm mt-1">Renews {renewal}</p>}
+          </div>
+          <div className="flex flex-col gap-3 pt-2">
+            <ManageSubscriptionButton />
+            <Link
+              href="/dashboard"
+              className="text-sm text-muted hover:text-ice transition-colors"
+            >
+              Back to dashboard
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen py-20 px-4">

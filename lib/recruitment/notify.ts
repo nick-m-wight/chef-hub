@@ -34,6 +34,30 @@ function detail(label: string, value: string) {
   return `<tr><td style="color:#72748A;padding:4px 12px 4px 0;font-size:13px">${label}</td><td style="color:#E8EFFF;font-size:13px">${value}</td></tr>`;
 }
 
+// ── Subscription emails ────────────────────────────────────────────────────────
+
+export async function notifySubscriptionConfirmed(opts: {
+  email: string;
+  tierName: string;
+  priceCents: number;
+  renewalDate: string;
+}) {
+  await send({
+    from: FROM,
+    to: opts.email,
+    subject: `Your ChefHub ${opts.tierName} subscription is confirmed`,
+    html: wrap(`
+<h2 style="color:#E8EFFF;margin-top:0">You're subscribed to ChefHub ${opts.tierName}</h2>
+<table style="border-collapse:collapse;margin:16px 0">
+  ${detail("Plan", `ChefHub ${opts.tierName}`)}
+  ${detail("Amount", `$${(opts.priceCents / 100).toFixed(2)}/month`)}
+  ${detail("Next renewal", opts.renewalDate)}
+</table>
+<p>You now have full access to all premium content on ChefHub. ${link(`${APP_URL}/dashboard`, "Go to your dashboard")} to manage your subscription.</p>
+<p style="color:#72748A;font-size:13px">To cancel or update your payment method, visit your dashboard and click Manage.</p>`),
+  });
+}
+
 // ── Notify functions ───────────────────────────────────────────────────────────
 
 export async function notifyApplicantReceived(opts: {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/utils";
 import { Avatar } from "@/components/ui";
+import { ManageSubscriptionButton } from "@/components/dashboard/manage-subscription-button";
 import { CheckCircle, Crown, ChefHat, Plus, Flame, UtensilsCrossed } from "lucide-react";
 
 export const metadata = { title: "Dashboard — ChefHub" };
@@ -157,9 +158,12 @@ export default async function ViewerDashboard() {
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-green text-xs font-mono">
-                <CheckCircle className="w-3.5 h-3.5" />
-                Active
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 text-green text-xs font-mono">
+                  <CheckCircle className="w-3.5 h-3.5" />
+                  Active
+                </div>
+                <ManageSubscriptionButton />
               </div>
             </div>
           ) : (
@@ -215,9 +219,12 @@ export default async function ViewerDashboard() {
                           )}
                         </p>
                       </div>
-                      <div className="flex items-center gap-1.5 text-green text-xs font-mono shrink-0">
-                        <CheckCircle className="w-3.5 h-3.5" />
-                        Active
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex items-center gap-1.5 text-green text-xs font-mono">
+                          <CheckCircle className="w-3.5 h-3.5" />
+                          Active
+                        </div>
+                        <ManageSubscriptionButton />
                       </div>
                     </Link>
                   </li>

@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe/client";
 import { chefTransferAmount } from "@/lib/stripe/products";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { notifySubscriptionConfirmed } from "@/lib/recruitment/notify";
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -194,6 +195,21 @@ export async function POST(req: NextRequest) {
             price_cents: invoice.amount_paid,
             current_period_end: periodEnd,
           }, { onConflict: "stripe_subscription_id" });
+
+          // Send confirmation email only on first payment
+          if (invoice.billing_reason === "subscription_create") {
+            try {
+              const customer = await stripe.customers.retrieve(sub.customer as string);
+              const email = "deleted" in customer ? null : customer.email;
+              if (email && periodEnd) {
+                const tierName = invoice.amount_paid === 1300 ? "Premium+" : "Premium";
+                const renewal = new Date(periodEnd).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+                await notifySubscriptionConfirmed({ email, tierName, priceCents: invoice.amount_paid, renewalDate: renewal });
+              }
+            } catch (emailErr) {
+              console.error("[stripe-webhook] Subscription email failed", emailErr);
+            }
+          }
         } else if (type === "channel" && chef_id) {
           await supabase.from("channel_subscriptions").upsert({
             viewer_id,
