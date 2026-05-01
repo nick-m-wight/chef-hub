@@ -23,6 +23,7 @@ jobs:
 
       - name: Snyk Open Source — dependency vulnerabilities
         uses: snyk/actions/node@master
+        continue-on-error: false
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
@@ -30,6 +31,7 @@ jobs:
 
       - name: Snyk Code — static analysis
         uses: snyk/actions/node@master
+        continue-on-error: false
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
