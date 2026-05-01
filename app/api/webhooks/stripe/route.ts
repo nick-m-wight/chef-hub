@@ -181,10 +181,8 @@ export async function POST(req: NextRequest) {
         const sub = await stripe.subscriptions.retrieve(subscriptionId);
         const { type, viewer_id, chef_id, tier } = sub.metadata;
 
-        const periodEnd = invoice.period_end
-          ? new Date(invoice.period_end * 1000).toISOString()
-          : null;
-        console.log("[stripe-webhook] invoice.paid debug:", { period_end_raw: invoice.period_end, periodEnd, billing_reason: invoice.billing_reason });
+        const periodEndSecs = sub.items.data[0]?.current_period_end ?? null;
+        const periodEnd = periodEndSecs ? new Date(periodEndSecs * 1000).toISOString() : null;
 
         const admin = createAdminClient();
 
@@ -223,7 +221,6 @@ export async function POST(req: NextRequest) {
           }, { onConflict: "stripe_subscription_id" });
         }
 
-        console.log("[stripe-webhook] invoice.paid", { type, viewer_id, chef_id, tier });
         break;
       }
 
@@ -234,28 +231,16 @@ export async function POST(req: NextRequest) {
 
         const status = sub.cancel_at_period_end ? "canceling" : sub.status;
 
-        console.log("[stripe-webhook] subscription.updated debug:", {
-          sub_id: sub.id,
-          type,
-          cancel_at_period_end: sub.cancel_at_period_end,
-          sub_status: sub.status,
-          computed_status: status,
-        });
-
         if (type === "platform") {
-          const { error, count } = await admin
+          await admin
             .from("platform_subscriptions")
             .update({ status })
             .eq("stripe_subscription_id", sub.id);
-          console.log("[stripe-webhook] platform update result:", { error, count });
         } else if (type === "channel") {
-          const { error, count } = await admin
+          await admin
             .from("channel_subscriptions")
             .update({ status })
             .eq("stripe_subscription_id", sub.id);
-          console.log("[stripe-webhook] channel update result:", { error, count });
-        } else {
-          console.log("[stripe-webhook] subscription.updated — no matching type, skipping");
         }
         break;
       }

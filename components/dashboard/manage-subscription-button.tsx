@@ -11,7 +11,12 @@ export function ManageSubscriptionButton() {
     try {
       const res = await fetch("/api/stripe/customer-portal", { method: "POST" });
       const data = await res.json();
-      if (data.url) window.location.href = data.url;
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        console.error("[customer-portal]", data.error);
+        setLoading(false);
+      }
     } catch {
       setLoading(false);
     }
