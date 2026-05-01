@@ -229,7 +229,7 @@ export async function POST(req: NextRequest) {
         const { type } = sub.metadata;
         const admin = createAdminClient();
 
-        const status = sub.cancel_at_period_end ? "canceling" : sub.status;
+        const status = (sub.cancel_at_period_end || sub.cancel_at) ? "canceling" : sub.status;
 
         if (type === "platform") {
           await admin
