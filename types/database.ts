@@ -246,6 +246,30 @@ export type Database = {
         }>
         Relationships: []
       }
+      class_enrollments: {
+        Row: {
+          id: string
+          class_id: string
+          viewer_id: string
+          chef_id: string
+          stripe_payment_intent_id: string
+          amount_cents: number
+          enrolled_at: string
+        }
+        Insert: {
+          id?: string
+          class_id: string
+          viewer_id: string
+          chef_id: string
+          stripe_payment_intent_id: string
+          amount_cents: number
+          enrolled_at?: string
+        }
+        Update: Partial<{
+          amount_cents: number
+        }>
+        Relationships: []
+      }
       classes: {
         Row: {
           id: string

@@ -52,9 +52,14 @@ export async function POST(req: NextRequest) {
             amount_cents: pi.amount,
           });
         } else if (mode === "class_ticket" && class_id) {
-          // Class enrollment — insert a class ticket record
-          // Full implementation: decrement max_students counter
-          console.log("[stripe-webhook] class_ticket purchased", { class_id, viewer_id });
+          const admin = createAdminClient();
+          await admin.from("class_enrollments").insert({
+            class_id,
+            viewer_id,
+            chef_id,
+            stripe_payment_intent_id: pi.id,
+            amount_cents: pi.amount,
+          });
         } else if (mode === "merch") {
           const { merch_item_id } = pi.metadata;
           if (merch_item_id) {
@@ -223,21 +228,9 @@ export async function POST(req: NextRequest) {
       }
 
       case "account.updated": {
-        const account = event.data.object as Stripe.Account;
-        const supabaseId = account.metadata?.supabase_id;
-        if (!supabaseId) break;
-
-        const isActive =
-          account.details_submitted &&
-          account.charges_enabled &&
-          account.payouts_enabled;
-
-        if (isActive) {
-          await supabase
-            .from("chefs")
-            .update({ is_approved: true })
-            .eq("id", supabaseId);
-        }
+        // Stripe Connect onboarding status change — no action needed.
+        // stripe_account_id is saved at account creation time in create-connect-account.
+        // Chef approval is a manual step done by the founder in /admin/chefs.
         break;
       }
 

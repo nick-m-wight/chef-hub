@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   description: "Connect with chefs through live streams, in-home dinners, and culinary experiences.",
 };
 
+const isTestMode = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.startsWith("pk_test_");
+
 export default function RootLayout({
   children,
 }: {
@@ -36,6 +38,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${cormorant.variable} ${syne.variable} ${dmMono.variable}`}>
       <body className="font-sans bg-bg text-ice antialiased">
+        {isTestMode && (
+          <div className="w-full bg-amber/10 border-b border-amber/30 px-4 py-2 text-center text-xs font-mono text-amber">
+            DEV / TEST MODE — Use fake card <span className="font-bold">4242 4242 4242 4242</span>, any future expiry, any CVC. No real charges.
+          </div>
+        )}
         {children}
       </body>
     </html>
