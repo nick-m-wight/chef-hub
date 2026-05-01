@@ -91,13 +91,13 @@ export async function POST(req: NextRequest) {
       });
 
       const clientSecret = extractClientSecret(subscription);
-      console.log("[create-subscription] platform invoice keys:", {
-        latest_invoice_type: typeof subscription.latest_invoice,
-        invoice_keys: subscription.latest_invoice && typeof subscription.latest_invoice === "object"
-          ? Object.keys(subscription.latest_invoice)
-          : null,
+      const psi = subscription.pending_setup_intent;
+      console.log("[create-subscription] debug:", {
+        sub_status: subscription.status,
         confirmation_secret: (subscription.latest_invoice as Stripe.Invoice)?.confirmation_secret,
-        pending_setup_intent_type: typeof subscription.pending_setup_intent,
+        psi_keys: psi && typeof psi === "object" ? Object.keys(psi) : null,
+        psi_client_secret: psi && typeof psi === "object" ? (psi as Stripe.SetupIntent).client_secret : null,
+        psi_confirmation_token: psi && typeof psi === "object" ? (psi as unknown as Record<string, unknown>).confirmation_token : null,
         clientSecret,
       });
 
