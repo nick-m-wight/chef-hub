@@ -14,11 +14,10 @@ export function ManageSubscriptionButton() {
       if (data.url) {
         window.location.href = data.url;
       } else {
-        alert(`Billing portal error: ${data.error ?? "unknown"}`);
+        console.error("[customer-portal]", data.error);
         setLoading(false);
       }
-    } catch (err) {
-      alert(`Billing portal error: ${err}`);
+    } catch {
       setLoading(false);
     }
   }
