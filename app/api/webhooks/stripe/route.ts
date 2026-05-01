@@ -181,9 +181,8 @@ export async function POST(req: NextRequest) {
         const sub = await stripe.subscriptions.retrieve(subscriptionId);
         const { type, viewer_id, chef_id, tier } = sub.metadata;
 
-        // Use invoice.period_end as the subscription period end (Stripe v20)
-        const periodEnd = invoice.period_end
-          ? new Date(invoice.period_end * 1000).toISOString()
+        const periodEnd = sub.current_period_end
+          ? new Date(sub.current_period_end * 1000).toISOString()
           : null;
 
         const admin = createAdminClient();
@@ -224,6 +223,31 @@ export async function POST(req: NextRequest) {
         }
 
         console.log("[stripe-webhook] invoice.paid", { type, viewer_id, chef_id, tier });
+        break;
+      }
+
+      case "customer.subscription.updated": {
+        // Handles cancel_at_period_end (portal cancellation) and reactivation
+        const sub = event.data.object as Stripe.Subscription;
+        const { type } = sub.metadata;
+        const admin = createAdminClient();
+
+        const status = sub.cancel_at_period_end ? "canceling" : sub.status;
+        const periodEnd = sub.current_period_end
+          ? new Date(sub.current_period_end * 1000).toISOString()
+          : null;
+
+        if (type === "platform") {
+          await admin
+            .from("platform_subscriptions")
+            .update({ status, current_period_end: periodEnd })
+            .eq("stripe_subscription_id", sub.id);
+        } else if (type === "channel") {
+          await admin
+            .from("channel_subscriptions")
+            .update({ status, current_period_end: periodEnd })
+            .eq("stripe_subscription_id", sub.id);
+        }
         break;
       }
 

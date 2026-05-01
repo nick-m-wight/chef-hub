@@ -15,7 +15,7 @@ export default async function SubscribePage() {
       .from("platform_subscriptions")
       .select("price_cents, current_period_end")
       .eq("viewer_id", user.id)
-      .eq("status", "active")
+      .in("status", ["active", "canceling"])
       .maybeSingle();
     activeSub = data ?? null;
   }

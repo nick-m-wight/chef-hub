@@ -20,7 +20,7 @@ type ChannelSubRow = {
 };
 
 type PlatformSubRow = {
-  status: string;
+  status: "active" | "canceling" | string;
   price_cents: number;
   current_period_end: string | null;
 };
@@ -39,13 +39,13 @@ export default async function ViewerDashboard() {
       .from("platform_subscriptions")
       .select("status, price_cents, current_period_end")
       .eq("viewer_id", user.id)
-      .eq("status", "active")
+      .in("status", ["active", "canceling"])
       .maybeSingle() as unknown as Promise<{ data: PlatformSubRow | null }>,
     supabase
       .from("channel_subscriptions")
       .select("status, price_cents, current_period_end, chef_id, chef:chefs(slug, profile:profiles!chefs_id_fkey(display_name, username, avatar_url))")
       .eq("viewer_id", user.id)
-      .eq("status", "active")
+      .in("status", ["active", "canceling"])
       .order("current_period_end", { ascending: true }) as unknown as Promise<{ data: ChannelSubRow[] | null }>,
     adminClient
       .from("user_health_profiles")
@@ -154,16 +154,23 @@ export default async function ViewerDashboard() {
                 </p>
                 {platformSub.current_period_end && (
                   <p className="text-muted text-xs mt-0.5">
-                    Renews {new Date(platformSub.current_period_end).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    {platformSub.status === "canceling" ? "Cancels" : "Renews"}{" "}
+                    {new Date(platformSub.current_period_end).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5 text-green text-xs font-mono">
-                  <CheckCircle className="w-3.5 h-3.5" />
-                  Active
-                </div>
-                <ManageSubscriptionButton />
+                {platformSub.status === "canceling" ? (
+                  <span className="text-amber text-xs font-mono">Canceling</span>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-1.5 text-green text-xs font-mono">
+                      <CheckCircle className="w-3.5 h-3.5" />
+                      Active
+                    </div>
+                    <ManageSubscriptionButton />
+                  </>
+                )}
               </div>
             </div>
           ) : (
@@ -215,16 +222,22 @@ export default async function ViewerDashboard() {
                         <p className="text-muted text-xs">
                           ${(sub.price_cents / 100).toFixed(0)}/mo
                           {sub.current_period_end && (
-                            <> · renews {new Date(sub.current_period_end).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</>
+                            <> · {sub.status === "canceling" ? "cancels" : "renews"} {new Date(sub.current_period_end).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</>
                           )}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <div className="flex items-center gap-1.5 text-green text-xs font-mono">
-                          <CheckCircle className="w-3.5 h-3.5" />
-                          Active
-                        </div>
-                        <ManageSubscriptionButton />
+                        {sub.status === "canceling" ? (
+                          <span className="text-amber text-xs font-mono">Canceling</span>
+                        ) : (
+                          <>
+                            <div className="flex items-center gap-1.5 text-green text-xs font-mono">
+                              <CheckCircle className="w-3.5 h-3.5" />
+                              Active
+                            </div>
+                            <ManageSubscriptionButton />
+                          </>
+                        )}
                       </div>
                     </Link>
                   </li>
