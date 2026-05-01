@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type Stripe from "stripe";
 import { z } from "zod";
 import { stripe } from "@/lib/stripe/client";
 import {
@@ -22,6 +23,21 @@ const schema = z.discriminatedUnion("type", [
     price_cents: z.number().int().positive().optional(),
   }),
 ]);
+
+function extractClientSecret(subscription: Stripe.Subscription): string | null {
+  // Stripe SDK v20: client_secret lives on invoice.confirmation_secret
+  if (subscription.latest_invoice && typeof subscription.latest_invoice === "object") {
+    const invoice = subscription.latest_invoice as Stripe.Invoice;
+    if (invoice.confirmation_secret?.client_secret) {
+      return invoice.confirmation_secret.client_secret;
+    }
+  }
+  // Fallback: subscriptions with no immediate charge use pending_setup_intent
+  if (subscription.pending_setup_intent && typeof subscription.pending_setup_intent === "object") {
+    return (subscription.pending_setup_intent as Stripe.SetupIntent).client_secret ?? null;
+  }
+  return null;
+}
 
 async function getOrCreateCustomer(email: string, userId: string): Promise<string> {
   const existing = await stripe.customers.list({ email, limit: 1 });
@@ -70,14 +86,13 @@ export async function POST(req: NextRequest) {
         items: [{ price: priceId }],
         payment_behavior: "default_incomplete",
         payment_settings: { save_default_payment_method: "on_subscription" },
-        expand: ["latest_invoice.payment_intent"],
+        expand: ["latest_invoice", "pending_setup_intent"],
         metadata: { type: "platform", viewer_id: user.id, tier: parsed.data.tier },
       });
 
-      const invoice = subscription.latest_invoice as { payment_intent?: { client_secret: string } };
       return NextResponse.json({
         subscriptionId: subscription.id,
-        clientSecret: invoice?.payment_intent?.client_secret,
+        clientSecret: extractClientSecret(subscription),
       });
     }
 
@@ -99,14 +114,13 @@ export async function POST(req: NextRequest) {
       payment_settings: { save_default_payment_method: "on_subscription" },
       application_fee_percent: 30,
       transfer_data: { destination: chef_stripe_account_id },
-      expand: ["latest_invoice.payment_intent"],
+      expand: ["latest_invoice", "pending_setup_intent"],
       metadata: { type: "channel", viewer_id: user.id, chef_id },
     });
 
-    const invoice = subscription.latest_invoice as { payment_intent?: { client_secret: string } };
     return NextResponse.json({
       subscriptionId: subscription.id,
-      clientSecret: invoice?.payment_intent?.client_secret,
+      clientSecret: extractClientSecret(subscription),
     });
   } catch (err) {
     console.error("[create-subscription]", err);
