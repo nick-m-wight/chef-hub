@@ -24,19 +24,26 @@ const schema = z.discriminatedUnion("type", [
   }),
 ]);
 
-function extractClientSecret(subscription: Stripe.Subscription): string | null {
-  // Stripe SDK v20: client_secret lives on invoice.confirmation_secret
-  if (subscription.latest_invoice && typeof subscription.latest_invoice === "object") {
-    const invoice = subscription.latest_invoice as Stripe.Invoice;
-    if (invoice.confirmation_secret?.client_secret) {
-      return invoice.confirmation_secret.client_secret;
-    }
+async function getClientSecretForSubscription(subscription: Stripe.Subscription): Promise<string | null> {
+  // pending_setup_intent covers subscriptions with no immediate charge (free trials etc.)
+  if (subscription.pending_setup_intent) {
+    const siId = typeof subscription.pending_setup_intent === "string"
+      ? subscription.pending_setup_intent
+      : subscription.pending_setup_intent.id;
+    const si = await stripe.setupIntents.retrieve(siId);
+    if (si.client_secret) return si.client_secret;
   }
-  // Fallback: subscriptions with no immediate charge use pending_setup_intent
-  if (subscription.pending_setup_intent && typeof subscription.pending_setup_intent === "object") {
-    return (subscription.pending_setup_intent as Stripe.SetupIntent).client_secret ?? null;
-  }
-  return null;
+
+  // For subscriptions with an immediate charge, retrieve the invoice and its confirmation_secret
+  const invoiceId = typeof subscription.latest_invoice === "string"
+    ? subscription.latest_invoice
+    : subscription.latest_invoice?.id;
+  if (!invoiceId) return null;
+
+  const invoice = await stripe.invoices.retrieve(invoiceId, {
+    expand: ["confirmation_secret"],
+  });
+  return invoice.confirmation_secret?.client_secret ?? null;
 }
 
 async function getOrCreateCustomer(email: string, userId: string): Promise<string> {
@@ -86,24 +93,13 @@ export async function POST(req: NextRequest) {
         items: [{ price: priceId }],
         payment_behavior: "default_incomplete",
         payment_settings: { save_default_payment_method: "on_subscription" },
-        expand: ["latest_invoice", "pending_setup_intent"],
+        expand: ["pending_setup_intent"],
         metadata: { type: "platform", viewer_id: user.id, tier: parsed.data.tier },
-      });
-
-      const clientSecret = extractClientSecret(subscription);
-      const psi = subscription.pending_setup_intent;
-      console.log("[create-subscription] debug:", {
-        sub_status: subscription.status,
-        confirmation_secret: (subscription.latest_invoice as Stripe.Invoice)?.confirmation_secret,
-        psi_keys: psi && typeof psi === "object" ? Object.keys(psi) : null,
-        psi_client_secret: psi && typeof psi === "object" ? (psi as Stripe.SetupIntent).client_secret : null,
-        psi_confirmation_token: psi && typeof psi === "object" ? (psi as unknown as Record<string, unknown>).confirmation_token : null,
-        clientSecret,
       });
 
       return NextResponse.json({
         subscriptionId: subscription.id,
-        clientSecret,
+        clientSecret: await getClientSecretForSubscription(subscription),
       });
     }
 
@@ -125,13 +121,13 @@ export async function POST(req: NextRequest) {
       payment_settings: { save_default_payment_method: "on_subscription" },
       application_fee_percent: 30,
       transfer_data: { destination: chef_stripe_account_id },
-      expand: ["latest_invoice", "pending_setup_intent"],
+      expand: ["pending_setup_intent"],
       metadata: { type: "channel", viewer_id: user.id, chef_id },
     });
 
     return NextResponse.json({
       subscriptionId: subscription.id,
-      clientSecret: extractClientSecret(subscription),
+      clientSecret: await getClientSecretForSubscription(subscription),
     });
   } catch (err) {
     console.error("[create-subscription]", err);
