@@ -90,9 +90,20 @@ export async function POST(req: NextRequest) {
         metadata: { type: "platform", viewer_id: user.id, tier: parsed.data.tier },
       });
 
+      const clientSecret = extractClientSecret(subscription);
+      console.log("[create-subscription] platform invoice keys:", {
+        latest_invoice_type: typeof subscription.latest_invoice,
+        invoice_keys: subscription.latest_invoice && typeof subscription.latest_invoice === "object"
+          ? Object.keys(subscription.latest_invoice)
+          : null,
+        confirmation_secret: (subscription.latest_invoice as Stripe.Invoice)?.confirmation_secret,
+        pending_setup_intent_type: typeof subscription.pending_setup_intent,
+        clientSecret,
+      });
+
       return NextResponse.json({
         subscriptionId: subscription.id,
-        clientSecret: extractClientSecret(subscription),
+        clientSecret,
       });
     }
 
