@@ -186,8 +186,10 @@ export async function POST(req: NextRequest) {
           ? new Date(invoice.period_end * 1000).toISOString()
           : null;
 
+        const admin = createAdminClient();
+
         if (type === "platform") {
-          await supabase.from("platform_subscriptions").upsert({
+          await admin.from("platform_subscriptions").upsert({
             viewer_id,
             stripe_subscription_id: sub.id,
             stripe_customer_id: sub.customer as string,
@@ -211,7 +213,7 @@ export async function POST(req: NextRequest) {
             }
           }
         } else if (type === "channel" && chef_id) {
-          await supabase.from("channel_subscriptions").upsert({
+          await admin.from("channel_subscriptions").upsert({
             viewer_id,
             chef_id,
             stripe_subscription_id: sub.id,
@@ -228,14 +230,15 @@ export async function POST(req: NextRequest) {
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
         const { type } = sub.metadata;
+        const admin = createAdminClient();
 
         if (type === "platform") {
-          await supabase
+          await admin
             .from("platform_subscriptions")
             .update({ status: "canceled" })
             .eq("stripe_subscription_id", sub.id);
         } else if (type === "channel") {
-          await supabase
+          await admin
             .from("channel_subscriptions")
             .update({ status: "canceled" })
             .eq("stripe_subscription_id", sub.id);

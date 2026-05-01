@@ -447,7 +447,7 @@ export function PaymentModal({ isOpen, onClose, mode, onSuccess }: PaymentModalP
       />
 
       {/* Modal panel */}
-      <div className="relative z-10 w-full max-w-md bg-panel border border-raised rounded-2xl shadow-2xl">
+      <div className="relative z-10 w-full max-w-md bg-panel border border-raised rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-raised">
           <h2 className="text-lg font-serif font-bold text-ice">{getTitle()}</h2>
@@ -460,7 +460,7 @@ export function PaymentModal({ isOpen, onClose, mode, onSuccess }: PaymentModalP
         </div>
 
         {/* Body */}
-        <div className="px-6 py-6">
+        <div className="px-6 py-6 overflow-y-auto flex-1">
           {step === "details" && (
             <div className="space-y-6">
               {getDetailsContent()}
