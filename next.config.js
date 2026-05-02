@@ -6,7 +6,6 @@ const nextConfig = {
   // Suppress X-Powered-By: Next.js header to reduce technology fingerprinting
   poweredByHeader: false,
   experimental: {
-    instrumentationHook: true,
     staleTimes: {
       dynamic: 0,
       static: 0,
