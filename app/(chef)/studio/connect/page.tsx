@@ -21,7 +21,8 @@ export default function StudioConnectPage() {
       if (!res.ok) throw new Error(data.error ?? "Failed")
       window.location.href = data.url
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong")
+      const msg = err instanceof Error ? err.message : "Something went wrong"
+      setError(msg === "connect_not_enabled" ? "connect_not_enabled" : msg)
       setLoading(false)
     }
   }
@@ -82,7 +83,27 @@ export default function StudioConnectPage() {
               : "Connect your Stripe account to accept payments from subscribers, tips, and sales."}
           </p>
         </div>
-        {error && <p className="text-red text-sm">{error}</p>}
+        {error && (
+          error === "connect_not_enabled" ? (
+            <div className="p-4 bg-amber/10 border border-amber/30 rounded-xl text-sm text-left space-y-1">
+              <p className="font-medium text-amber">Stripe Connect not enabled</p>
+              <p className="text-mid">
+                To accept payments, the platform needs Connect activated.{" "}
+                <a
+                  href="https://dashboard.stripe.com/connect"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-signal underline hover:text-sky"
+                >
+                  Enable it in your Stripe dashboard
+                </a>
+                , then try again.
+              </p>
+            </div>
+          ) : (
+            <p className="text-red text-sm">{error}</p>
+          )
+        )}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
             onClick={handleStart}
