@@ -67,13 +67,12 @@ export async function updateChef(chefId: string, formData: FormData) {
 
   // Update profiles table
   if (display_name !== undefined || bio !== undefined) {
-    const profileUpdate: Record<string, string> = {};
-    if (display_name !== undefined) profileUpdate.display_name = display_name;
-    if (bio !== undefined) profileUpdate.bio = bio;
-
     const { error: profileError } = await supabase
       .from("profiles")
-      .update(profileUpdate)
+      .update({
+        ...(display_name !== undefined && { display_name }),
+        ...(bio !== undefined && { bio }),
+      })
       .eq("id", chefId);
 
     if (profileError) return { success: false, error: profileError.message };
