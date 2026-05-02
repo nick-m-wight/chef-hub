@@ -45,6 +45,9 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to create Stripe account";
     console.error("[create-connect-account]", err);
+    if (message.toLowerCase().includes("signed up for connect")) {
+      return NextResponse.json({ error: "connect_not_enabled" }, { status: 400 });
+    }
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
