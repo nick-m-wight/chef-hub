@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Lock, Play } from "lucide-react";
 import { MuxVideoPlayer } from "./mux-player";
 import { PaymentModal, type PaymentModalMode } from "@/components/ui/payment-modal";
@@ -32,6 +33,7 @@ export function VideoPlayerArea({
   videoId,
   priceCents,
 }: VideoPlayerAreaProps) {
+  const router = useRouter();
   const [modalMode, setModalMode] = useState<PaymentModalMode | null>(null);
 
   useEffect(() => {
@@ -39,6 +41,14 @@ export function VideoPlayerArea({
     fetch(`/api/videos/${videoId}/view`, { method: "POST" }).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // When the recording is processing (no playbackId yet), poll every 10s so the page
+  // self-updates when the Mux webhook fires and sets the VOD playback ID.
+  useEffect(() => {
+    if (!hasAccess || playbackId) return;
+    const timer = setInterval(() => router.refresh(), 10_000);
+    return () => clearInterval(timer);
+  }, [hasAccess, playbackId, router]);
 
   // Accessible + has playback ID
   if (hasAccess && playbackId) {
