@@ -73,7 +73,7 @@ export function StudioSidebar({ isLive, chef, onNavClick }: StudioSidebarProps) 
 
   async function handleSignOut() {
     await createClient().auth.signOut()
-    router.push('/')
+    window.location.href = '/'
   }
 
   const isActive = (href: string, exact?: boolean) =>

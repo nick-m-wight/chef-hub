@@ -43,7 +43,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ url: accountLink.url });
   } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to create Stripe account";
     console.error("[create-connect-account]", err);
-    return NextResponse.json({ error: "Failed to create Stripe account" }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
