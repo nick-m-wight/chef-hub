@@ -110,6 +110,13 @@ function PaymentForm({
     if (!stripe || !elements) return;
     setLoading(true);
 
+    const { error: submitError } = await elements.submit();
+    if (submitError) {
+      onError(submitError.message ?? "Please complete all payment fields.");
+      setLoading(false);
+      return;
+    }
+
     const { error } = await stripe.confirmPayment({
       elements,
       confirmParams: { return_url: window.location.href },
@@ -449,7 +456,7 @@ export function PaymentModal({ isOpen, onClose, mode, onSuccess }: PaymentModalP
       {/* Modal panel */}
       <div className="relative z-10 w-full max-w-md bg-panel border border-raised rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-raised">
+        <div className="flex items-center justify-between px-4 py-4 md:px-6 md:py-5 border-b border-raised">
           <h2 className="text-lg font-serif font-bold text-ice">{getTitle()}</h2>
           <button
             onClick={onClose}
@@ -460,7 +467,7 @@ export function PaymentModal({ isOpen, onClose, mode, onSuccess }: PaymentModalP
         </div>
 
         {/* Body */}
-        <div className="px-6 py-6 overflow-y-auto flex-1">
+        <div className="px-4 py-4 md:px-6 md:py-6 overflow-y-auto flex-1">
           {step === "details" && (
             <div className="space-y-6">
               {getDetailsContent()}
@@ -541,7 +548,7 @@ export function PaymentModal({ isOpen, onClose, mode, onSuccess }: PaymentModalP
 
         {/* Footer — security note */}
         {(step === "details" || step === "payment") && (
-          <div className="px-6 pb-4 flex items-center justify-center gap-2 text-xs text-muted">
+          <div className="px-4 pb-4 flex items-center justify-center gap-2 text-xs text-muted">
             <Lock className="w-3 h-3" />
             <span>Secured by Stripe. We never see your card details.</span>
           </div>
