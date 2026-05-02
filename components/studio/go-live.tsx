@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { MuxVideoPlayer } from '@/components/stream/mux-player'
 import {
   Radio,
   Eye,
@@ -28,6 +29,8 @@ type AccessLevel = 'public' | 'subscribers' | 'ticket_holders'
 interface GoLiveProps {
   initialStreamKey: string | null
   initialStreamId: string | null
+  initialPlaybackId: string | null
+  initialVideoId: string | null
   isAlreadyLive: boolean
   restreamAddOn: string | null
   streamingEnabled: boolean
@@ -53,7 +56,7 @@ interface ChatMessage {
   timestamp: Date
 }
 
-export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restreamAddOn, streamingEnabled }: GoLiveProps) {
+export function GoLive({ initialStreamKey, initialStreamId, initialPlaybackId, initialVideoId, isAlreadyLive, restreamAddOn, streamingEnabled }: GoLiveProps) {
   if (!streamingEnabled) {
     return (
       <div className="max-w-lg">
@@ -91,7 +94,8 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
   const [accessLevel, setAccessLevel] = useState<AccessLevel>('public')
   const [streamKey, setStreamKey] = useState(initialStreamKey ?? '')
   const [streamId, setStreamId] = useState(initialStreamId ?? '')
-  const [videoId, setVideoId] = useState<string | null>(null)
+  const [videoId, setVideoId] = useState<string | null>(initialVideoId)
+  const [playbackId, setPlaybackId] = useState<string | null>(initialPlaybackId)
   const [keyVisible, setKeyVisible] = useState(false)
   const [copied, setCopied] = useState(false)
   const [regenerating, setRegenerating] = useState(false)
@@ -194,6 +198,7 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
       setStreamKey(data.stream_key)
       setStreamId(data.stream_id)
       setVideoId(data.video_id)
+      setPlaybackId(data.playback_id ?? null)
       setMode('live')
     } catch (err) {
       setGoLiveError(err instanceof Error ? err.message : 'Failed to start stream')
@@ -214,6 +219,7 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
       setElapsed(0)
       setChatMessages([])
       setVideoId(null)
+      setPlaybackId(null)
     } finally {
       setEndingStream(false)
     }
@@ -494,14 +500,20 @@ export function GoLive({ initialStreamKey, initialStreamId, isAlreadyLive, restr
         {/* Left: Preview + controls */}
         <div className="col-span-3 space-y-3 flex flex-col">
           {/* Preview */}
-          <div className="flex-1 bg-deep border border-raised rounded-xl relative overflow-hidden flex items-center justify-center">
-            <p className="text-muted text-sm">
-              Connect OBS to the stream key above to see your preview here
-            </p>
-            <span className="absolute top-3 left-3 bg-red text-white text-xs font-mono px-2 py-0.5 rounded flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse-slow" />
-              LIVE
-            </span>
+          <div className="flex-1 bg-deep border border-raised rounded-xl relative overflow-hidden">
+            {playbackId ? (
+              <>
+                <MuxVideoPlayer playbackId={playbackId} isLive autoPlay />
+                <span className="absolute top-3 left-3 bg-red text-white text-xs font-mono px-2 py-0.5 rounded flex items-center gap-1 z-20 pointer-events-none">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse-slow" />
+                  LIVE
+                </span>
+              </>
+            ) : (
+              <div className="flex items-center justify-center h-full">
+                <p className="text-muted text-sm">Connect OBS to start your stream</p>
+              </div>
+            )}
           </div>
 
           {/* Control bar */}

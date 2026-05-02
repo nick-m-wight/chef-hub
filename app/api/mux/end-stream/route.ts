@@ -23,10 +23,14 @@ export async function POST(req: NextRequest) {
 
     const supabase = createAdminClient()
 
-    // Mark video as no longer live
+    // Mark video as no longer live and clear the live-stream playback ID.
+    // The recording is now being processed by Mux; the video.asset.ready webhook
+    // will set the real VOD playback ID once the asset is ready (~2–5 min).
+    // Clearing it here prevents the watch page from trying to play the live-stream
+    // playback ID as on-demand, which would error.
     await supabase
       .from('videos')
-      .update({ is_live: false, published_at: new Date().toISOString() })
+      .update({ is_live: false, published_at: new Date().toISOString(), mux_playback_id: null })
       .eq('chef_id', user.chef!.id)
       .eq('mux_asset_id', stream_id)
 

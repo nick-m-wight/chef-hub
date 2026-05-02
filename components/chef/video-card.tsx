@@ -27,14 +27,17 @@ export function VideoCard({ video, chefName, chefSlug }: VideoCardProps) {
     >
       {/* Thumbnail */}
       <div className="relative aspect-video bg-raised">
-        {video.thumbnail_url ? (
+        {(video.thumbnail_url || video.mux_playback_id) ? (
           <img
-            src={video.thumbnail_url}
+            src={
+              video.thumbnail_url ??
+              `https://image.mux.com/${video.mux_playback_id}/thumbnail.jpg${video.is_live ? '' : '?time=5'}`
+            }
             alt={video.title}
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted">
+          <div className="w-full h-full flex items-center justify-center text-muted text-xs font-mono">
             No thumbnail
           </div>
         )}
