@@ -56,12 +56,14 @@ export async function PATCH(
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
   const { instagram_handle, tiktok_handle, youtube_handle, fit_score } = parsed.data;
-  if (instagram_handle !== undefined) updates.instagram_handle = instagram_handle;
-  if (tiktok_handle !== undefined) updates.tiktok_handle = tiktok_handle;
-  if (youtube_handle !== undefined) updates.youtube_handle = youtube_handle;
-  if (fit_score !== undefined) updates.fit_score = fit_score;
+  const updates = {
+    updated_at: new Date().toISOString(),
+    ...(instagram_handle !== undefined && { instagram_handle }),
+    ...(tiktok_handle !== undefined && { tiktok_handle }),
+    ...(youtube_handle !== undefined && { youtube_handle }),
+    ...(fit_score !== undefined && { fit_score }),
+  };
 
   const admin = createAdminClient();
   const { error } = await admin
