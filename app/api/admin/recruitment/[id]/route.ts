@@ -58,7 +58,6 @@ export async function PATCH(
 
   const { instagram_handle, tiktok_handle, youtube_handle, fit_score } = parsed.data;
   const updates = {
-    updated_at: new Date().toISOString(),
     ...(instagram_handle !== undefined && { instagram_handle }),
     ...(tiktok_handle !== undefined && { tiktok_handle }),
     ...(youtube_handle !== undefined && { youtube_handle }),
