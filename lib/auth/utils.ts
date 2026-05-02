@@ -47,6 +47,9 @@ const DEV_CHEF: UserWithProfile = {
     rating: 4.8,
     total_reviews: 12,
     follower_count: 340,
+    instagram_handle: null,
+    tiktok_handle: null,
+    youtube_handle: null,
     created_at: new Date().toISOString(),
   },
 };

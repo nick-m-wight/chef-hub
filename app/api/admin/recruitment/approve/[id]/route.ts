@@ -138,7 +138,6 @@ export async function POST(
       cuisines: app.cuisine_types,
       background_check_status: "clear",
       is_approved: true,
-      updated_at: new Date().toISOString(),
     })
     .eq("id", authUserId);
   if (chefUpdateError) {
@@ -153,7 +152,6 @@ export async function POST(
       stage: "approved",
       reviewed_by: user.id,
       reviewed_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
     })
     .eq("id", id);
 

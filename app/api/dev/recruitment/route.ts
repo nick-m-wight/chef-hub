@@ -87,7 +87,6 @@ export async function POST(req: NextRequest) {
           bland_call_status: "completed",
           bland_call_transcript: transcript,
           bland_call_outcome: "qualified",
-          updated_at: new Date().toISOString(),
         })
         .eq("id", id);
 
@@ -103,7 +102,6 @@ export async function POST(req: NextRequest) {
         .update({
           checkr_status: "clear",
           stage: "checked",
-          updated_at: new Date().toISOString(),
         })
         .eq("id", id)
         .select("id, stage, checkr_status");

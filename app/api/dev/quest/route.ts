@@ -92,7 +92,6 @@ export async function POST(req: Request) {
         appliance_item_id: null,
         apron_item_id: null,
         seasonal_item_id: null,
-        updated_at: new Date().toISOString(),
       }, { onConflict: 'viewer_id' })
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     return NextResponse.json({ ok: true })

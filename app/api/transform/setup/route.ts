@@ -45,7 +45,6 @@ export async function POST(req: NextRequest) {
     activity_level: data.activity_level,
     daily_points_budget,
     is_challenge_participant: data.is_challenge_participant,
-    updated_at: new Date().toISOString(),
   }, { onConflict: 'viewer_id' })
 
   if (error) {

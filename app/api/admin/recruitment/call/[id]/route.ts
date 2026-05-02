@@ -83,7 +83,6 @@ export async function POST(
         bland_call_transcript: transcript,
         bland_call_outcome: "qualified",
         stage: "called",
-        updated_at: new Date().toISOString(),
       })
       .eq("id", id);
 
@@ -134,7 +133,6 @@ Keep it conversational and under 10 minutes. At the end, confirm their interest 
       bland_call_id: blandData.call_id,
       bland_call_status: "pending",
       stage: "called",
-      updated_at: new Date().toISOString(),
     })
     .eq("id", id);
 

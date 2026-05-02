@@ -64,6 +64,9 @@ export type Database = {
           rating: number | null
           total_reviews: number
           follower_count: number
+          instagram_handle: string | null
+          tiktok_handle: string | null
+          youtube_handle: string | null
           created_at: string
         }
         Insert: {
@@ -85,6 +88,9 @@ export type Database = {
           rating?: number | null
           total_reviews?: number
           follower_count?: number
+          instagram_handle?: string | null
+          tiktok_handle?: string | null
+          youtube_handle?: string | null
           created_at?: string
         }
         Update: Partial<{
@@ -105,6 +111,9 @@ export type Database = {
           rating: number | null
           total_reviews: number
           follower_count: number
+          instagram_handle: string | null
+          tiktok_handle: string | null
+          youtube_handle: string | null
         }>
         Relationships: []
       }
@@ -722,6 +731,7 @@ export type Database = {
           location: string
           event_date: string
           ticket_price_cents: number
+          total_seats: number
           seats_remaining: number
           wine_pairing_available: boolean
           wine_pairing_price_cents: number | null
@@ -846,6 +856,8 @@ export type Database = {
           is_flagged: boolean
           flag_reason: string | null
           counted: boolean
+          notes: string | null
+          logged_date: string | null
           created_at: string
         }
         Insert: {
@@ -861,6 +873,8 @@ export type Database = {
           is_flagged?: boolean
           flag_reason?: string | null
           counted?: boolean
+          notes?: string | null
+          logged_date?: string | null
           created_at?: string
         }
         Update: Partial<{
@@ -872,6 +886,8 @@ export type Database = {
           is_flagged: boolean
           flag_reason: string | null
           counted: boolean
+          notes: string | null
+          logged_date: string | null
         }>
         Relationships: []
       }
@@ -1133,6 +1149,10 @@ export type Database = {
           viewer_id: string
           current_weight_lbs: number
           goal_weight_lbs: number | null
+          height_inches: number | null
+          birth_year: number | null
+          sex: 'male' | 'female' | 'other'
+          activity_level: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
           daily_points_budget: number
           is_challenge_participant: boolean
           created_at: string
@@ -1143,6 +1163,10 @@ export type Database = {
           viewer_id: string
           current_weight_lbs: number
           goal_weight_lbs?: number | null
+          height_inches?: number | null
+          birth_year?: number | null
+          sex?: 'male' | 'female' | 'other'
+          activity_level?: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
           daily_points_budget?: number
           is_challenge_participant?: boolean
           created_at?: string
@@ -1151,6 +1175,10 @@ export type Database = {
         Update: Partial<{
           current_weight_lbs: number
           goal_weight_lbs: number | null
+          height_inches: number | null
+          birth_year: number | null
+          sex: 'male' | 'female' | 'other'
+          activity_level: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
           daily_points_budget: number
           is_challenge_participant: boolean
           updated_at: string
@@ -1348,6 +1376,7 @@ export type Database = {
           decline_reason: string | null
           reviewed_by: string | null
           reviewed_at: string | null
+          updated_at: string
         }>
         Relationships: []
       }

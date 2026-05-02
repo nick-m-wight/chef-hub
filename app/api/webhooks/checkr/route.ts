@@ -67,16 +67,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true }); // not our report
   }
 
-  const updates: Record<string, unknown> = {
+  await admin.from("chef_applications").update({
     checkr_status: checkrStatus,
-    updated_at: new Date().toISOString(),
-  };
-
-  if (checkrStatus !== "pending") {
-    updates.stage = "checked";
-  }
-
-  await admin.from("chef_applications").update(updates).eq("id", app.id);
+    ...(checkrStatus !== "pending" && { stage: "checked" }),
+  }).eq("id", app.id);
 
   if (checkrStatus === "clear") {
     notifyCheckrClear({
