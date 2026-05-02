@@ -49,16 +49,14 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   if (!booking) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (booking.chef_id !== user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const updates: Record<string, unknown> = { ...parsed.data };
+  const totals = parsed.data.estimated_hours !== undefined
+    ? {
+        total_cents: booking.chef_rate_cents * parsed.data.estimated_hours,
+        deposit_cents: Math.round(booking.chef_rate_cents * parsed.data.estimated_hours * 0.5),
+      }
+    : {};
 
-  // Recalculate totals if hours changed
-  if (parsed.data.estimated_hours !== undefined) {
-    const total = booking.chef_rate_cents * parsed.data.estimated_hours;
-    updates.total_cents = total;
-    updates.deposit_cents = Math.round(total * 0.5);
-  }
-
-  const { error } = await supabase.from("bookings").update(updates).eq("id", id);
+  const { error } = await supabase.from("bookings").update({ ...parsed.data, ...totals }).eq("id", id);
   if (error) return NextResponse.json({ error: "Failed to update" }, { status: 500 });
 
   return NextResponse.json({ success: true });
