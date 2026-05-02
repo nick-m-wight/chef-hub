@@ -846,6 +846,8 @@ export type Database = {
           is_flagged: boolean
           flag_reason: string | null
           counted: boolean
+          notes: string | null
+          logged_date: string | null
           created_at: string
         }
         Insert: {
@@ -861,6 +863,8 @@ export type Database = {
           is_flagged?: boolean
           flag_reason?: string | null
           counted?: boolean
+          notes?: string | null
+          logged_date?: string | null
           created_at?: string
         }
         Update: Partial<{
