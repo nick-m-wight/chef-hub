@@ -1133,6 +1133,10 @@ export type Database = {
           viewer_id: string
           current_weight_lbs: number
           goal_weight_lbs: number | null
+          height_inches: number | null
+          birth_year: number | null
+          sex: 'male' | 'female' | 'other'
+          activity_level: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
           daily_points_budget: number
           is_challenge_participant: boolean
           created_at: string
@@ -1143,6 +1147,10 @@ export type Database = {
           viewer_id: string
           current_weight_lbs: number
           goal_weight_lbs?: number | null
+          height_inches?: number | null
+          birth_year?: number | null
+          sex?: 'male' | 'female' | 'other'
+          activity_level?: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
           daily_points_budget?: number
           is_challenge_participant?: boolean
           created_at?: string
@@ -1151,6 +1159,10 @@ export type Database = {
         Update: Partial<{
           current_weight_lbs: number
           goal_weight_lbs: number | null
+          height_inches: number | null
+          birth_year: number | null
+          sex: 'male' | 'female' | 'other'
+          activity_level: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
           daily_points_budget: number
           is_challenge_participant: boolean
           updated_at: string
