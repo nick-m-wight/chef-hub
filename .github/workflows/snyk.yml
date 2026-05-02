@@ -29,6 +29,9 @@ jobs:
         with:
           args: --severity-threshold=high --file=package.json
 
+      - name: Install Snyk CLI
+        run: npm install -g snyk
+
       - name: Snyk Code — static analysis
         run: |
           snyk code test --severity-threshold=high
