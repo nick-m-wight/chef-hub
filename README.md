@@ -17,7 +17,7 @@ ChefHub is an AI-powered culinary marketplace and streaming platform connecting 
 
 | Layer | Tool |
 |---|---|
-| Framework | Next.js 14 (App Router) |
+| Framework | Next.js 16 (App Router) |
 | Database + Auth | Supabase (Postgres + RLS + Realtime) |
 | Payments | Stripe Connect (marketplace model) |
 | Video | Mux (live streams + VOD) |
@@ -166,6 +166,15 @@ chef-hub/
 - Terms + Privacy pages, footer links
 - Footer pages: `/how-it-works`, `/safety`, `/chef-resources`, `/pricing`, `/contact`
 - Quest mode feature-flagged off
+
+### ✅ Security & CI/CD (May 2026)
+- Upgraded Next.js 14 → 16 (async `searchParams`/`params`, dropped ESLint from build)
+- Snyk CI pipeline (`.github/workflows/snyk.yml`) — Open Source CVE scan + Code SAST on every push/PR
+- Dependabot weekly npm updates (`.github/dependabot.yml`) — major version ignores for react, react-dom, stripe, eslint
+- npm security overrides: picomatch ^4, uuid ^10
+- Supabase strict typing fixes across all API routes — removed `Record<string, unknown>` casts, removed `updated_at` from all `.update()` payloads (DB-managed trigger)
+- `types/database.ts` audited and updated: added missing columns for `chefs`, `user_health_profiles`, `weigh_ins`, `chef_applications`, `popups`
+- `.snyk` policy file: excludes SSRF allowlist route from Snyk Code false-positive
 
 ### ✅ Onboarding & UX
 - Onboarding: country flag grid (flag-icons, 16 popular cuisines) + searchable dropdown
@@ -320,12 +329,25 @@ npm run dev
 - Weigh-in body data encrypted at rest
 - MFA required for chefs before first payout
 
+## CI/CD
+
+| Tool | What it does |
+|---|---|
+| **Snyk Open Source** | Scans `package.json` for CVEs on every push/PR — blocks at `high` severity |
+| **Snyk Code** | SAST taint analysis — runs on every push/PR (exit 2 = upload error, non-blocking) |
+| **Dependabot** | Weekly npm minor/patch PRs; major versions ignored for react, react-dom, stripe, eslint |
+
+### Setup required (once per repo)
+1. Add `SNYK_TOKEN` to GitHub → Settings → Secrets → **Actions**
+2. Add `SNYK_TOKEN` to GitHub → Settings → Secrets → **Dependabot** (separate store)
+3. Dependabot PRs will trigger Snyk automatically once both secrets are set
+
 ---
 
 ## AI Development Cost Tracking
 
 Claude Code (claude.ai) is the primary AI coding assistant for this project.  
-Source: `claude_api_cost_2026_03_01_to_2026_03_24.csv` — exported from console.anthropic.com.
+Sources: `docs/claude_code_team_2026_04_01_to_2026_05_01.csv` · `claude_api_cost_2026_03_01_to_2026_03_24.csv` — exported from console.anthropic.com.
 
 > Costs reflect Claude Code API usage (Sonnet 4.5/4.6 + Haiku 4.5).  
 > Note: costs on a given day may not map 1:1 to commits — large CLAUDE.md context is cached and billed across sessions.
@@ -343,29 +365,21 @@ Source: `claude_api_cost_2026_03_01_to_2026_03_24.csv` — exported from console
 | 2026-03-27 | **~$19.44** *(est.)* | — | Token data only — no cost CSV for this date |
 | 2026-03-30 | **~$17.22** *(est.)* | — | Token data only — no cost CSV for this date |
 | 2026-03-31 | **~$4.09** *(est.)* | — | Token data only — no cost CSV for this date |
-| 2026-04-03 | **$0.49** | — | Light session — Sonnet 4.6 + Haiku 4.5 |
-| 2026-04-04 | **$4.08** | — | Sonnet 4.6 cache-heavy session |
-| 2026-04-05 | **$1.84** | — | Sonnet 4.6 + Haiku 4.5 |
-| 2026-04-06 | **$7.94** | — | Claude Code workspace first appears (separate key) · chef-hub-key also used |
-| 2026-04-07 | **~$2.84** *(est.)* | — | Claude Code session — token data only |
-| 2026-04-15 | **~$16.50** *(est.)* | — | Claude Code — heavy Sonnet 4.6 session |
-| 2026-04-17 | **~$11.20** *(est.)* | — | Claude Code — Sonnet 4.6 + Haiku 4.5 |
-| 2026-04-18 | **~$10.20** *(est.)* | — | Claude Code — Sonnet 4.6 + Haiku 4.5 |
-| 2026-04-19 | **~$3.82** *(est.)* | — | Claude Code — Sonnet 4.6 + Haiku 4.5 |
-| 2026-04-20 | **~$14.10** *(est.)* | — | Claude Code — recipe AI parse, public page redesign, thumbnail upload, video edit page, view tracking, studio UX cleanup |
+| 2026-04-01 → 04-30 | **$100.19** *(actual)* | — | From CSV: $85.50 nick.m.wight@gmail.com (Claude Code) · $14.69 chat-key API · 18,959 lines total · content studio polish, security & CI/CD sprint, Next.js 16 upgrade |
 
 ### Totals
 
 | | |
 |---|---|
 | **Total AI dev cost (Mar 1–24, 2026)** | **$104.65** *(from cost CSV)* |
-| **Estimated cost (Mar 27–Apr 20, 2026)** | **~$113.76** *(from token data — actuals pending full April CSV export)* |
-| **Estimated total to date** | **~$218.41** |
+| **Estimated cost (Mar 27–31, 2026)** | **~$40.75** *(from token data)* |
+| **April 2026 actual (from CSV)** | **$100.19** |
+| **Estimated total to date** | **~$245.59** |
 | **Total commits (through Mar 22)** | **51** |
 | **Avg cost per commit** | **~$2.05** |
 | **Most expensive day** | **Mar 22 — $28.99** (Quest World, 18 commits) |
 
-> ⚠️ Rows marked *(est.)* are estimated from token counts using Sonnet 4.6 pricing ($3.00/MTok input, $0.30/MTok cache read, $15.00/MTok output) and Haiku 4.5 pricing. Export full April cost CSV at month end for actuals.
+> ⚠️ Rows marked *(est.)* are estimated from token counts using Sonnet 4.6 pricing ($3.00/MTok input, $0.30/MTok cache read, $15.00/MTok output) and Haiku 4.5 pricing.
 
 ### Model breakdown (from CSV)
 
@@ -387,4 +401,4 @@ git log --oneline --pretty=format:"%ad | %h | %s" --date=short
 
 ---
 
-*Last updated: April 20, 2026*
+*Last updated: May 1, 2026*

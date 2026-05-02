@@ -127,6 +127,25 @@ https://yourdomain.com/**
 
 ---
 
+## Step 7 — CI/CD Security (GitHub Actions)
+
+### Snyk token
+Snyk scans run on every push and PR. The workflow is already in `.github/workflows/snyk.yml`.
+
+1. Sign up at [snyk.io](https://snyk.io) (free tier covers Open Source + Code scans)
+2. Snyk → Account Settings → Auth Token → copy token
+3. GitHub → repo → **Settings → Secrets → Actions** → New secret: `SNYK_TOKEN`
+4. GitHub → repo → **Settings → Secrets → Dependabot** → New secret: `SNYK_TOKEN`
+   - Dependabot PRs run in an isolated context with separate secret access — both stores are required
+
+### Dependabot
+Dependabot is already configured in `.github/dependabot.yml` to open weekly npm update PRs.
+No additional setup needed — it runs automatically once the repo is on GitHub.
+
+> **Note:** Major version bumps for `react`, `react-dom`, `@stripe/react-stripe-js`, and `eslint` are ignored by policy — upgrade these manually after reviewing breaking changes.
+
+---
+
 ## Estimated Monthly Cost at Launch
 
 | Service | Cost |
