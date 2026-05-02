@@ -81,6 +81,7 @@ export async function POST(req: NextRequest) {
   let image_url: string | null = null
 
   try {
+    // snyk-disable-next-line SNYK-JS-NODE-1062694 -- URL validated against domain allowlist and private IP blocklist above
     const res = await fetch(body.url, {
       headers: { 'User-Agent': 'ChefHub/1.0 (product-import)' },
       signal: AbortSignal.timeout(8000),
