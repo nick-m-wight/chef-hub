@@ -45,8 +45,9 @@ type TabKey = (typeof TABS)[number]["key"];
 export default async function StudioBookingsPage({
   searchParams,
 }: {
-  searchParams?: { tab?: string };
+  searchParams?: Promise<{ tab?: string }>;
 }) {
+  const resolvedSearchParams = await searchParams;
   const user = await requireChef();
 
   const isDev = process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true";
@@ -115,8 +116,8 @@ export default async function StudioBookingsPage({
   };
 
   const activeTab: TabKey =
-    searchParams?.tab === "upcoming" ? "upcoming"
-    : searchParams?.tab === "past" ? "past"
+    resolvedSearchParams?.tab === "upcoming" ? "upcoming"
+    : resolvedSearchParams?.tab === "past" ? "past"
     : "pending";
 
   const activeBookings = groups[activeTab];

@@ -1,0 +1,10 @@
+# Snyk policy file
+version: v1.25.0
+
+exclude:
+  code:
+    # False positive: SSRF finding in import-listing URL route.
+    # URL is validated against a domain allowlist and private IP blocklist
+    # via getAllowedUrl() before being passed to fetch. Snyk's interprocedural
+    # taint analysis cannot follow the sanitization through the function boundary.
+    - app/api/studio/import-listing/url/route.ts
