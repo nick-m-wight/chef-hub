@@ -488,7 +488,7 @@ export function GoLive({ initialStreamKey, initialStreamId, initialPlaybackId, i
       </div>
 
       {/* Stats strip */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <LiveStat icon={<Eye className="w-4 h-4 text-signal" />} label="Viewers" value={String(viewerCount)} />
         <LiveStat icon={<MessageSquare className="w-4 h-4 text-sky" />} label="Messages" value={String(chatMessages.length)} />
         <LiveStat icon={<DollarSign className="w-4 h-4 text-gold" />} label="Tips" value={`$${(tipTotal / 100).toFixed(2)}`} />
@@ -496,9 +496,9 @@ export function GoLive({ initialStreamKey, initialStreamId, initialPlaybackId, i
       </div>
 
       {/* 2-column layout */}
-      <div className="grid grid-cols-5 gap-4" style={{ height: '520px' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:h-[520px]">
         {/* Left: Preview + controls */}
-        <div className="col-span-3 space-y-3 flex flex-col">
+        <div className="lg:col-span-3 space-y-3 flex flex-col">
           {/* Preview */}
           <div className="flex-1 bg-deep border border-raised rounded-xl relative overflow-hidden">
             {playbackId ? (
@@ -571,7 +571,7 @@ export function GoLive({ initialStreamKey, initialStreamId, initialPlaybackId, i
         </div>
 
         {/* Right: Chat */}
-        <div className="col-span-2 bg-panel border border-raised rounded-xl flex flex-col overflow-hidden">
+        <div className="lg:col-span-2 bg-panel border border-raised rounded-xl flex flex-col overflow-hidden min-h-64">
           <div className="px-4 py-3 border-b border-raised shrink-0">
             <p className="text-sm font-medium text-ice">Live Chat</p>
             {pinnedMessage && (
