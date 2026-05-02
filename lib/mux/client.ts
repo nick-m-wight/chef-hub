@@ -55,11 +55,31 @@ export async function regenerateStreamKey(liveStreamId: string): Promise<{ strea
   return data.data as { stream_key: string }
 }
 
+export async function getLiveStream(liveStreamId: string): Promise<MuxLiveStream> {
+  const data = await muxFetch(`/video/v1/live-streams/${liveStreamId}`)
+  return data.data as MuxLiveStream
+}
+
 export async function getLiveStreamStatus(
   liveStreamId: string
 ): Promise<{ status: string; viewer_count?: number }> {
   const data = await muxFetch(`/video/v1/live-streams/${liveStreamId}`)
   return { status: data.data.status }
+}
+
+export async function setLiveStreamPassthrough(liveStreamId: string, passthrough: string): Promise<void> {
+  await muxFetch(`/video/v1/live-streams/${liveStreamId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ new_asset_settings: { passthrough, playback_policy: ['public'] } }),
+  })
+}
+
+export async function deleteAsset(assetId: string): Promise<void> {
+  await muxFetch(`/video/v1/assets/${assetId}`, { method: 'DELETE' })
+}
+
+export async function deleteLiveStream(streamId: string): Promise<void> {
+  await muxFetch(`/video/v1/live-streams/${streamId}`, { method: 'DELETE' })
 }
 
 export async function createDirectUpload(videoId: string, corsOrigin: string): Promise<{ uploadId: string; uploadUrl: string }> {

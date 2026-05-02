@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
   Film,
@@ -11,6 +12,10 @@ import {
   Clock,
   Utensils,
   Plus,
+  Trash2,
+  Check,
+  X,
+  Loader2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ContentItem, ContentItemType, ContentStatus } from '@/lib/data/studio'
@@ -64,12 +69,6 @@ function formatDuration(secs: number | null) {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-function formatViews(n: number | null) {
-  if (n === null) return null
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}K views`
-  return `${n} views`
-}
-
 const NEW_HREF: Record<TabFilter, string> = {
   all:    '/studio/upload',
   video:  '/studio/upload',
@@ -101,46 +100,92 @@ function itemHref(item: ContentItem): string {
   return `/studio`
 }
 
-function ContentCard({ item, rank }: { item: ContentItem; rank?: number }) {
+function ThumbnailImage({ item }: { item: ContentItem }) {
   const Icon = TYPE_ICON[item.type]
-  const showRank = rank !== undefined && rank < 3
+  const [imgFailed, setImgFailed] = useState(false)
 
-  return (
-    <Link href={itemHref(item)} className="bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors group block">
+  const isLive = item.status === 'live'
+  const src = item.thumbnail_url
+    ?? (item.type === 'video' && item.mux_playback_id && !imgFailed
+        ? `https://image.mux.com/${item.mux_playback_id}/thumbnail.jpg${isLive ? '' : '?time=5'}`
+        : null)
+
+  if (src && !imgFailed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt={item.title}
+        className="w-full h-full object-cover"
+        onError={() => setImgFailed(true)}
+      />
+    )
+  }
+  return <Icon className={cn('w-10 h-10 opacity-60', TYPE_ICON_COLOR[item.type])} />
+}
+
+function ContentCard({
+  item,
+  rank,
+  selectMode,
+  selected,
+  onToggle,
+}: {
+  item: ContentItem
+  rank?: number
+  selectMode: boolean
+  selected: boolean
+  onToggle: () => void
+}) {
+  const showRank = rank !== undefined && rank < 3
+  const isSelectable = item.type === 'video' && selectMode
+
+  const inner = (
+    <>
       {/* Thumbnail */}
-      <div className={cn('aspect-video relative flex items-center justify-center', TYPE_BG[item.type])}>
-        {item.thumbnail_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.thumbnail_url} alt={item.title} className="w-full h-full object-cover" />
-        ) : (
-          <Icon className={cn('w-10 h-10 opacity-60', TYPE_ICON_COLOR[item.type])} />
-        )}
+      <div className={cn('aspect-video relative flex items-center justify-center overflow-hidden', TYPE_BG[item.type])}>
+        <ThumbnailImage item={item} />
 
         {/* Status badge */}
         <span className={cn(
-          'absolute top-2 left-2 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded',
+          'absolute top-2 left-2 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded z-10',
           STATUS_STYLE[item.status]
         )}>
           {item.status}
         </span>
 
         {/* Rank badge */}
-        {showRank && (
+        {showRank && !isSelectable && (
           <span className={cn(
-            'absolute top-2 right-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border',
+            'absolute top-2 right-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border z-10',
             RANK_STYLE[rank]
           )}>
             {RANK_LABEL[rank]}
           </span>
         )}
 
-        {/* View count overlay on thumbnail for videos */}
-        {item.type === 'video' && item.view_count !== null && (
-          <div className="absolute bottom-2 right-2 flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-sm">
+        {/* View count */}
+        {item.type === 'video' && item.view_count !== null && !isSelectable && (
+          <div className="absolute bottom-2 right-2 flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-sm z-10">
             <Eye className="w-2.5 h-2.5 text-ice/80" />
             <span className="text-[10px] font-mono text-ice/80">
               {item.view_count >= 1000 ? `${(item.view_count / 1000).toFixed(1)}K` : item.view_count} views
             </span>
+          </div>
+        )}
+
+        {/* Select overlay */}
+        {isSelectable && (
+          <div className={cn(
+            'absolute inset-0 flex items-center justify-center transition-colors',
+            selected ? 'bg-signal/25' : 'bg-black/30 hover:bg-black/20'
+          )}>
+            <div className={cn(
+              'w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors',
+              selected ? 'bg-signal border-signal' : 'bg-black/50 border-white/60'
+            )}>
+              {selected && <Check className="w-3.5 h-3.5 text-white" />}
+            </div>
           </div>
         )}
       </div>
@@ -149,7 +194,6 @@ function ContentCard({ item, rank }: { item: ContentItem; rank?: number }) {
       <div className="p-3 space-y-2">
         <p className="text-sm text-ice font-medium line-clamp-2 leading-snug">{item.title}</p>
 
-        {/* Meta row */}
         <div className="flex items-center gap-2 text-xs font-mono flex-wrap">
           {item.cuisine && <span className="text-sky">{item.cuisine}</span>}
           {item.duration_seconds && (
@@ -168,7 +212,6 @@ function ContentCard({ item, rank }: { item: ContentItem; rank?: number }) {
           )}
         </div>
 
-        {/* Bottom row — access tier + price */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             {item.access === 'subscribers' && (
@@ -197,12 +240,40 @@ function ContentCard({ item, rank }: { item: ContentItem; rank?: number }) {
           )}
         </div>
       </div>
+    </>
+  )
+
+  if (isSelectable) {
+    return (
+      <div
+        onClick={onToggle}
+        className={cn(
+          'bg-panel border rounded-xl overflow-hidden cursor-pointer transition-colors',
+          selected ? 'border-signal ring-1 ring-signal' : 'border-raised hover:border-slate'
+        )}
+      >
+        {inner}
+      </div>
+    )
+  }
+
+  return (
+    <Link
+      href={itemHref(item)}
+      className="bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors group block"
+    >
+      {inner}
     </Link>
   )
 }
 
 export function ContentLibrary({ items }: ContentLibraryProps) {
+  const router = useRouter()
   const [activeTab, setActiveTab] = useState<TabFilter>('all')
+  const [selectMode, setSelectMode] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   const filtered = (activeTab === 'all' ? items : items.filter((i) => i.type === activeTab))
     .filter((i) => i.status !== 'draft')
@@ -214,36 +285,97 @@ export function ContentLibrary({ items }: ContentLibraryProps) {
       ? items.filter((i) => i.status !== 'draft').length
       : items.filter((i) => i.type === tab && i.status !== 'draft').length
 
+  function exitSelect() {
+    setSelectMode(false)
+    setSelected(new Set())
+  }
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  async function deleteSelected() {
+    setDeleting(true)
+    try {
+      await Promise.all(
+        [...selected].map((id) => fetch(`/api/videos/${id}`, { method: 'DELETE' }))
+      )
+      exitSelect()
+      setShowConfirm(false)
+      router.refresh()
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const selectableCount = filtered.filter((i) => i.type === 'video').length
+
   return (
     <div>
-      {/* Tab bar + New button */}
+      {/* Tab bar + actions */}
       <div className="sticky top-0 z-10 flex items-center justify-between gap-4 mb-6 py-3 -mx-8 px-8 bg-deep/90 backdrop-blur-sm border-b border-raised/50">
         <div className="flex gap-1 bg-deep rounded-lg p-1 border border-raised w-fit">
           {TABS.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => { setActiveTab(tab.id); exitSelect() }}
               className={cn(
                 'px-3 py-1.5 rounded-md text-sm font-sans transition-colors whitespace-nowrap',
-                activeTab === tab.id
-                  ? 'bg-raised text-ice'
-                  : 'text-mid hover:text-ice'
+                activeTab === tab.id ? 'bg-raised text-ice' : 'text-mid hover:text-ice'
               )}
             >
               {tab.label}
-              <span className="ml-1.5 text-xs font-mono text-muted">
-                {countFor(tab.id)}
-              </span>
+              <span className="ml-1.5 text-xs font-mono text-muted">{countFor(tab.id)}</span>
             </button>
           ))}
         </div>
-        <Link
-          href={NEW_HREF[activeTab]}
-          className="flex items-center gap-2 px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors shrink-0 font-medium shadow-sm"
-        >
-          <Plus className="w-4 h-4" />
-          {NEW_LABEL[activeTab]}
-        </Link>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {selectMode ? (
+            <>
+              {selected.size > 0 && (
+                <button
+                  onClick={() => setShowConfirm(true)}
+                  className="flex items-center gap-2 px-4 py-2 bg-red/10 border border-red/30 text-red rounded-lg text-sm font-sans hover:bg-red/20 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Delete {selected.size}
+                </button>
+              )}
+              <button
+                onClick={exitSelect}
+                className="flex items-center gap-1.5 px-3 py-2 bg-raised border border-raised text-mid rounded-lg text-sm hover:text-ice transition-colors"
+              >
+                <X className="w-4 h-4" />
+                Cancel
+              </button>
+            </>
+          ) : (
+            <>
+              {selectableCount > 0 && (
+                <button
+                  onClick={() => setSelectMode(true)}
+                  className="flex items-center gap-1.5 px-3 py-2 bg-raised border border-raised text-mid rounded-lg text-sm hover:text-ice transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Select
+                </button>
+              )}
+              <Link
+                href={NEW_HREF[activeTab]}
+                className="flex items-center gap-2 px-4 py-2 bg-signal text-white rounded-lg text-sm font-sans hover:bg-signal/90 transition-colors font-medium shadow-sm"
+              >
+                <Plus className="w-4 h-4" />
+                {NEW_LABEL[activeTab]}
+              </Link>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Grid */}
@@ -252,8 +384,54 @@ export function ContentLibrary({ items }: ContentLibraryProps) {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((item, idx) => (
-            <ContentCard key={`${item.type}-${item.id}`} item={item} rank={idx} />
+            <ContentCard
+              key={`${item.type}-${item.id}`}
+              item={item}
+              rank={idx}
+              selectMode={selectMode}
+              selected={selected.has(item.id)}
+              onToggle={() => toggleSelect(item.id)}
+            />
           ))}
+        </div>
+      )}
+
+      {/* Delete confirmation modal */}
+      {showConfirm && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <div className="bg-panel border border-raised rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-xl">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-red/10 border border-red/20 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5 text-red" />
+              </div>
+              <h3 className="text-ice font-semibold">
+                Delete {selected.size} video{selected.size !== 1 ? 's' : ''}?
+              </h3>
+            </div>
+            <p className="text-mid text-sm leading-relaxed">
+              This will permanently remove {selected.size === 1 ? 'this video' : 'these videos'} from Mux and cannot be undone.
+            </p>
+            <div className="flex gap-3 justify-end pt-1">
+              <button
+                onClick={() => setShowConfirm(false)}
+                disabled={deleting}
+                className="px-4 py-2 bg-raised border border-raised text-mid rounded-lg text-sm hover:text-ice transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={deleteSelected}
+                disabled={deleting}
+                className="flex items-center gap-2 px-4 py-2 bg-red text-white rounded-lg text-sm font-sans hover:bg-red/90 transition-colors disabled:opacity-50"
+              >
+                {deleting ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Deleting…</>
+                ) : (
+                  <><Trash2 className="w-4 h-4" /> Delete</>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

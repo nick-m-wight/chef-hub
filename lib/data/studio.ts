@@ -10,6 +10,7 @@ export interface ContentItem {
   title: string
   status: ContentStatus
   thumbnail_url: string | null
+  mux_playback_id: string | null
   price_cents: number | null
   view_count: number | null
   created_at: string
@@ -97,7 +98,7 @@ export const getStudioContent = cache(async (chefId: string): Promise<ContentIte
   const [videosRes, recipesRes, classesRes, merchRes] = await Promise.all([
     supabase
       .from('videos')
-      .select('id, title, thumbnail_url, price_cents, view_count, is_live, published_at, created_at, cuisine, tier, duration_seconds')
+      .select('id, title, thumbnail_url, mux_playback_id, price_cents, view_count, is_live, published_at, created_at, cuisine, tier, duration_seconds')
       .eq('chef_id', chefId)
       .order('created_at', { ascending: false }),
     supabase
@@ -121,7 +122,7 @@ export const getStudioContent = cache(async (chefId: string): Promise<ContentIte
     const status = videoStatus(v)
     return {
       id: v.id, type: 'video', title: v.title, status,
-      thumbnail_url: v.thumbnail_url, price_cents: v.price_cents,
+      thumbnail_url: v.thumbnail_url, mux_playback_id: v.mux_playback_id ?? null, price_cents: v.price_cents,
       view_count: v.view_count, created_at: v.created_at, cuisine: v.cuisine,
       scheduled_at: null, tier: v.tier, product_type: null,
       duration_seconds: v.duration_seconds, access: null,
@@ -133,7 +134,7 @@ export const getStudioContent = cache(async (chefId: string): Promise<ContentIte
     const status: ContentStatus = r.published_at ? 'published' : 'draft'
     return {
       id: r.id, type: 'recipe', title: r.title, status,
-      thumbnail_url: r.image_url ?? null, price_cents: r.price_cents, view_count: null,
+      thumbnail_url: r.image_url ?? null, mux_playback_id: null, price_cents: r.price_cents, view_count: null,
       created_at: r.created_at, cuisine: r.cuisine, scheduled_at: null,
       tier: null, product_type: null, duration_seconds: null, access: r.access,
       performance_score: calcPerformanceScore(status, null, r.price_cents),
@@ -144,7 +145,7 @@ export const getStudioContent = cache(async (chefId: string): Promise<ContentIte
     const status = classStatus(c)
     return {
       id: c.id, type: 'class', title: c.title, status,
-      thumbnail_url: c.cover_url ?? null, price_cents: null, view_count: null,
+      thumbnail_url: c.cover_url ?? null, mux_playback_id: null, price_cents: null, view_count: null,
       created_at: c.created_at, cuisine: null, scheduled_at: c.scheduled_at,
       tier: null, product_type: null, duration_seconds: null, access: null,
       performance_score: calcPerformanceScore(status, null, null),
@@ -155,7 +156,7 @@ export const getStudioContent = cache(async (chefId: string): Promise<ContentIte
     const status: ContentStatus = m.published_at ? 'published' : 'draft'
     return {
       id: m.id, type: 'merch', title: m.title, status,
-      thumbnail_url: (m.image_urls ?? [])[0] ?? null, price_cents: m.price_cents,
+      thumbnail_url: (m.image_urls ?? [])[0] ?? null, mux_playback_id: null, price_cents: m.price_cents,
       view_count: null, created_at: m.created_at, cuisine: null,
       scheduled_at: null, tier: null, product_type: m.product_type,
       duration_seconds: null, access: null,
