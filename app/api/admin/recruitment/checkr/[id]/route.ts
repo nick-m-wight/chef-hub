@@ -53,7 +53,6 @@ export async function POST(
         checkr_candidate_id: fakeCandidateId,
         checkr_report_id: fakeReportId,
         checkr_status: "pending",
-        updated_at: new Date().toISOString(),
       })
       .eq("id", id);
     revalidatePath("/admin/recruitment");
@@ -99,7 +98,6 @@ export async function POST(
       checkr_candidate_id: candidate.id,
       checkr_report_id: report.id,
       checkr_status: "pending",
-      updated_at: new Date().toISOString(),
     })
     .eq("id", id);
 

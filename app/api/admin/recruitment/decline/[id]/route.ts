@@ -42,7 +42,6 @@ export async function POST(
       decline_reason: body.reason,
       reviewed_by: user.id,
       reviewed_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
     })
     .eq("id", id);
 

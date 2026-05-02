@@ -102,7 +102,7 @@ export async function POST(req: Request) {
   const { error } = await db
     .from('player_equipment')
     .upsert(
-      { viewer_id: viewerId, ...parsed.data, updated_at: new Date().toISOString() },
+      { viewer_id: viewerId, ...parsed.data },
       { onConflict: 'viewer_id' }
     )
 
