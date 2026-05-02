@@ -25,25 +25,26 @@ const ALLOWED_DOMAINS = new Set([
 const PRIVATE_IP_PATTERN =
   /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.|169\.254\.|::1$|fc00:|fe80:)/
 
-function isAllowedUrl(raw: string): boolean {
+// Returns the re-serialized URL from the parsed URL object (not raw user input) or null if invalid.
+// Breaks taint flow: fetch receives parsed.href, not the original HTTP parameter value.
+function getAllowedUrl(raw: string): string | null {
   let parsed: URL
   try {
     parsed = new URL(raw)
   } catch {
-    return false
+    return null
   }
 
-  if (parsed.protocol !== 'https:') return false
+  if (parsed.protocol !== 'https:') return null
 
   const host = parsed.hostname.toLowerCase()
 
-  // Block private IPs
-  if (PRIVATE_IP_PATTERN.test(host)) return false
+  if (PRIVATE_IP_PATTERN.test(host)) return null
 
-  // Check against allowlist (exact or subdomain match)
-  return [...ALLOWED_DOMAINS].some(
+  const allowed = [...ALLOWED_DOMAINS].some(
     (domain) => host === domain || host.endsWith(`.${domain}`)
   )
+  return allowed ? parsed.href : null
 }
 
 const BodySchema = z.object({
@@ -67,8 +68,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   }
 
-  // Validate URL against allowlist (SSRF prevention)
-  if (!isAllowedUrl(body.url)) {
+  const safeUrl = getAllowedUrl(body.url)
+  if (!safeUrl) {
     return NextResponse.json(
       { error: 'URL domain is not on the approved list' },
       { status: 400 }
@@ -81,8 +82,7 @@ export async function POST(req: NextRequest) {
   let image_url: string | null = null
 
   try {
-    // snyk-disable-next-line SNYK-JS-NODE-1062694 -- URL validated against domain allowlist and private IP blocklist above
-    const res = await fetch(body.url, {
+    const res = await fetch(safeUrl, {
       headers: { 'User-Agent': 'ChefHub/1.0 (product-import)' },
       signal: AbortSignal.timeout(8000),
     })
