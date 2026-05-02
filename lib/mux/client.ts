@@ -67,12 +67,6 @@ export async function getLiveStreamStatus(
   return { status: data.data.status }
 }
 
-export async function setLiveStreamPassthrough(liveStreamId: string, passthrough: string): Promise<void> {
-  await muxFetch(`/video/v1/live-streams/${liveStreamId}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ new_asset_settings: { passthrough } }),
-  })
-}
 
 export async function deleteAsset(assetId: string): Promise<void> {
   await muxFetch(`/video/v1/assets/${assetId}`, { method: 'DELETE' })

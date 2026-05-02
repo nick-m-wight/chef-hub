@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireChef } from '@/lib/auth/utils'
 import { createAdminClient } from '@/lib/supabase/server'
-import { createLiveStream, getLiveStream, setLiveStreamPassthrough } from '@/lib/mux/client'
+import { createLiveStream, getLiveStream } from '@/lib/mux/client'
 
 const Schema = z.object({
   title: z.string().min(1).max(200),
@@ -48,13 +48,6 @@ export async function POST(req: NextRequest) {
       .single()
 
     if (videoError) throw new Error(videoError.message)
-
-    // Tag the stream so Mux embeds the video ID in the recording asset.
-    // The video.asset.ready webhook uses this passthrough to update mux_asset_id
-    // to the actual recording asset ID, which is required for correct deletion later.
-    await setLiveStreamPassthrough(stream.id, video.id).catch((err) =>
-      console.warn('[create-stream] Failed to set passthrough', err)
-    )
 
     return NextResponse.json({
       stream_id: stream.id,
