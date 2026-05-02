@@ -67,11 +67,17 @@ export async function getLiveStreamStatus(
   return { status: data.data.status }
 }
 
-export async function setLiveStreamPassthrough(liveStreamId: string, passthrough: string): Promise<void> {
-  await muxFetch(`/video/v1/live-streams/${liveStreamId}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ new_asset_settings: { passthrough, playback_policy: ['public'] } }),
-  })
+
+export interface MuxAsset {
+  id: string
+  status: string
+  duration?: number
+  playback_ids?: Array<{ id: string; policy: string }>
+}
+
+export async function getAssetsByLiveStreamId(liveStreamId: string): Promise<MuxAsset[]> {
+  const data = await muxFetch(`/video/v1/assets?live_stream_id=${encodeURIComponent(liveStreamId)}&limit=10`)
+  return (data.data ?? []) as MuxAsset[]
 }
 
 export async function deleteAsset(assetId: string): Promise<void> {

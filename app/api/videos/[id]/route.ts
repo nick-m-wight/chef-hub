@@ -26,30 +26,21 @@ export async function DELETE(
     if (video.mux_asset_id) {
       try {
         if (video.is_live) {
+          // Currently broadcasting — end and delete the live stream object
           await deleteLiveStream(video.mux_asset_id)
+          await supabase
+            .from('chefs')
+            .update({ mux_stream_id: null, mux_stream_key: null })
+            .eq('id', user.chef!.id)
         } else {
-          // Try as VOD asset first; fall back to live stream ID (older live recordings
-          // stored the stream ID in mux_asset_id before the webhook updated it)
-          await deleteAsset(video.mux_asset_id).catch(() =>
-            deleteLiveStream(video.mux_asset_id!)
+          // Ended recording — delete only the VOD asset, never the live stream
+          // object (which is the chef's permanent stream infrastructure).
+          await deleteAsset(video.mux_asset_id).catch((err) =>
+            console.warn('[delete-video] Mux asset deletion failed', video.mux_asset_id, err)
           )
         }
       } catch {
         console.warn('[delete-video] Mux deletion failed for', video.mux_asset_id)
-      }
-
-      // If this was the chef's active stream, clear their stream credentials
-      const { data: chef } = await supabase
-        .from('chefs')
-        .select('mux_stream_id')
-        .eq('id', user.chef!.id)
-        .single()
-
-      if (chef?.mux_stream_id === video.mux_asset_id) {
-        await supabase
-          .from('chefs')
-          .update({ mux_stream_id: null, mux_stream_key: null })
-          .eq('id', user.chef!.id)
       }
     }
 

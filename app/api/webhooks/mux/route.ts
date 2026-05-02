@@ -63,19 +63,35 @@ export async function POST(req: NextRequest) {
         const asset = event.data as {
           id: string
           passthrough?: string
+          live_stream_id?: string
           playback_ids?: Array<{ id: string; policy: string }>
           duration?: number
         }
 
-        // passthrough contains our video UUID, set during upload
-        const videoId = asset.passthrough
+        // VOD uploads set passthrough to the video UUID at upload time.
+        // Live recordings don't have a reliable passthrough (Mux won't let us
+        // patch it onto an existing stream), so fall back to looking up the
+        // video row by the live_stream_id Mux embeds in recording assets.
+        let videoId = asset.passthrough
+        if (!videoId && asset.live_stream_id) {
+          const { data: liveVideo } = await supabase
+            .from('videos')
+            .select('id')
+            .eq('mux_asset_id', asset.live_stream_id)
+            .maybeSingle()
+          videoId = liveVideo?.id ?? undefined
+        }
+
         if (!videoId) {
-          console.warn('[mux-webhook] video.asset.ready missing passthrough', { assetId: asset.id })
+          console.warn('[mux-webhook] video.asset.ready: cannot identify video', { assetId: asset.id })
           break
         }
 
         const publicPlayback = asset.playback_ids?.find((p) => p.policy === 'public')
 
+        // Only update if mux_playback_id is still null — first asset wins.
+        // If the chef hit End Stream while OBS was already idle, Mux creates a
+        // short tail asset; we don't want it overwriting the real recording.
         const { data: updatedVideo } = await supabase
           .from('videos')
           .update({
@@ -85,6 +101,7 @@ export async function POST(req: NextRequest) {
             published_at: new Date().toISOString(),
           })
           .eq('id', videoId)
+          .is('mux_playback_id', null)
           .select('chef_id, title, chef:chefs(profile:profiles!chefs_id_fkey(display_name, username))')
           .single()
 

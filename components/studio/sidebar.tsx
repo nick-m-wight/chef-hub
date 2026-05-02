@@ -22,6 +22,7 @@ import { createClient } from '@/lib/supabase/client'
 interface StudioSidebarProps {
   isLive: boolean
   chef: { name: string; avatar: string | null }
+  onNavClick?: () => void
 }
 
 type NavItem = {
@@ -66,7 +67,7 @@ const navSections: NavSection[] = [
   },
 ]
 
-export function StudioSidebar({ isLive, chef }: StudioSidebarProps) {
+export function StudioSidebar({ isLive, chef, onNavClick }: StudioSidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
 
@@ -107,6 +108,7 @@ export function StudioSidebar({ isLive, chef }: StudioSidebarProps) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={onNavClick}
                     className={cn(
                       'flex items-center gap-2.5 px-2 py-2 rounded-lg text-sm font-sans transition-colors',
                       active

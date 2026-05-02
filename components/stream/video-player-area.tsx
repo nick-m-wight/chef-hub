@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Lock, Play } from "lucide-react";
 import { MuxVideoPlayer } from "./mux-player";
 import { PaymentModal, type PaymentModalMode } from "@/components/ui/payment-modal";
@@ -32,6 +33,7 @@ export function VideoPlayerArea({
   videoId,
   priceCents,
 }: VideoPlayerAreaProps) {
+  const router = useRouter();
   const [modalMode, setModalMode] = useState<PaymentModalMode | null>(null);
 
   useEffect(() => {
@@ -40,11 +42,26 @@ export function VideoPlayerArea({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // When the recording is processing (no playbackId yet), poll every 10s.
+  // Each tick first calls the sync endpoint which queries Mux directly and
+  // updates the DB — so the page resolves even if the webhook never fires.
+  useEffect(() => {
+    if (!hasAccess || playbackId) return;
+    const tick = async () => {
+      if (videoId) {
+        await fetch(`/api/videos/${videoId}/sync`, { method: 'POST' }).catch(() => {});
+      }
+      router.refresh();
+    };
+    const timer = setInterval(tick, 10_000);
+    return () => clearInterval(timer);
+  }, [hasAccess, playbackId, router, videoId]);
+
   // Accessible + has playback ID
   if (hasAccess && playbackId) {
     return (
       <div className="aspect-video rounded-xl overflow-hidden bg-black">
-        <MuxVideoPlayer playbackId={playbackId} isLive={isLive} title={title} />
+        <MuxVideoPlayer playbackId={playbackId} isLive={isLive} title={title} autoPlay={!!isLive} />
       </div>
     );
   }
