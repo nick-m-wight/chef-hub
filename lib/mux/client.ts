@@ -70,7 +70,7 @@ export async function getLiveStreamStatus(
 export async function setLiveStreamPassthrough(liveStreamId: string, passthrough: string): Promise<void> {
   await muxFetch(`/video/v1/live-streams/${liveStreamId}`, {
     method: 'PATCH',
-    body: JSON.stringify({ new_asset_settings: { passthrough, playback_policy: ['public'] } }),
+    body: JSON.stringify({ new_asset_settings: { passthrough } }),
   })
 }
 
