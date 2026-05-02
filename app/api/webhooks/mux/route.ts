@@ -76,6 +76,10 @@ export async function POST(req: NextRequest) {
 
         const publicPlayback = asset.playback_ids?.find((p) => p.policy === 'public')
 
+        // Only set mux_playback_id if not already set — first asset wins.
+        // When a chef ends a stream from the app while OBS is already idle, Mux
+        // may create a second short tail asset. We don't want it overwriting the
+        // real recording's playback ID.
         const { data: updatedVideo } = await supabase
           .from('videos')
           .update({
@@ -85,6 +89,7 @@ export async function POST(req: NextRequest) {
             published_at: new Date().toISOString(),
           })
           .eq('id', videoId)
+          .is('mux_playback_id', null)
           .select('chef_id, title, chef:chefs(profile:profiles!chefs_id_fkey(display_name, username))')
           .single()
 

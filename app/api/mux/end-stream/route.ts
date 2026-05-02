@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireChef } from '@/lib/auth/utils'
 import { createAdminClient } from '@/lib/supabase/server'
-import { endLiveStream } from '@/lib/mux/client'
+import { endLiveStream, getLiveStream } from '@/lib/mux/client'
 
 const Schema = z.object({
   stream_id: z.string().min(1),
@@ -19,7 +19,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    await endLiveStream(stream_id)
+    // Only call PUT /complete if the stream is still active. If OBS already
+    // stopped, calling /complete creates a second tiny tail asset.
+    const muxStream = await getLiveStream(stream_id).catch(() => null)
+    if (muxStream?.status === 'active') {
+      await endLiveStream(stream_id)
+    }
 
     const supabase = createAdminClient()
 
