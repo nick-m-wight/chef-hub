@@ -1,6 +1,6 @@
 # ChefHub — CLAUDE.md
 
-**Stack:** Next.js 14 App Router · Supabase (Postgres + RLS) · Stripe Connect · Mux · Vercel · Tailwind  
+**Stack:** Next.js 16 App Router · Supabase (Postgres + RLS) · Stripe Connect · Mux · Vercel · Tailwind  
 **Users:** viewer · chef · admin  
 **Market:** Twin Cities MN · Stage: Build/Beta
 
@@ -111,7 +111,7 @@ NEXT_PUBLIC_APP_URL=https://chefhub.com
 
 ## What's Built
 
-Phase 1 foundation · Phase 2 Chef Studio (all pages) · Phase 3+4 video/Stripe · Phase 5 monetization · Phase 6 bookings/popups/recipes · Phase 7 viewer pages + merch store + test suite · Quest World (full) · Admin controls panel · Chef recruitment pipeline (apply → score → call → background check → approve) · Live streaming polish (indicators, watch page, broadcast chat, mini player) · Pre-launch hardening (security, rate limiting, error boundaries, env validation) · Notifications system (bell, fan-out, Realtime)
+Phase 1 foundation · Phase 2 Chef Studio (all pages) · Phase 3+4 video/Stripe · Phase 5 monetization · Phase 6 bookings/popups/recipes · Phase 7 viewer pages + merch store + test suite · Quest World (full) · Admin controls panel · Chef recruitment pipeline (apply → score → call → background check → approve) · Live streaming polish (indicators, watch page, broadcast chat, mini player) · Pre-launch hardening (security, rate limiting, error boundaries, env validation) · Notifications system (bell, fan-out, Realtime) · Security & CI/CD sprint (Next.js 16 upgrade, Snyk pipeline, Dependabot, Supabase strict typing, types/database.ts audit)
 
 **DB schema is finalized and migrated** — see git history for full schema. Do not re-run migrations.
 
@@ -124,4 +124,4 @@ Visual references: `C:\Users\wight\Desktop\mcp\chefhub\files\research\`
 
 ---
 
-*Last updated: March 2026*
+*Last updated: May 2026*

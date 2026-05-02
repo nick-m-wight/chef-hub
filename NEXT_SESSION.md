@@ -50,6 +50,14 @@
 - Popups cards: aspect-video header with date + sold progress bar, consistent with library style ✅
 - Provisions page: Add Provision button color changed from amber (quest) to signal blue ✅
 
+- Next.js upgraded 14 → 16 (async searchParams, config cleanup, ESLint removed from build) ✅
+- Snyk CI/CD pipeline (`.github/workflows/snyk.yml`) — Open Source + Code SAST on push/PR ✅
+- Dependabot weekly npm updates (`.github/dependabot.yml`) — major version ignores configured ✅
+- npm security overrides: picomatch ^4, uuid ^10 ✅
+- Supabase strict typing: removed all `Record<string, unknown>` casts, removed `updated_at` from all `.update()` payloads ✅
+- `types/database.ts` audited: added missing columns for chefs, user_health_profiles, weigh_ins, chef_applications, popups ✅
+- `.snyk` policy file: suppresses SSRF false positive on import-listing route ✅
+
 **All DB migrations applied. ✅** No pending manual SQL steps.
 
 ---
