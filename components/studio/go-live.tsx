@@ -6,6 +6,7 @@ import { MuxVideoPlayer } from '@/components/stream/mux-player'
 import {
   Radio,
   Eye,
+  EyeOff,
   MessageSquare,
   DollarSign,
   Activity,
@@ -98,6 +99,7 @@ export function GoLive({ initialStreamKey, initialStreamId, initialPlaybackId, i
   const [playbackId, setPlaybackId] = useState<string | null>(initialPlaybackId)
   const [keyVisible, setKeyVisible] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [rtmpCopied, setRtmpCopied] = useState(false)
   const [regenerating, setRegenerating] = useState(false)
   const [goingLive, setGoingLive] = useState(false)
   const [goLiveError, setGoLiveError] = useState<string | null>(null)
@@ -166,6 +168,12 @@ export function GoLive({ initialStreamKey, initialStreamId, initialPlaybackId, i
     await navigator.clipboard.writeText(streamKey)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
+  }
+
+  async function copyRtmpUrl() {
+    await navigator.clipboard.writeText('rtmps://global-live.mux.com:443/app')
+    setRtmpCopied(true)
+    setTimeout(() => setRtmpCopied(false), 2000)
   }
 
   async function regenerateKey() {
@@ -380,18 +388,20 @@ export function GoLive({ initialStreamKey, initialStreamId, initialPlaybackId, i
               type={keyVisible ? 'text' : 'password'}
               value={streamKey || 'Generate a stream key below'}
               readOnly
-              className="flex-1 bg-bg border border-raised rounded-lg px-3 py-2 text-ice text-sm font-mono focus:outline-none"
+              className="flex-1 min-w-0 bg-bg border border-raised rounded-lg px-3 py-2 text-ice text-sm font-mono focus:outline-none"
             />
             <button
               onClick={() => setKeyVisible((v) => !v)}
-              className="px-3 py-2 bg-raised border border-raised rounded-lg text-sm text-mid hover:text-ice transition-colors"
+              className="shrink-0 px-3 py-2 bg-raised border border-raised rounded-lg text-mid hover:text-ice transition-colors"
+              aria-label={keyVisible ? 'Hide key' : 'Show key'}
             >
-              {keyVisible ? 'Hide' : 'Show'}
+              {keyVisible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             </button>
             <button
               onClick={copyStreamKey}
               disabled={!streamKey}
-              className="px-3 py-2 bg-raised border border-raised rounded-lg text-sm text-mid hover:text-ice transition-colors disabled:opacity-40 flex items-center gap-1"
+              className="shrink-0 px-3 py-2 bg-raised border border-raised rounded-lg text-mid hover:text-ice transition-colors disabled:opacity-40"
+              aria-label="Copy stream key"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-green" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
@@ -404,9 +414,18 @@ export function GoLive({ initialStreamKey, initialStreamId, initialPlaybackId, i
             {regenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
             Regenerate key
           </button>
-          <p className="text-xs text-muted">
-            RTMP URL: <span className="font-mono text-mid">rtmps://global-live.mux.com:443/app</span>
-          </p>
+          <div className="flex items-center gap-2">
+            <p className="text-xs text-muted flex-1 min-w-0 truncate">
+              RTMP: <span className="font-mono text-mid">rtmps://global-live.mux.com:443/app</span>
+            </p>
+            <button
+              onClick={copyRtmpUrl}
+              className="shrink-0 p-1.5 bg-raised border border-raised rounded-lg text-mid hover:text-ice transition-colors"
+              aria-label="Copy RTMP URL"
+            >
+              {rtmpCopied ? <Check className="w-3.5 h-3.5 text-green" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          </div>
         </div>
 
         {/* Multistream */}

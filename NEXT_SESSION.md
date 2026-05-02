@@ -9,6 +9,7 @@
 - Merch store + partner listings + studio import ✅
 - Chef recruitment pipeline (apply → score → call → background check → approve) ✅
 - Live streaming polish (indicators, watch page actions, broadcast chat, mini player) ✅
+- Live streaming full end-to-end (Mux stream reuse, stream key stability, post-stream recording via Mux API polling bypass, duplicate asset prevention, delete protection for live stream object) ✅
 - Pre-launch hardening (security audit, rate limiting, error boundaries, env validation) ✅
 - Notifications system (bell, fan-out, Realtime, triggered by Mux webhook) ✅
 - Double email fix on chef approval ✅
@@ -18,7 +19,7 @@
 - Terms + Privacy pages (/terms, /privacy) ✅
 - Supabase max-rows raised to 10k, JS sort workarounds removed ✅
 - Auth signup redesign (two-panel viewer/chef, confirm password, forgot password flow) ✅
-- Auth callback fix (respects ?next= param for password reset) ✅
+- Auth callback fix: handles both PKCE code and token_hash OTP flows; type=recovery always lands on /reset-password ✅
 - Admin CRM: add/remove viewers and chefs, invite emails, cascade delete, account deletion emails ✅
 - Admin dashboard stat cards clickable (link to chefs/viewers/listings pages) ✅
 - Onboarding redesign: country flags (flag-icons), popular 16-cuisine grid, searchable dropdown ✅
@@ -123,7 +124,7 @@ When admin creates a chef account, the chef receives a magic link email and is l
 1. **Provisions card aspect ratio** — user prefers portrait (taller than wide). Change `aspect-video` to `aspect-[3/4]` in `app/(chef)/studio/recipes/page.tsx` ProvisionCard thumbnail div. Discuss with Nick first.
 2. **Classes card cover image** — cover_url column needs SQL migration run (above); once done, covers will show on grid cards.
 3. **Social handles on studio profile** — confirm save works after running the SQL migrations above.
-4. **Mobile audit** — full pass on small screens across studio pages.
+4. **Mobile audit** — studio sidebar drawer + go-live responsive layout done ✅. Remaining: admin tables need `overflow-x-auto` wrapper (chefs-client, viewers-client, listings, recruitment pages).
 
 ---
 
@@ -132,7 +133,7 @@ When admin creates a chef account, the chef receives a magic link email and is l
 1. Quest mode re-enable — flip `NEXT_PUBLIC_QUEST_ENABLED=true`, QA quest flows, announce as Season 1
 2. Search — chef/video search (header input currently disabled)
 3. Error monitoring — Sentry or similar
-4. Mobile audit — full pass on small screens
+4. Mobile audit — admin tables (overflow-x-auto) + viewer pages pass
 5. Booking confirmation emails
 6. Chef payout dashboard
 

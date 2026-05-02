@@ -138,6 +138,7 @@ export function StudioSidebar({ isLive, chef, onNavClick }: StudioSidebarProps) 
       <div className="p-3 border-t border-raised shrink-0 space-y-1">
         <Link
           href="/studio/profile"
+          onClick={onNavClick}
           className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-raised transition-colors"
         >
           <Avatar src={chef.avatar} alt={chef.name} fallback={chef.name} size="sm" />

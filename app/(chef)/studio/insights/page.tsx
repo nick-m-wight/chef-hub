@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { requireChef } from '@/lib/auth/utils'
 import { getStudioStats } from '@/lib/data/studio'
 import { BarChart2, Film, Eye, BookOpen, Users, DollarSign, ShoppingBag, Package, GraduationCap, Star } from 'lucide-react'
@@ -33,10 +34,10 @@ export default async function InsightsPage() {
       <section className="mb-8">
         <h2 className="text-xs font-mono text-muted uppercase tracking-wider mb-4">Content</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatTile icon={<Film className="w-4 h-4 text-signal" />} label="Videos" value={stats.totalVideos.toLocaleString()} />
-          <StatTile icon={<BookOpen className="w-4 h-4 text-green" />} label="Recipes published" value={stats.recipesPublished.toLocaleString()} />
-          <StatTile icon={<GraduationCap className="w-4 h-4 text-amber" />} label="Classes" value={stats.totalClasses.toLocaleString()} />
-          <StatTile icon={<Package className="w-4 h-4 text-sky" />} label="Merch products" value={stats.totalMerch.toLocaleString()} />
+          <StatTile icon={<Film className="w-4 h-4 text-signal" />} label="Videos" value={stats.totalVideos.toLocaleString()} href="/studio" />
+          <StatTile icon={<BookOpen className="w-4 h-4 text-green" />} label="Recipes published" value={stats.recipesPublished.toLocaleString()} href="/studio/recipes" />
+          <StatTile icon={<GraduationCap className="w-4 h-4 text-amber" />} label="Classes" value={stats.totalClasses.toLocaleString()} href="/studio/classes" />
+          <StatTile icon={<Package className="w-4 h-4 text-sky" />} label="Merch products" value={stats.totalMerch.toLocaleString()} href="/studio/merch" />
         </div>
       </section>
 
@@ -76,9 +77,9 @@ export default async function InsightsPage() {
   )
 }
 
-function StatTile({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="bg-panel border border-raised rounded-xl p-4">
+function StatTile({ icon, label, value, href }: { icon: React.ReactNode; label: string; value: string; href?: string }) {
+  const inner = (
+    <div className={cn('bg-panel border border-raised rounded-xl p-4', href && 'hover:border-signal/50 transition-colors cursor-pointer')}>
       <div className="flex items-center gap-2 mb-2">
         {icon}
         <span className="text-xs font-mono text-muted uppercase tracking-wider">{label}</span>
@@ -86,6 +87,12 @@ function StatTile({ icon, label, value }: { icon: React.ReactNode; label: string
       <p className="text-2xl font-serif font-bold text-ice">{value}</p>
     </div>
   )
+  if (href) return <Link href={href}>{inner}</Link>
+  return inner
+}
+
+function cn(...classes: (string | undefined | false)[]) {
+  return classes.filter(Boolean).join(' ')
 }
 
 function Row({ label, value }: { label: string; value: string }) {
