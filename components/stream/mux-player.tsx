@@ -18,7 +18,10 @@ export function MuxVideoPlayer({
   autoPlay,
   onPlay,
 }: MuxVideoPlayerProps) {
-  const [awaitingStream, setAwaitingStream] = useState(isLive ?? false);
+  // Start without the overlay — only show it after a confirmed 412/error.
+  // Starting visible blocks the player controls, preventing the user from clicking
+  // play on devices where autoplay is blocked.
+  const [awaitingStream, setAwaitingStream] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 
   // While waiting, force-remount the player every 10s to skip Mux's 60s internal retry.

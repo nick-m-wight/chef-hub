@@ -54,7 +54,7 @@ export function VideoPlayerArea({
   if (hasAccess && playbackId) {
     return (
       <div className="aspect-video rounded-xl overflow-hidden bg-black">
-        <MuxVideoPlayer playbackId={playbackId} isLive={isLive} title={title} />
+        <MuxVideoPlayer playbackId={playbackId} isLive={isLive} title={title} autoPlay={!!isLive} />
       </div>
     );
   }
