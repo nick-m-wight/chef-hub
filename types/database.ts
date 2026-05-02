@@ -64,6 +64,9 @@ export type Database = {
           rating: number | null
           total_reviews: number
           follower_count: number
+          instagram_handle: string | null
+          tiktok_handle: string | null
+          youtube_handle: string | null
           created_at: string
         }
         Insert: {
@@ -85,6 +88,9 @@ export type Database = {
           rating?: number | null
           total_reviews?: number
           follower_count?: number
+          instagram_handle?: string | null
+          tiktok_handle?: string | null
+          youtube_handle?: string | null
           created_at?: string
         }
         Update: Partial<{
@@ -105,6 +111,9 @@ export type Database = {
           rating: number | null
           total_reviews: number
           follower_count: number
+          instagram_handle: string | null
+          tiktok_handle: string | null
+          youtube_handle: string | null
         }>
         Relationships: []
       }
@@ -722,6 +731,7 @@ export type Database = {
           location: string
           event_date: string
           ticket_price_cents: number
+          total_seats: number
           seats_remaining: number
           wine_pairing_available: boolean
           wine_pairing_price_cents: number | null
@@ -876,6 +886,8 @@ export type Database = {
           is_flagged: boolean
           flag_reason: string | null
           counted: boolean
+          notes: string | null
+          logged_date: string | null
         }>
         Relationships: []
       }
@@ -1364,6 +1376,7 @@ export type Database = {
           decline_reason: string | null
           reviewed_by: string | null
           reviewed_at: string | null
+          updated_at: string
         }>
         Relationships: []
       }

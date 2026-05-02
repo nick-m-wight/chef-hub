@@ -67,5 +67,8 @@ export const mockChef = {
     id: '00000000-0000-0000-0000-000000000001',
     slug: 'dev-chef',
     stripe_account_id: 'acct_test123',
+    instagram_handle: null,
+    tiktok_handle: null,
+    youtube_handle: null,
   },
 }
