@@ -42,13 +42,20 @@ export function VideoPlayerArea({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // When the recording is processing (no playbackId yet), poll every 10s so the page
-  // self-updates when the Mux webhook fires and sets the VOD playback ID.
+  // When the recording is processing (no playbackId yet), poll every 10s.
+  // Each tick first calls the sync endpoint which queries Mux directly and
+  // updates the DB — so the page resolves even if the webhook never fires.
   useEffect(() => {
     if (!hasAccess || playbackId) return;
-    const timer = setInterval(() => router.refresh(), 10_000);
+    const tick = async () => {
+      if (videoId) {
+        await fetch(`/api/videos/${videoId}/sync`, { method: 'POST' }).catch(() => {});
+      }
+      router.refresh();
+    };
+    const timer = setInterval(tick, 10_000);
     return () => clearInterval(timer);
-  }, [hasAccess, playbackId, router]);
+  }, [hasAccess, playbackId, router, videoId]);
 
   // Accessible + has playback ID
   if (hasAccess && playbackId) {
