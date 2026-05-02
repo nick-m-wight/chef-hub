@@ -39,11 +39,9 @@ export async function POST(req: NextRequest) {
       .eq('chef_id', user.chef!.id)
       .eq('mux_asset_id', stream_id)
 
-    // Clear stream from chef record
-    await supabase
-      .from('chefs')
-      .update({ mux_stream_id: null })
-      .eq('id', user.chef!.id)
+    // Leave mux_stream_id/mux_stream_key on the chef record — the Mux live
+    // stream object still exists and can accept new RTMP connections next session.
+    // Clearing it here would force a new stream (and new OBS key) on every Go Live.
 
     return NextResponse.json({ success: true })
   } catch (err) {
