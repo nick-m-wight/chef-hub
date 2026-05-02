@@ -60,7 +60,6 @@ export async function POST(req: NextRequest) {
       .from("chef_applications")
       .update({
         bland_call_status: callStatus,
-        updated_at: new Date().toISOString(),
       })
       .eq("id", applicationId);
 
@@ -99,7 +98,6 @@ export async function POST(req: NextRequest) {
       bland_call_status: "completed",
       bland_call_transcript: transcript,
       bland_call_outcome: outcome,
-      updated_at: new Date().toISOString(),
     })
     .eq("id", applicationId);
 
@@ -176,7 +174,6 @@ async function triggerCheckr(
       checkr_candidate_id: candidate.id,
       checkr_report_id: report.id,
       checkr_status: "pending",
-      updated_at: new Date().toISOString(),
     })
     .eq("id", applicationId);
 }
