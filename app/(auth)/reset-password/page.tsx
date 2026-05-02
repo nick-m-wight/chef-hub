@@ -37,6 +37,7 @@ export default function ResetPasswordPage() {
         setError(error.message);
       }
     } else {
+      await supabase.auth.signOut({ scope: "others" });
       router.push("/sign-in?reset=success");
     }
   };

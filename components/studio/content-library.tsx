@@ -16,6 +16,8 @@ import {
   Check,
   X,
   Loader2,
+  Pencil,
+  Play,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ContentItem, ContentItemType, ContentStatus } from '@/lib/data/studio'
@@ -124,6 +126,83 @@ function ThumbnailImage({ item }: { item: ContentItem }) {
   return <Icon className={cn('w-10 h-10 opacity-60', TYPE_ICON_COLOR[item.type])} />
 }
 
+function CardThumbnail({ item, rank, isSelectable, selected }: {
+  item: ContentItem
+  rank?: number
+  isSelectable: boolean
+  selected: boolean
+}) {
+  const showRank = rank !== undefined && rank < 3
+  return (
+    <div className={cn('aspect-video relative flex items-center justify-center overflow-hidden', TYPE_BG[item.type])}>
+      <ThumbnailImage item={item} />
+      <span className={cn('absolute top-2 left-2 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded z-10', STATUS_STYLE[item.status])}>
+        {item.status}
+      </span>
+      {showRank && !isSelectable && (
+        <span className={cn('absolute top-2 right-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border z-10', RANK_STYLE[rank!])}>
+          {RANK_LABEL[rank!]}
+        </span>
+      )}
+      {item.type === 'video' && item.view_count !== null && !isSelectable && (
+        <div className="absolute bottom-2 right-2 flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-sm z-10">
+          <Eye className="w-2.5 h-2.5 text-ice/80" />
+          <span className="text-[10px] font-mono text-ice/80">
+            {item.view_count >= 1000 ? `${(item.view_count / 1000).toFixed(1)}K` : item.view_count} views
+          </span>
+        </div>
+      )}
+      {isSelectable && (
+        <div className={cn('absolute inset-0 flex items-center justify-center transition-colors', selected ? 'bg-signal/25' : 'bg-black/30 hover:bg-black/20')}>
+          <div className={cn('w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors', selected ? 'bg-signal border-signal' : 'bg-black/50 border-white/60')}>
+            {selected && <Check className="w-3.5 h-3.5 text-white" />}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function CardInfo({ item }: { item: ContentItem }) {
+  return (
+    <div className="p-3 space-y-2">
+      <p className="text-sm text-ice font-medium line-clamp-2 leading-snug">{item.title}</p>
+      <div className="flex items-center gap-2 text-xs font-mono flex-wrap">
+        {item.cuisine && <span className="text-sky">{item.cuisine}</span>}
+        {item.duration_seconds && (
+          <span className="flex items-center gap-1 text-ice/50">
+            <Clock className="w-3 h-3" />
+            {formatDuration(item.duration_seconds)}
+          </span>
+        )}
+        {item.scheduled_at && (
+          <span className="text-ice/50">
+            {new Date(item.scheduled_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+          </span>
+        )}
+        {item.product_type && <span className="text-sky capitalize">{item.product_type}</span>}
+      </div>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          {item.access === 'subscribers' && (
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-signal/15 text-signal border border-signal/25">Subscribers</span>
+          )}
+          {item.access === 'paid' && (
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gold/10 text-gold border border-gold/25">Paid</span>
+          )}
+          {item.access === 'free' && <span className="text-[10px] font-mono text-ice/40">Free</span>}
+          {item.tier && item.tier !== 'free' && (
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber/10 text-amber border border-amber/25 capitalize">{item.tier}</span>
+          )}
+        </div>
+        {item.price_cents && item.price_cents > 0 && (
+          <span className="text-xs font-serif text-ice font-bold">${(item.price_cents / 100).toFixed(2)}</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function ContentCard({
   item,
   rank,
@@ -137,132 +216,53 @@ function ContentCard({
   selected: boolean
   onToggle: () => void
 }) {
-  const showRank = rank !== undefined && rank < 3
   const isSelectable = item.type === 'video' && selectMode
 
-  const inner = (
-    <>
-      {/* Thumbnail */}
-      <div className={cn('aspect-video relative flex items-center justify-center overflow-hidden', TYPE_BG[item.type])}>
-        <ThumbnailImage item={item} />
-
-        {/* Status badge */}
-        <span className={cn(
-          'absolute top-2 left-2 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded z-10',
-          STATUS_STYLE[item.status]
-        )}>
-          {item.status}
-        </span>
-
-        {/* Rank badge */}
-        {showRank && !isSelectable && (
-          <span className={cn(
-            'absolute top-2 right-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border z-10',
-            RANK_STYLE[rank]
-          )}>
-            {RANK_LABEL[rank]}
-          </span>
-        )}
-
-        {/* View count */}
-        {item.type === 'video' && item.view_count !== null && !isSelectable && (
-          <div className="absolute bottom-2 right-2 flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-sm z-10">
-            <Eye className="w-2.5 h-2.5 text-ice/80" />
-            <span className="text-[10px] font-mono text-ice/80">
-              {item.view_count >= 1000 ? `${(item.view_count / 1000).toFixed(1)}K` : item.view_count} views
-            </span>
-          </div>
-        )}
-
-        {/* Select overlay */}
-        {isSelectable && (
-          <div className={cn(
-            'absolute inset-0 flex items-center justify-center transition-colors',
-            selected ? 'bg-signal/25' : 'bg-black/30 hover:bg-black/20'
-          )}>
-            <div className={cn(
-              'w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors',
-              selected ? 'bg-signal border-signal' : 'bg-black/50 border-white/60'
-            )}>
-              {selected && <Check className="w-3.5 h-3.5 text-white" />}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Info */}
-      <div className="p-3 space-y-2">
-        <p className="text-sm text-ice font-medium line-clamp-2 leading-snug">{item.title}</p>
-
-        <div className="flex items-center gap-2 text-xs font-mono flex-wrap">
-          {item.cuisine && <span className="text-sky">{item.cuisine}</span>}
-          {item.duration_seconds && (
-            <span className="flex items-center gap-1 text-ice/50">
-              <Clock className="w-3 h-3" />
-              {formatDuration(item.duration_seconds)}
-            </span>
-          )}
-          {item.scheduled_at && (
-            <span className="text-ice/50">
-              {new Date(item.scheduled_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-            </span>
-          )}
-          {item.product_type && (
-            <span className="text-sky capitalize">{item.product_type}</span>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            {item.access === 'subscribers' && (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-signal/15 text-signal border border-signal/25">
-                Subscribers
-              </span>
-            )}
-            {item.access === 'paid' && (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gold/10 text-gold border border-gold/25">
-                Paid
-              </span>
-            )}
-            {item.access === 'free' && (
-              <span className="text-[10px] font-mono text-ice/40">Free</span>
-            )}
-            {item.tier && item.tier !== 'free' && (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber/10 text-amber border border-amber/25 capitalize">
-                {item.tier}
-              </span>
-            )}
-          </div>
-          {item.price_cents && item.price_cents > 0 && (
-            <span className="text-xs font-serif text-ice font-bold">
-              ${(item.price_cents / 100).toFixed(2)}
-            </span>
-          )}
-        </div>
-      </div>
-    </>
-  )
-
+  // Video select mode
   if (isSelectable) {
     return (
       <div
         onClick={onToggle}
-        className={cn(
-          'bg-panel border rounded-xl overflow-hidden cursor-pointer transition-colors',
-          selected ? 'border-signal ring-1 ring-signal' : 'border-raised hover:border-slate'
-        )}
+        className={cn('bg-panel border rounded-xl overflow-hidden cursor-pointer transition-colors', selected ? 'border-signal ring-1 ring-signal' : 'border-raised hover:border-slate')}
       >
-        {inner}
+        <CardThumbnail item={item} rank={rank} isSelectable selected={selected} />
+        <CardInfo item={item} />
       </div>
     )
   }
 
+  // Video non-select: thumbnail links to watch, explicit Watch/Edit buttons
+  // Avoids nested <a> tags while making watching the primary action
+  if (item.type === 'video') {
+    return (
+      <div className="bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors">
+        <Link href={`/watch/${item.id}`} className="block">
+          <CardThumbnail item={item} rank={rank} isSelectable={false} selected={false} />
+        </Link>
+        <CardInfo item={item} />
+        <div className="px-3 pb-3 flex gap-2">
+          <Link
+            href={`/watch/${item.id}`}
+            className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-mono bg-signal/10 border border-signal/25 text-signal rounded-lg hover:bg-signal/20 transition-colors"
+          >
+            <Play className="w-3 h-3 fill-current" /> Watch
+          </Link>
+          <Link
+            href={`/studio/videos/${item.id}/edit`}
+            className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-mono bg-raised border border-raised text-mid rounded-lg hover:text-ice transition-colors"
+          >
+            <Pencil className="w-3 h-3" /> Edit
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  // All other content types
   return (
-    <Link
-      href={itemHref(item)}
-      className="bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors group block"
-    >
-      {inner}
+    <Link href={itemHref(item)} className="bg-panel border border-raised rounded-xl overflow-hidden hover:border-slate transition-colors group block">
+      <CardThumbnail item={item} rank={rank} isSelectable={false} selected={false} />
+      <CardInfo item={item} />
     </Link>
   )
 }
