@@ -36,7 +36,7 @@
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.74.0",
     "resend": "^6.12.2",
-    "stripe": "^20.4.1",
+    "stripe": "^22.1.0",
     "tailwind-merge": "^3.5.0",
     "zod": "^4.4.2"
   },
