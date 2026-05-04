@@ -24,7 +24,7 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ChefHub - Be the fire that brings us together",
+  title: "ChefHub — Build the brand behind the apron.",
   description: "Connect with chefs through live streams, in-home dinners, and culinary experiences.",
 };
 

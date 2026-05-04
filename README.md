@@ -1,11 +1,11 @@
 # ChefHub
 
-> **"The fire that changes everything."**  
-> Watch. Cook. Live.
+> **"Build the brand behind the apron."**  
+> Where culinary talent becomes a business. The chef's business, simplified.
 
 ChefHub is an AI-powered culinary marketplace and streaming platform connecting food lovers with professional chefs through live streaming, video on demand, in-home bookings, popup experiences, ingredient delivery, and meal delivery.
 
-**Mission:** ChefHub exists to put real chefs in real lives — because we believe the simple act of learning to cook can change your health, your confidence, your family, and your future. Food is not the problem. The right chef changes everything.
+**Mission:** ChefHub exists to put real chefs in real lives — giving chefs the tools to build a real career (videos, classes, bookings, merch, live streaming) while connecting food lovers with the chefs who'll change the way they cook. Food is not the problem. The right chef changes yours.
 
 **Launch market:** Twin Cities, MN (Minneapolis-St. Paul)  
 **Stage:** Build / Beta — pre-launch  

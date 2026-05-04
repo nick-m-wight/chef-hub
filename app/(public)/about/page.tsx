@@ -28,7 +28,7 @@ export default function AboutPage() {
             Our Mission
           </p>
           <h1 className="text-5xl md:text-6xl font-serif font-bold text-ice mb-8 leading-tight">
-            The fire that changes everything.
+            Build the brand behind the apron.
           </h1>
           <p className="text-xl md:text-2xl text-mid leading-relaxed">
             ChefHub exists to put real chefs in real lives — because we believe
@@ -54,7 +54,7 @@ export default function AboutPage() {
               When a real chef walks into your life — through a screen, into your
               home, at a popup dinner — something shifts. Cooking stops being a
               chore and starts being a practice. Food stops being fuel and starts
-              being medicine. The right chef changes everything.
+              being medicine. The right chef changes yours.
             </p>
           </div>
         </div>
@@ -64,7 +64,7 @@ export default function AboutPage() {
       <section className="py-16">
         <div className="container mx-auto px-4 max-w-4xl">
           <h2 className="text-3xl font-serif font-bold text-ice mb-10 text-center">
-            Watch. Cook. Live.
+            How it works.
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
@@ -212,12 +212,13 @@ export default function AboutPage() {
             </span>
           </div>
           <h2 className="text-3xl font-serif font-bold text-ice mb-4">
-            Build your audience. Own your income.
+            Where culinary talent becomes a business.
           </h2>
           <p className="text-mid text-lg leading-relaxed mb-6">
-            ChefHub is built to put chefs first. Stream live, sell recipes and
+            The chef's business, simplified. Stream live, sell recipes and
             classes, take bookings for private dinners, run popup events, sell
-            merch — and keep the majority of everything you earn.
+            merch — build your audience, own your income, and keep the majority
+            of everything you earn.
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8">
             {[

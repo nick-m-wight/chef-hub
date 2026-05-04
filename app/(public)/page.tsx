@@ -16,14 +16,14 @@ export default async function HomePage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(91,143,239,0.08),transparent_70%)] pointer-events-none" />
         <div className="container mx-auto px-4 text-center relative">
           <p className="text-xs font-mono text-signal uppercase tracking-[0.2em] mb-4">
-            Watch. Cook. Live.
+            Every revenue stream. One platform.
           </p>
           <h1 className="text-5xl md:text-7xl font-serif font-bold mb-6 bg-gradient-to-r from-ice via-sky to-signal bg-clip-text text-transparent leading-tight">
-            The fire that changes everything.
+            Build the brand behind the apron.
           </h1>
           <p className="text-lg md:text-xl text-mid mb-10 max-w-2xl mx-auto leading-relaxed">
-            We believe the simple act of learning to cook can change your health, your confidence,
-            your family, and your future. The right chef changes everything.
+            For chefs — your videos, classes, bookings, and merch built around your craft.
+            For food lovers — direct access to the chefs who'll change the way you cook.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/watch">

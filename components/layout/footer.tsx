@@ -11,7 +11,7 @@ export function Footer() {
               <span className="text-2xl font-serif font-bold">ChefHub</span>
             </Link>
             <p className="text-sm text-mid font-serif italic">
-              Be the fire that brings us together.
+              Build the brand behind the apron.
             </p>
           </div>
 
