@@ -12,18 +12,6 @@ const schema = z.object({
 
 type Ingredient = { qty: string; unit: string; name: string };
 
-function buildInstacartUrl(ingredients: Ingredient[]): string {
-  const items = ingredients
-    .map((i) => encodeURIComponent(`${i.qty} ${i.unit} ${i.name}`.trim()))
-    .join(",");
-  return `https://www.instacart.com/store/checkout_v3?partner_name=chefhub&items=${items}`;
-}
-
-function buildDoorDashUrl(ingredients: Ingredient[]): string {
-  const query = ingredients.map((i) => i.name).join(", ");
-  return `https://www.doordash.com/grocery/?utm_source=chefhub&q=${encodeURIComponent(query)}`;
-}
-
 export async function POST(req: NextRequest, { params }: Params) {
   const { id } = await params;
 
@@ -53,10 +41,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     return { ...ing, qty: scaledQty };
   });
 
-  const redirectUrl = provider === "instacart"
-    ? buildInstacartUrl(scaled)
-    : buildDoorDashUrl(scaled);
-
   // Log kit order (best-effort, don't fail if it errors)
   const user = await getCurrentUser();
   const ingredientEst = Math.round((recipe.price_cents ?? 2500) * servings_multiplier);
@@ -71,5 +55,5 @@ export async function POST(req: NextRequest, { params }: Params) {
     status: "pending",
   }).then(() => {});
 
-  return NextResponse.json({ redirectUrl });
+  return NextResponse.json({ ingredients: scaled, title: recipe.title });
 }

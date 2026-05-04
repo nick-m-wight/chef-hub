@@ -22,8 +22,8 @@ const ResponseSchema = z.object({
   ),
   ingredients: z.array(
     z.object({
-      qty: z.union([z.string(), z.number()]).transform(String),
-      unit: z.string(),
+      qty: z.union([z.string(), z.number(), z.null()]).transform((v) => v == null ? '' : String(v)),
+      unit: z.string().nullable().optional().transform((v) => v ?? ''),
       name: z.string(),
     })
   ).nullable().optional().transform((v) => v ?? []),
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
 
     const message = await client.messages.create({
       model: 'claude-haiku-4-5-20251001',
-      max_tokens: 1024,
+      max_tokens: 2048,
       messages: [
         {
           role: 'user',

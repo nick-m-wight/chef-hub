@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
-import { Plus, Trash2, Loader2, Sparkles, ChevronDown } from 'lucide-react'
+import { Plus, Trash2, Loader2, Sparkles, ChevronDown, ImagePlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { saveRecipe } from '@/lib/actions/studio'
 import { CUISINES } from '@/lib/constants/cuisines'
@@ -48,6 +48,8 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [showNutrition, setShowNutrition] = useState(false)
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null)
+  const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null)
 
   const {
     register,
@@ -154,6 +156,13 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
     setSaving(false)
     setSavingPublish(false)
     if (result.success) {
+      if (thumbnailFile) {
+        const form = new FormData()
+        form.append('file', thumbnailFile)
+        form.append('type', 'recipe')
+        form.append('id', result.data.id)
+        await fetch('/api/studio/upload-thumbnail', { method: 'POST', body: form }).catch(() => {})
+      }
       setSaved(true)
     } else {
       setSaveError(result.error)
@@ -193,6 +202,39 @@ export function UploadRecipe({ videos }: UploadRecipeProps) {
             {m === 'build' ? 'Build it' : 'Paste & parse'}
           </button>
         ))}
+      </div>
+
+      {/* Thumbnail */}
+      <div>
+        <label className="block text-xs font-mono text-muted uppercase tracking-wider mb-1.5">
+          Thumbnail
+        </label>
+        <div className="flex items-start gap-4">
+          <div className="relative w-32 h-20 rounded-lg overflow-hidden bg-raised border border-raised shrink-0">
+            {thumbnailPreview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={thumbnailPreview} alt="Thumbnail" className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                <ImagePlus className="w-6 h-6 text-muted" />
+              </div>
+            )}
+          </div>
+          <label className="flex items-center gap-2 px-3 py-2 bg-panel border border-raised rounded-lg text-sm text-mid hover:text-ice hover:border-slate transition-colors cursor-pointer w-fit mt-1">
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (!f) return
+                setThumbnailFile(f)
+                setThumbnailPreview(URL.createObjectURL(f))
+              }}
+            />
+            {thumbnailPreview ? 'Replace thumbnail' : 'Upload thumbnail'}
+          </label>
+        </div>
       </div>
 
       {/* Basic fields — always shown */}
